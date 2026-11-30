@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOVRAEGIS VESTRY — SyncTESS Transmutation Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Three.js v0.170.0 Import Map via jsDelivr -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #04060b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #e2e8f0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ultra-sleek Obsidian Glassmorphism */
+    .glass-panel {
+      background: rgba(8, 12, 22, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-pill {
+      background: rgba(10, 15, 28, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Hex Mosaic Button Hover */
+    .cluster-card {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .cluster-card:hover {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(30, 41, 59, 0.65);
+      transform: translateY(-1px);
+    }
+    .cluster-card.locked {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .cluster-card.forging {
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    /* Live TESS-DSL Beat Highlight */
+    .dsl-beat {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-left: 2px solid transparent;
+      transition: all 0.3s ease;
+      opacity: 0.52;
+    }
+    .dsl-beat.active {
+      opacity: 1;
+      background: rgba(245, 158, 11, 0.12);
+      border-left-color: #f59e0b;
+      box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.08);
+    }
+    .dsl-kw { color: #38bdf8; font-weight: 600; }
+    .dsl-str { color: #fbbf24; }
+    .dsl-fn { color: #a78bfa; }
+    .dsl-num { color: #34d399; }
+    .dsl-cmt { color: #64748b; font-style: italic; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+
+    /* Hover Tooltip */
+    #hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      transform: translate(14px, -14px);
+      transition: opacity 0.15s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Bleed 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Raycast Hover Tooltip -->
+  <div id="hover-tooltip" class="glass-panel rounded-xl px-3.5 py-2.5 max-w-xs">
+    <div class="flex items-center justify-between gap-3 mb-1">
+      <span id="tt-stage" class="text-[10px] font-mono-code uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">VALIDATE</span>
+      <span id="tt-cluster" class="text-[10px] text-sky-300/90 font-medium">Sovereign Core</span>
+    </div>
+    <div id="tt-name" class="text-xs font-semibold text-white tracking-wide">Keystone Architecture</div>
+    <div id="tt-hash" class="text-[10px] font-mono-code text-slate-400 mt-0.5 truncate">did:peer:z6Mkp9...4x8a</div>
+    <div id="tt-action" class="text-[10px] text-amber-300/90 mt-1.5 font-medium">Click to Forge Cluster →</div>
+  </div>
+
+  <!-- Top-Left Header -->
+  <header class="fixed top-4 left-4 z-20 pointer-events-auto flex flex-col gap-2 max-w-[calc(100vw-2rem)]">
+    <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+          <h1 class="text-sm sm:text-base font-bold tracking-[0.16em] text-white">SOVRAEGIS VESTRY</h1>
+        </div>
+        <p class="text-[11px] text-slate-400 tracking-wide mt-0.5">SyncTESS / SynthCred Transmutation Engine</p>
+      </div>
+      <div class="flex items-center gap-2 border-l border-slate-700/60 pl-3">
+        <div class="glass-pill rounded-lg px-2.5 py-1 text-center">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400">Plates</div>
+          <div id="hud-plates" class="text-xs font-mono-code font-semibold text-amber-300">0 / 28</div>
+        </div>
+        <div class="glass-pill rounded-lg px-2.5 py-1">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400">Active Beat</div>
+          <div id="hud-beat" class="text-xs font-mono-code font-medium text-sky-300">01 · VESTRY CAROUSEL</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Panel: Interactive Hex Mosaic & Master Controls -->
+  <aside id="left-panel" class="fixed left-4 top-24 bottom-14 z-20 w-72 max-w-[calc(100vw-2rem)] flex flex-col gap-2.5 pointer-events-auto transition-transform duration-300">
+    <div class="glass-panel rounded-2xl p-3.5 flex flex-col gap-3 overflow-y-auto max-h-full">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300">Heptahex Mosaic</span>
+        <span class="text-[10px] font-mono-code text-slate-400">4 CLUSTERS · 28 TESS</span>
+      </div>
+
+      <!-- 4 Interactive Mini-Heptahex Cluster Cards -->
+      <div id="cluster-list" class="grid grid-cols-1 gap-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Master Choreography Buttons -->
+      <div class="border-t border-slate-700/60 pt-3 flex flex-col gap-2">
+        <button id="btn-forge-all" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs tracking-wider uppercase text-slate-950 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 active:scale-[0.98] transition shadow-[0_0_20px_rgba(245,158,11,0.35)]">
+          Forge All (Full Sequence)
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-canopy" class="py-2 px-2.5 rounded-xl font-medium text-[11px] tracking-wide text-sky-200 bg-sky-500/15 border border-sky-400/35 hover:bg-sky-500/25 active:scale-[0.98] transition">
+            Project Canopy
+          </button>
+          <button id="btn-reset" class="py-2 px-2.5 rounded-xl font-medium text-[11px] tracking-wide text-slate-200 bg-slate-800/70 border border-slate-600/40 hover:bg-slate-700/70 active:scale-[0.98] transition">
+            Reset to Orbit
+          </button>
+        </div>
+
+        <button id="btn-audio" class="w-full py-1.5 px-3 rounded-xl font-mono-code text-[11px] flex items-center justify-between text-slate-300 bg-slate-900/60 border border-slate-700/60 hover:border-sky-400/40 transition">
+          <span>PROCEDURAL FOLEY</span>
+          <span id="audio-badge" class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ON</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Panel: Collapsible Physics & Live TESS-DSL -->
+  <aside id="right-panel" class="fixed right-4 top-4 z-20 w-80 max-w-[calc(100vw-2rem)] pointer-events-auto flex flex-col items-end gap-2">
+    <button id="btn-toggle-right" class="glass-panel rounded-xl px-3 py-1.5 text-[11px] font-mono-code text-sky-300 hover:text-white flex items-center gap-2 transition">
+      <span>PHYSICS & TESS-DSL</span>
+      <span id="right-chevron">▾</span>
+    </button>
+
+    <div id="right-panel-body" class="glass-panel rounded-2xl w-full overflow-hidden flex flex-col max-h-[calc(100vh-6rem)]">
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-700/60 text-[11px] font-semibold tracking-wider uppercase">
+        <button id="tab-physics" class="py-2.5 text-amber-300 border-b-2 border-amber-400 bg-amber-400/5 transition">Physics & Grammar</button>
+        <button id="tab-dsl" class="py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition">Live TESS-DSL</button>
+      </div>
+
+      <!-- Tab 1: Physics & Grammar Controls -->
+      <div id="pane-physics" class="p-4 flex flex-col gap-3.5 overflow-y-auto">
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Vortex Swirl Torque</span>
+            <span id="val-swirl" class="font-mono-code text-amber-300">6.5</span>
+          </div>
+          <input id="slider-swirl" type="range" min="0" max="14" step="0.5" value="6.5" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Spring Stiffness (k)</span>
+            <span id="val-spring" class="font-mono-code text-amber-300">38</span>
+          </div>
+          <input id="slider-spring" type="range" min="14" max="70" step="2" value="38" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">Thermal Sinter Speed</span>
+            <span id="val-sinter" class="font-mono-code text-amber-300">1.35x</span>
+          </div>
+          <input id="slider-sinter" type="range" min="0.4" max="2.6" step="0.05" value="1.35" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-300">HDR Bloom Intensity</span>
+            <span id="val-bloom" class="font-mono-code text-sky-300">0.85</span>
+          </div>
+          <input id="slider-bloom" type="range" min="0.1" max="1.6" step="0.05" value="0.85" />
+        </div>
+
+        <div class="border-t border-slate-700/60 pt-3">
+          <div class="text-[11px] text-slate-300 mb-2 font-medium">CODE+V Material Tier Override</div>
+          <div class="grid grid-cols-2 gap-1.5" id="tier-buttons">
+            <button data-tier="0" class="tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-amber-400/70 bg-amber-500/20 text-amber-200 transition">Validated Gold</button>
+            <button data-tier="1" class="tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:border-slate-400 transition">Verified Alloy</button>
+            <button data-tier="2" class="tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:border-sky-400 transition">Express Crystal</button>
+            <button data-tier="3" class="tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:border-sky-400 transition">Curate Hologram</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Live TESS-DSL Execution View -->
+      <div id="pane-dsl" class="hidden p-3 font-mono-code text-[10.5px] leading-relaxed overflow-y-auto space-y-1.5 bg-slate-950/60">
+        <div class="text-slate-400 px-2 pb-1 border-b border-slate-800">
+          <span class="dsl-cmt">// AEGIS-DSL v0.1 — Real-Time Execution AST</span>
+        </div>
+
+        <div id="dsl-beat-1" class="dsl-beat active">
+          <div><span class="dsl-kw">BEAT 01</span> <span class="dsl-str">"Vestry Carousel"</span> {</div>
+          <div class="pl-3"><span class="dsl-fn">PLACE</span> vault.all() <span class="dsl-kw">ON ORBIT</span>(r: <span class="dsl-num">1.75m</span>);</div>
+          <div class="pl-3"><span class="dsl-fn">EMIT</span> pedestal.rings(<span class="dsl-str">#38BDF8</span>);</div>
+          <div>}</div>
+        </div>
+
+        <div id="dsl-beat-2" class="dsl-beat">
+          <div><span class="dsl-kw">BEAT 02</span> <span class="dsl-str">"Nucleation & Tether"</span> {</div>
+          <div class="pl-3"><span class="dsl-fn">TETHER</span> nucleus -&gt; socket.normal(<span class="dsl-num">0.35s</span>);</div>
+          <div class="pl-3"><span class="dsl-fn">BLOOM</span> petals[<span class="dsl-num">6</span>] <span class="dsl-kw">STAGGER</span>(<span class="dsl-num">0.08s</span>);</div>
+          <div>}</div>
+        </div>
+
+        <div id="dsl-beat-3" class="dsl-beat">
+          <div><span class="dsl-kw">BEAT 03</span> <span class="dsl-str">"Vortex Swarm & Sintering"</span> {</div>
+          <div class="pl-3"><span class="dsl-fn">ATTRACT</span>(spring_k: <span class="dsl-num">38</span>, swirl: <span class="dsl-num">6.5</span>);</div>
+          <div class="pl-3"><span class="dsl-fn">SINTER_WAVE</span>(temp: <span class="dsl-num">3200K</span>, overshoot: <span class="dsl-num">2.5mm</span>);</div>
+          <div>}</div>
+        </div>
+
+        <div id="dsl-beat-4" class="dsl-beat">
+          <div><span class="dsl-kw">BEAT 04</span> <span class="dsl-str">"Meridian Ignition"</span> {</div>
+          <div class="pl-3"><span class="dsl-fn">IGNITE_MERIDIANS</span>(origin: <span class="dsl-str">STERNUM_CORE</span>);</div>
+          <div class="pl-3"><span class="dsl-fn">LINK_SYNERGY</span>(threshold: <span class="dsl-num">0.75</span>);</div>
+          <div>}</div>
+        </div>
+
+        <div id="dsl-beat-5" class="dsl-beat">
+          <div><span class="dsl-kw">BEAT 05</span> <span class="dsl-str">"Crown Visor & Aegis Canopy"</span> {</div>
+          <div class="pl-3"><span class="dsl-fn">ACTIVATE</span> VISOR_HUD(<span class="dsl-str">"PHARE_PRISM"</span>);</div>
+          <div class="pl-3"><span class="dsl-fn">PROJECT_CANOPY</span>(dome_r: <span class="dsl-num">2.3m</span>, beams: <span class="dsl-kw">TRUE</span>);</div>
+          <div>}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Center Unobtrusive Hint -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+    <div class="glass-pill rounded-full px-4 py-1.5 text-[11px] text-slate-300/90 tracking-wide whitespace-nowrap shadow-lg">
+      Click any floating hex cluster or use the Mosaic Panel <span class="text-sky-400 mx-1">•</span> Drag to orbit <span class="text-sky-400 mx-1">•</span> Scroll to zoom
+    </div>
+  </div>
+
+  <!-- Main Three.js Application Module -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // =========================================================================
+    // 1. PROCEDURAL WEB AUDIO FOLEY ENGINE (Zero External Assets)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      unlock() {
+        if (!this.enabled) return;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playHover() {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playTether() {
+        this.unlock();
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.28);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+
+      playLock(isNucleus = false) {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+
+        // 1. Metallic detent click (short filtered noise burst)
+        const bufSize = Math.floor(this.ctx.sampleRate * 0.045);
+        const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = isNucleus ? 1800 : 2400;
+        filter.Q.value = 3.2;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(isNucleus ? 0.14 : 0.08, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 2. High metallic resonant ping
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = isNucleus ? 1180 : 1480 + Math.random() * 240;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.14);
+        oGain.gain.setValueAtTime(isNucleus ? 0.07 : 0.038, now);
+        oGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(oGain);
+        oGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+
+        // 3. Warm sub-bass sintering thrum
+        const sub = this.ctx.createOscillator();
+        const sGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(isNucleus ? 92 : 76, now);
+        sub.frequency.exponentialRampToValueAtTime(42, now + 0.26);
+        sGain.gain.setValueAtTime(isNucleus ? 0.12 : 0.055, now);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        sub.connect(sGain);
+        sGain.connect(this.ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.3);
+      }
+
+      playCanopy() {
+        this.unlock();
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [261.63, 329.63, 392.0, 493.88, 587.33]; // Cmaj9 ethereal sci-fi chord
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f * 0.96, now + idx * 0.04);
+          osc.frequency.exponentialRampToValueAtTime(f, now + 0.35 + idx * 0.04);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.04);
+          gain.gain.linearRampToValueAtTime(0.032, now + 0.18 + idx * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + 1.55);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 2. CONFIGURATION, DATA & GLOBAL STATE
+    // =========================================================================
+    const PARAMS = {
+      swirlTorque: 6.5,
+      springK: 38.0,
+      dampingC: 8.2,
+      sinterSpeed: 1.35,
+      bloomStrength: 0.85,
+      materialTier: 0 // 0: Validated Gold, 1: Verified Alloy, 2: Express Crystal, 3: Curate Hologram
+    };
+
+    const CODE_V_STAGES = ['VALIDATE', 'CURATE', 'ORGANIZE', 'DISTILL', 'EXPRESS', 'VERIFY', 'VALIDATE'];
+    const GLYPH_TYPES = ['star', 'compass', 'brain', 'book', 'prism', 'bulb', 'network', 'shield', 'flame', 'eye'];
+
+    const CLUSTERS = [
+      {
+        id: 'core',
+        name: 'Sovereign Core',
+        zone: 'Sternum Heptahex',
+        accentHex: '#ffb84d',
+        accentVec: new THREE.Vector3(1.0, 0.74, 0.28),
+        orbitCenter: new THREE.Vector3(0.0, 1.48, 1.65),
+        orbitAngle: 0,
+        status: 'ORBIT', // ORBIT | FORGING | LOCKED
+        tiles: [],
+        names: [
+          'Sovereign Keystone', 'Curated Inquiry', 'Knowledge Topology',
+          'First-Principles Distill', 'Public Synthesis', 'Peer Verification', 'Validated Mastery'
+        ],
+        glyphs: ['star', 'compass', 'network', 'prism', 'flame', 'shield', 'eye']
+      },
+      {
+        id: 'left_arm',
+        name: 'Craft & Systems',
+        zone: 'Left Pauldron & Gauntlet',
+        accentHex: '#38bdf8',
+        accentVec: new THREE.Vector3(0.22, 0.76, 1.0),
+        orbitCenter: new THREE.Vector3(-1.55, 1.32, 0.85),
+        orbitAngle: -1.05,
+        status: 'ORBIT',
+        tiles: [],
+        names: [
+          'Systems Architecture', 'Toolchain Curation', 'Modular Graph',
+          'Algorithmic Distill', 'WebGPU Shaders', 'Formal Testing', 'Production Craft'
+        ],
+        glyphs: ['network', 'bulb', 'compass', 'prism', 'star', 'shield', 'book']
+      },
+      {
+        id: 'right_arm',
+        name: 'Alchemical Synthesis',
+        zone: 'Right Pauldron & Gauntlet',
+        accentHex: '#f59e0b',
+        accentVec: new THREE.Vector3(1.0, 0.62, 0.16),
+        orbitCenter: new THREE.Vector3(1.55, 1.32, 0.85),
+        orbitAngle: 1.05,
+        status: 'ORBIT',
+        tiles: [],
+        names: [
+          'Alchemical Core', 'Pattern Curation', 'Cross-Domain Map',
+          'Narrative Distill', 'Visual Storytelling', 'Studio Critique', 'Sovereign Artifact'
+        ],
+        glyphs: ['flame', 'book', 'eye', 'bulb', 'star', 'compass', 'prism']
+      },
+      {
+        id: 'crown',
+        name: 'Metacognitive Crown',
+        zone: 'Collar & Cranium Visor',
+        accentHex: '#67e8f9',
+        accentVec: new THREE.Vector3(0.42, 0.92, 1.0),
+        orbitCenter: new THREE.Vector3(0.0, 2.08, -1.35),
+        orbitAngle: Math.PI,
+        status: 'ORBIT',
+        tiles: [],
+        names: [
+          'Epistemic Crown', 'Signal Filtering', 'Mental Models',
+          'Reflective Distill', 'Socratic Dialogue', 'Calibration Audit', 'Phare Prism Sight'
+        ],
+        glyphs: ['eye', 'brain', 'prism', 'bulb', 'network', 'star', 'shield']
+      }
+    ];
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, RENDERER, BLOOM & ENVIRONMENT
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x04060b);
+    scene.fog = new THREE.FogExp2(0x04060b, 0.082);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0.0, 1.72, 4.35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    // Procedural Studio Metallic Environment Map
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.55;
+
+    // Post-Processing: Selective HDR Bloom
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      PARAMS.bloomStrength,
+      0.45,
+      0.78
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.38, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 8.0;
+    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.update();
+
+    // Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0b0f19, 0.45);
+    scene.add(hemiLight);
+
+    const cyanKey = new THREE.DirectionalLight(0x38bdf8, 2.2);
+    cyanKey.position.set(-3.2, 3.6, 2.5);
+    scene.add(cyanKey);
+
+    const amberFill = new THREE.DirectionalLight(0xf59e0b, 1.65);
+    amberFill.position.set(3.4, 2.4, 2.0);
+    scene.add(amberFill);
+
+    const overheadSpot = new THREE.SpotLight(0xe0f2fe, 5.5, 14, Math.PI * 0.28, 0.65, 1.2);
+    overheadSpot.position.set(0, 5.2, 0.6);
+    overheadSpot.target.position.set(0, 1.3, 0);
+    scene.add(overheadSpot);
+    scene.add(overheadSpot.target);
+
+    const rimBack = new THREE.DirectionalLight(0x60a5fa, 1.8);
+    rimBack.position.set(0, 2.8, -3.5);
+    scene.add(rimBack);
+
+    // =========================================================================
+    // 4. VESTRY CHAMBER PEDESTAL & AMBIENT ENERGY MOTES
+    // =========================================================================
+    const vestryGroup = new THREE.Group();
+    scene.add(vestryGroup);
+
+    // Pedestal Base
+    const pedMat = new THREE.MeshStandardMaterial({
+      color: 0x0b101b,
+      roughness: 0.35,
+      metalness: 0.82
+    });
+    const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 0.14, 64), pedMat);
+    pedBase.position.y = -0.07;
+    vestryGroup.add(pedBase);
+
+    const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.26, 0.06, 64), pedMat);
+    pedTop.position.y = 0.03;
+    vestryGroup.add(pedTop);
+
+    // Procedural Holographic Calibration Rings Texture
+    function createCalibrationRingTexture(colorStr, segments) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.translate(256, 256);
+      ctx.strokeStyle = colorStr;
+      ctx.lineWidth = 6;
+      const step = (Math.PI * 2) / segments;
+      for (let i = 0; i < segments; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 226, i * step + 0.04, (i + 0.72) * step);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 205, 0, Math.PI * 2);
+      ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const ring1 = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.5, 3.5),
+      new THREE.MeshBasicMaterial({
+        map: createCalibrationRingTexture('rgba(56, 189, 248, 0.95)', 12),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    );
+    ring1.rotation.x = -Math.PI / 2;
+    ring1.position.y = 0.068;
+    vestryGroup.add(ring1);
+
+    const ring2 = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.65, 2.65),
+      new THREE.MeshBasicMaterial({
+        map: createCalibrationRingTexture('rgba(245, 158, 11, 0.75)', 6),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    );
+    ring2.rotation.x = -Math.PI / 2;
+    ring2.position.y = 0.072;
+    vestryGroup.add(ring2);
+
+    // Subtle Floor Grid
+    const floorGrid = new THREE.GridHelper(18, 36, 0x1e293b, 0x0b1322);
+    floorGrid.position.y = -0.14;
+    vestryGroup.add(floorGrid);
+
+    // Ambient Floating Energy Motes
+    const moteCount = 160;
+    const motePos = new Float32Array(moteCount * 3);
+    const moteColors = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      const r = 1.4 + Math.random() * 4.5;
+      const a = Math.random() * Math.PI * 2;
+      motePos[i * 3] = Math.cos(a) * r;
+      motePos[i * 3 + 1] = 0.2 + Math.random() * 3.4;
+      motePos[i * 3 + 2] = Math.sin(a) * r;
+      const isGold = Math.random() > 0.55;
+      moteColors[i * 3] = isGold ? 1.0 : 0.25;
+      moteColors[i * 3 + 1] = isGold ? 0.72 : 0.78;
+      moteColors[i * 3 + 2] = isGold ? 0.22 : 1.0;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    moteGeo.setAttribute('color', new THREE.BufferAttribute(moteColors, 3));
+    const moteMat = new THREE.PointsMaterial({
+      size: 0.032,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const ambientMotes = new THREE.Points(moteGeo, moteMat);
+    scene.add(ambientMotes);
+
+    // =========================================================================
+    // 5. SCULPTED 3D HUMANOID TORSO & HEAD BUST (Biometric Obsidian Undersuit)
+    // =========================================================================
+    function createUndersuitTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0c1018';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle micro-carbon hex weave
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 512; y += 16) {
+        for (let x = 0; x < 512; x += 16) {
+          ctx.strokeRect(x + ((y / 16) % 2) * 8, y, 12, 12);
+        }
+      }
+
+      // Subtle biometric cyan circuit lines
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 10; i++) {
+        const y = 32 + i * 48;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(180, y);
+        ctx.lineTo(220, y + 18);
+        ctx.lineTo(512, y + 18);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    const undersuitTex = createUndersuitTexture();
+    const undersuitMat = new THREE.MeshStandardMaterial({
+      color: 0x0e131e,
+      map: undersuitTex,
+      roughness: 0.56,
+      metalness: 0.42
+    });
+
+    const undersuitAccentMat = new THREE.MeshStandardMaterial({
+      color: 0x162032,
+      roughness: 0.35,
+      metalness: 0.75,
+      emissive: 0x0c4a6e,
+      emissiveIntensity: 0.25
+    });
+
+    const figureGroup = new THREE.Group();
+    scene.add(figureGroup);
+
+    // Pedestal Mounting Column / Pelvis Base
+    const pelvisPoints = [
+      new THREE.Vector2(0.0, 0.06),
+      new THREE.Vector2(0.24, 0.08),
+      new THREE.Vector2(0.21, 0.38),
+      new THREE.Vector2(0.195, 0.72), // Waist
+      new THREE.Vector2(0.235, 1.05), // Lower Ribs
+      new THREE.Vector2(0.295, 1.38), // Chest
+      new THREE.Vector2(0.32, 1.58),  // Upper Chest
+      new THREE.Vector2(0.22, 1.72),  // Trapezius
+      new THREE.Vector2(0.105, 1.78), // Neck Base
+      new THREE.Vector2(0.095, 1.94), // Upper Neck
+      new THREE.Vector2(0.0, 1.96)
+    ];
+    const torsoGeo = new THREE.LatheGeometry(pelvisPoints, 48);
+    // Sculpt anatomically: flatten Z slightly relative to X so it's a heroic torso
+    torsoGeo.scale(1.12, 1.0, 0.76);
+    const torsoMesh = new THREE.Mesh(torsoGeo, undersuitMat);
+    figureGroup.add(torsoMesh);
+
+    // Sculpted Pectoral Armor Contour
+    const pecGeo = new THREE.SphereGeometry(0.17, 24, 24);
+    pecGeo.scale(1.15, 0.78, 0.55);
+    const leftPec = new THREE.Mesh(pecGeo, undersuitMat);
+    leftPec.position.set(-0.125, 1.44, 0.165);
+    figureGroup.add(leftPec);
+    const rightPec = new THREE.Mesh(pecGeo, undersuitMat);
+    rightPec.position.set(0.125, 1.44, 0.165);
+    figureGroup.add(rightPec);
+
+    // Collarbone / Gorget Seam Ring
+    const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.016, 12, 36), undersuitAccentMat);
+    collarRing.rotation.x = Math.PI / 2 + 0.18;
+    collarRing.position.set(0, 1.71, 0.04);
+    figureGroup.add(collarRing);
+
+    // Shoulders (Deltoids), Upper Arms & Heroic Angled Forearms
+    function buildArm(side) {
+      const armGroup = new THREE.Group();
+      const s = side; // -1 for Left, +1 for Right
+
+      // Deltoid
+      const delt = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 24), undersuitMat);
+      delt.scale.set(1.0, 1.1, 0.95);
+      delt.position.set(s * 0.38, 1.56, 0.0);
+      armGroup.add(delt);
+
+      // Upper Arm (Bicep)
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.30, 12, 24), undersuitMat);
+      upper.position.set(s * 0.45, 1.29, 0.03);
+      upper.rotation.z = s * 0.24;
+      upper.rotation.x = -0.12;
+      armGroup.add(upper);
+
+      // Forearm (Angled slightly forward & outward heroically)
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.30, 12, 24), undersuitMat);
+      forearm.position.set(s * 0.54, 0.98, 0.16);
+      forearm.rotation.z = s * 0.16;
+      forearm.rotation.x = -0.52;
+      armGroup.add(forearm);
+
+      // Gauntlet Wrist Cuff
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.012, 10, 24), undersuitAccentMat);
+      cuff.position.set(s * 0.57, 0.84, 0.24);
+      cuff.rotation.x = Math.PI / 2 - 0.52;
+      armGroup.add(cuff);
+
+      return armGroup;
+    }
+    figureGroup.add(buildArm(-1));
+    figureGroup.add(buildArm(1));
+
+    // Stylized Faceless Visor-Ready Head
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 2.09, 0.02);
+    figureGroup.add(headGroup);
+
+    const craniumGeo = new THREE.SphereGeometry(0.145, 32, 32);
+    craniumGeo.scale(0.88, 1.16, 1.02);
+    const cranium = new THREE.Mesh(craniumGeo, undersuitMat);
+    headGroup.add(cranium);
+
+    const jawGeo = new THREE.CylinderGeometry(0.105, 0.068, 0.12, 24);
+    jawGeo.scale(0.95, 1.0, 1.05);
+    const jaw = new THREE.Mesh(jawGeo, undersuitMat);
+    jaw.position.set(0, -0.095, 0.025);
+    headGroup.add(jaw);
+
+    // =========================================================================
+    // 6. HOLOGRAPHIC PHARE/PRISM VISOR & AEGIS CROWN CANOPY
+    // =========================================================================
+    function createVisorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+      ctx.fillRect(0, 0, 512, 160);
+
+      // Scanlines
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.22)';
+      for (let y = 0; y < 160; y += 6) {
+        ctx.fillRect(0, y, 512, 1.5);
+      }
+
+      // HUD Reticles & Telemetry Ticks
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.95)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(175, 80, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(337, 80, 24, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Center Horizon Line
+      ctx.beginPath();
+      ctx.moveTo(215, 80);
+      ctx.lineTo(297, 80);
+      ctx.stroke();
+
+      // Side Data Bars
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(28, 36 + i * 14, 24 + (i % 3) * 14, 6);
+        ctx.fillRect(450 - (i % 3) * 12, 36 + i * 14, 24 + (i % 3) * 12, 6);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const visorGeo = new THREE.CylinderGeometry(0.142, 0.136, 0.085, 32, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
+    const visorMat = new THREE.MeshBasicMaterial({
+      map: createVisorTexture(),
+      color: new THREE.Color(0.5, 1.7, 2.4), // HDR cyan for subtle bloom
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+    visorMesh.position.set(0, 0.015, 0.025);
+    headGroup.add(visorMesh);
+
+    // Aegis Crown Canopy (Overhead Geodesic Dome + Light Beams)
+    const canopyGroup = new THREE.Group();
+    canopyGroup.position.set(0, 2.75, 0);
+    canopyGroup.scale.setScalar(0.01);
+    canopyGroup.visible = false;
+    scene.add(canopyGroup);
+
+    const domeGeo = new THREE.IcosahedronGeometry(1.95, 2);
+    const domeWire = new THREE.LineSegments(
+      new THREE.WireframeGeometry(domeGeo),
+      new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.35,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    // Flatten into an overhead canopy
+    domeWire.scale.set(1.15, 0.48, 1.15);
+    canopyGroup.add(domeWire);
+
+    // Canopy Portfolio Nodes
+    const canopyNodeGeo = new THREE.CircleGeometry(0.065, 6);
+    const canopyNodeMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1.4, 1.0, 0.4),
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+    const posAttr = domeGeo.attributes.position;
+    const seenVerts = new Set();
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vy = posAttr.getY(i);
+      const vz = posAttr.getZ(i);
+      if (vy < -0.1) continue;
+      const key = `${vx.toFixed(2)},${vy.toFixed(2)},${vz.toFixed(2)}`;
+      if (seenVerts.has(key)) continue;
+      seenVerts.add(key);
+      const node = new THREE.Mesh(canopyNodeGeo, canopyNodeMat);
+      node.position.set(vx * 1.15, vy * 0.48, vz * 1.15);
+      node.lookAt(0, 0, 0);
+      canopyGroup.add(node);
+    }
+
+    // Vertical Crown Projection Beam
+    const beamGeo = new THREE.CylinderGeometry(0.65, 0.08, 1.25, 24, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.14,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const crownBeam = new THREE.Mesh(beamGeo, beamMat);
+    crownBeam.position.set(0, -0.35, 0);
+    canopyGroup.add(crownBeam);
+
+    let canopyActive = false;
+    let canopyProgress = 0;
+
+    // =========================================================================
+    // 7. PROCEDURAL GLYPH TEXTURES & CUSTOM THERMAL SINTERING SHADER
+    // =========================================================================
+    const glyphTextureCache = {};
+
+    function createGlyphTexture(type, hashShort) {
+      const key = `${type}_${hashShort}`;
+      if (glyphTextureCache[key]) return glyphTextureCache[key];
+
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+
+      ctx.translate(128, 128);
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Inner Hex Ring
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(a) * 98;
+        const y = Math.sin(a) * 98;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Micro-hash rim markings
+      ctx.font = '600 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(hashShort, 0, 86);
+
+      // Crisp Central Glyph
+      ctx.globalAlpha = 1.0;
+      ctx.lineWidth = 8;
+      if (type === 'star') {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 52 : 18;
+          const a = (Math.PI / 4) * i - Math.PI / 2;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'compass') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -34); ctx.lineTo(12, 0); ctx.lineTo(0, 34); ctx.lineTo(-12, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'brain') {
+        ctx.beginPath();
+        ctx.arc(-18, -8, 22, Math.PI * 0.5, Math.PI * 1.8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(18, -8, 22, -Math.PI * 0.8, Math.PI * 0.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -32); ctx.lineTo(0, 34);
+        ctx.stroke();
+      } else if (type === 'book') {
+        ctx.beginPath();
+        ctx.moveTo(0, -24); ctx.lineTo(-42, -32); ctx.lineTo(-42, 26); ctx.lineTo(0, 34);
+        ctx.lineTo(42, 26); ctx.lineTo(42, -32); ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 34); ctx.stroke();
+      } else if (type === 'prism') {
+        ctx.beginPath();
+        ctx.moveTo(0, -46); ctx.lineTo(44, 34); ctx.lineTo(-44, 34); ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -46); ctx.lineTo(0, 34);
+        ctx.stroke();
+      } else if (type === 'bulb') {
+        ctx.beginPath();
+        ctx.arc(0, -12, 28, Math.PI * 0.8, Math.PI * 0.2, false);
+        ctx.lineTo(14, 24); ctx.lineTo(-14, 24); ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-12, 36); ctx.lineTo(12, 36); ctx.stroke();
+      } else if (type === 'network') {
+        const pts = [[0, 0], [0, -42], [36, -20], [36, 22], [0, 42], [-36, 22], [-36, -20]];
+        ctx.lineWidth = 5;
+        pts.slice(1).forEach(([x, y]) => {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x, y); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'shield') {
+        ctx.beginPath();
+        ctx.moveTo(0, -44); ctx.lineTo(38, -28); ctx.lineTo(32, 14); ctx.lineTo(0, 44);
+        ctx.lineTo(-32, 14); ctx.lineTo(-38, -28); ctx.closePath();
+        ctx.stroke();
+      } else if (type === 'flame') {
+        ctx.beginPath();
+        ctx.moveTo(0, -46);
+        ctx.quadraticCurveTo(38, -6, 24, 28);
+        ctx.quadraticCurveTo(0, 48, -24, 28);
+        ctx.quadraticCurveTo(-38, -6, 0, -46);
+        ctx.fill();
+      } else { // eye
+        ctx.beginPath();
+        ctx.moveTo(-48, 0);
+        ctx.quadraticCurveTo(0, -38, 48, 0);
+        ctx.quadraticCurveTo(0, 38, -48, 0);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      glyphTextureCache[key] = tex;
+      return tex;
+    }
+
+    // Beveled 3D Hexagonal Prism Geometry (normalized so front face is +Z, UV [0..1])
+    function createBeveledHexGeometry(radius = 0.088, depth = 0.022) {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(a) * radius;
+        const y = Math.sin(a) * radius;
+        if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+      }
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: depth,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: radius * 0.13,
+        bevelThickness: depth * 0.45
+      });
+      geo.center();
+
+      // Normalize front-face UVs cleanly to [0..1]
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      const span = radius * 2.26;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        uv.setXY(i, x / span + 0.5, y / span + 0.5);
+      }
+      uv.needsUpdate = true;
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const sharedHexGeo = createBeveledHexGeometry(0.084, 0.020);
+
+    // Custom Thermal Sintering GLSL Shader
+    const SINTER_VERTEX_SHADER = `
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        vUv = uv;
+        vLocalPos = position;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalView = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `;
+
+    const SINTER_FRAGMENT_SHADER = `
+      uniform float uTime;
+      uniform float uSinter;
+      uniform float uHover;
+      uniform float uSeamFlash;
+      uniform float uTier;
+      uniform vec3 uAccentColor;
+      uniform sampler2D uGlyphMap;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      void main() {
+        vec3 N = normalize(vNormalView);
+        vec3 V = normalize(vViewPos);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+
+        // Radial distance from hex center for bevel & sintering wave
+        float r = length((vUv - 0.5) * 2.0);
+        float isBevel = smoothstep(0.70, 0.90, r);
+        float isFront = smoothstep(0.35, 0.85, abs(N.z));
+
+        // Sample procedural glyph
+        float glyph = texture2D(uGlyphMap, vUv).a * isFront;
+
+        // 1. HOLOGRAM PHASE (uSinter: 0.0 -> 0.35)
+        float scanline = 0.72 + 0.28 * sin(vUv.y * 95.0 - uTime * 5.0);
+        vec3 holoBase = mix(uAccentColor * 0.55, uAccentColor * 1.45, fresnel + isBevel * 0.65);
+        vec3 holoCol = holoBase * scanline + uAccentColor * glyph * 1.75;
+        holoCol += vec3(0.4, 0.9, 1.2) * uHover * 0.55;
+        float holoAlpha = clamp(0.36 + fresnel * 0.52 + glyph * 0.55 + isBevel * 0.35 + uHover * 0.25, 0.0, 0.95);
+
+        // 2. SOLIDIFIED ARMOR PHASE (uSinter: 0.72 -> 1.00)
+        // Brushed metallic anisotropic sheen
+        vec3 L1 = normalize(vec3(-0.6, 0.8, 0.7));
+        vec3 L2 = normalize(vec3(0.7, 0.3, 0.6));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+        float spec1 = pow(max(dot(N, H1), 0.0), 36.0);
+        float spec2 = pow(max(dot(N, H2), 0.0), 24.0);
+        float brush = 0.92 + 0.08 * noise(vec2(vUv.x * 8.0, vUv.y * 65.0));
+
+        // Tier-based material grammar
+        vec3 housingBase = vec3(0.14, 0.17, 0.22) * brush; // Dark brushed gunmetal
+        vec3 bevelGold   = vec3(0.90, 0.72, 0.29);         // Brushed gold chamfer
+        vec3 glyphGlow   = uAccentColor * 1.95;            // HDR recessed luminous glyph
+        float solidAlpha = 1.0;
+
+        if (uTier > 0.5 && uTier < 1.5) {
+          // Verified Alloy: dark titanium + cool steel bevel
+          bevelGold = vec3(0.55, 0.64, 0.74);
+          glyphGlow = uAccentColor * 1.15;
+        } else if (uTier > 1.5 && uTier < 2.5) {
+          // Express Crystal: translucent faceted sapphire/amber quartz
+          housingBase = mix(vec3(0.08, 0.16, 0.26), uAccentColor * 0.45, 0.55);
+          bevelGold = uAccentColor * 1.25;
+          solidAlpha = 0.82;
+        } else if (uTier > 2.5) {
+          // Curate Hologram override
+          housingBase = holoCol * 0.6;
+          bevelGold = uAccentColor * 1.4;
+          solidAlpha = holoAlpha;
+        }
+
+        vec3 armorBase = mix(housingBase, bevelGold, isBevel);
+        vec3 armorLit = armorBase * (0.42 + 0.58 * max(dot(N, L1), 0.0))
+                      + vec3(0.75, 0.88, 1.0) * spec1 * 0.65
+                      + vec3(1.0, 0.82, 0.45) * spec2 * 0.50
+                      + bevelGold * fresnel * 0.35;
+        armorLit += glyphGlow * glyph;
+        armorLit += vec3(0.5, 0.9, 1.2) * uHover * 0.35;
+
+        // 3. THERMAL SINTERING DISSOLVE WAVE (uSinter: 0.35 -> 0.72)
+        float n = noise(vUv * 7.5 + vec2(uTime * 0.25, 0.0));
+        float waveCoord = r * 0.75 + n * 0.35;
+        float sinterT = smoothstep(0.28, 0.78, uSinter);
+        float mask = smoothstep(sinterT * 1.35 - 0.18, sinterT * 1.35 - 0.02, waveCoord);
+        // Leading molten gold HDR band
+        float band = smoothstep(0.16, 0.0, abs(waveCoord - (sinterT * 1.35 - 0.09))) * sin(clamp(uSinter, 0.0, 1.0) * 3.14159);
+        vec3 moltenHDR = vec3(3.6, 1.65, 0.28) * band * 1.5;
+
+        // Seam impact flash on lock
+        vec3 seamHDR = vec3(3.2, 1.8, 0.45) * isBevel * uSeamFlash * 1.4;
+
+        vec3 finalCol = mix(armorLit, holoCol, mask) + moltenHDR + seamHDR;
+        float finalAlpha = mix(solidAlpha, holoAlpha, mask);
+
+        gl_FragColor = vec4(finalCol, finalAlpha);
+      }
+    `;
+
+    // =========================================================================
+    // 8. ANATOMICAL SOCKET TOPOLOGY & 28 HEXAGONAL TESSERAE
+    // =========================================================================
+    const socketReticles = [];
+    const allTiles = [];
+    const clickableMeshes = [];
+
+    // Subtle Glowing Cyan Hexagonal Socket Reticles on Torso Surface
+    const reticleGeo = new THREE.RingGeometry(0.052, 0.062, 6);
+    function addSocketReticle(pos, quat) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.38,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const m = new THREE.Mesh(reticleGeo, mat);
+      m.position.copy(pos);
+      m.quaternion.copy(quat);
+      figureGroup.add(m);
+      socketReticles.push(m);
+      return m;
+    }
+
+    // Helper: compute orientation quaternion facing along surface normal
+    function quatFromNormal(normalVec) {
+      const n = normalVec.clone().normalize();
+      const q = new THREE.Quaternion();
+      q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      return q;
+    }
+
+    // Define exact curved anatomical socket coordinates (pos + normal) for each of the 4 clusters
+    function getClusterSockets(clusterId) {
+      const sockets = [];
+      if (clusterId === 'core') {
+        // Sternum Heptahex: 1 Nucleus + 6 tight curved petals across pectorals/sternum
+        const center = new THREE.Vector3(0, 1.42, 0.252);
+        sockets.push({ pos: center, norm: new THREE.Vector3(0, 0.04, 1) });
+        const hexR = 0.165;
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i;
+          const dx = Math.cos(a) * hexR;
+          const dy = Math.sin(a) * hexR * 0.96;
+          // Curve gently backward along chest contour
+          const dz = -Math.abs(dx) * 0.28 - (dy > 0 ? 0.015 : 0.025);
+          const pos = new THREE.Vector3(center.x + dx, center.y + dy, center.z + dz);
+          const norm = new THREE.Vector3(dx * 1.4, dy * 0.35, 1.0).normalize();
+          sockets.push({ pos, norm });
+        }
+      } else if (clusterId === 'left_arm' || clusterId === 'right_arm') {
+        const s = clusterId === 'left_arm' ? -1 : 1;
+        // Nucleus on outer deltoid/pauldron, 6 curved hex-lamellae down upper arm & forearm gauntlet
+        const pts = [
+          { p: [s * 0.48, 1.56, 0.06], n: [s * 0.85, 0.35, 0.4] },  // 0: Pauldron Nucleus
+          { p: [s * 0.42, 1.66, 0.02], n: [s * 0.6, 0.78, 0.2] },   // 1: Upper Pauldron
+          { p: [s * 0.52, 1.40, 0.08], n: [s * 0.9, 0.0, 0.45] },   // 2: Outer Bicep
+          { p: [s * 0.44, 1.32, 0.14], n: [s * 0.55, 0.0, 0.85] },  // 3: Front Bicep
+          { p: [s * 0.58, 1.12, 0.16], n: [s * 0.82, -0.1, 0.55] }, // 4: Upper Gauntlet
+          { p: [s * 0.56, 0.96, 0.25], n: [s * 0.55, -0.15, 0.82] },// 5: Mid Gauntlet
+          { p: [s * 0.62, 0.92, 0.14], n: [s * 0.92, -0.1, 0.35] }  // 6: Outer Gauntlet
+        ];
+        pts.forEach(item => {
+          sockets.push({
+            pos: new THREE.Vector3(...item.p),
+            norm: new THREE.Vector3(...item.n).normalize()
+          });
+        });
+      } else if (clusterId === 'crown') {
+        // Collar, Upper Chest/Trapezius & Cranium Brow/Temples
+        const pts = [
+          { p: [0.0, 2.18, 0.148], n: [0, 0.22, 1.0] },        // 0: Brow Nucleus
+          { p: [-0.115, 2.13, 0.085], n: [-0.75, 0.12, 0.65] },// 1: Left Temple
+          { p: [0.115, 2.13, 0.085], n: [0.75, 0.12, 0.65] },  // 2: Right Temple
+          { p: [0.0, 2.25, 0.02], n: [0, 0.95, 0.28] },        // 3: Crown Crest
+          { p: [-0.19, 1.72, 0.14], n: [-0.45, 0.55, 0.7] },   // 4: Left Gorget
+          { p: [0.19, 1.72, 0.14], n: [0.45, 0.55, 0.7] },     // 5: Right Gorget
+          { p: [0.0, 1.66, 0.205], n: [0, 0.32, 0.95] }        // 6: Clavicle Keystone
+        ];
+        pts.forEach(item => {
+          sockets.push({
+            pos: new THREE.Vector3(...item.p),
+            norm: new THREE.Vector3(...item.n).normalize()
+          });
+        });
+      }
+      return sockets;
+    }
+
+    // Build all 28 Hexagonal Tesserae
+    CLUSTERS.forEach((cluster) => {
+      const sockets = getClusterSockets(cluster.id);
+      const orbitFaceQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, cluster.orbitAngle, 0));
+
+      sockets.forEach((sock, idx) => {
+        const isNucleus = idx === 0;
+        const stage = CODE_V_STAGES[idx];
+        const hashHex = Math.floor(0x1000 + Math.random() * 0xEFFF).toString(16).toUpperCase();
+        const didHash = `did:peer:z6Mk${cluster.id.slice(0, 2)}${idx}...${hashHex}`;
+        const glyphTex = createGlyphTexture(cluster.glyphs[idx], hashHex);
+
+        // Compute Orbital Mosaic position (mini-heptahex floating in Vestry carousel)
+        const localOrbit = new THREE.Vector3(0, 0, 0);
+        if (!isNucleus) {
+          const a = (Math.PI / 3) * (idx - 1);
+          localOrbit.set(Math.cos(a) * 0.21, Math.sin(a) * 0.21, 0);
+        }
+        localOrbit.applyQuaternion(orbitFaceQuat);
+        const orbitPos = cluster.orbitCenter.clone().add(localOrbit);
+
+        const targetQuat = quatFromNormal(sock.norm);
+        const reticle = addSocketReticle(sock.pos, targetQuat);
+
+        // Per-tile custom Sintering ShaderMaterial
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: SINTER_VERTEX_SHADER,
+          fragmentShader: SINTER_FRAGMENT_SHADER,
+          uniforms: {
+            uTime: { value: 0 },
+            uSinter: { value: 0.0 },
+            uHover: { value: 0.0 },
+            uSeamFlash: { value: 0.0 },
+            uTier: { value: PARAMS.materialTier },
+            uAccentColor: { value: isNucleus && cluster.id === 'core' ? new THREE.Vector3(1.15, 0.92, 0.52) : cluster.accentVec.clone() },
+            uGlyphMap: { value: glyphTex }
+          },
+          transparent: true,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(sharedHexGeo, mat);
+        const scale = isNucleus ? 1.06 : (cluster.id === 'crown' ? 0.78 : 0.92);
+        mesh.scale.setScalar(scale);
+        mesh.position.copy(orbitPos);
+        mesh.quaternion.copy(orbitFaceQuat);
+        scene.add(mesh);
+
+        const tileObj = {
+          id: `${cluster.id}_${idx}`,
+          clusterId: cluster.id,
+          clusterName: cluster.name,
+          name: cluster.names[idx],
+          stage,
+          didHash,
+          isNucleus,
+          mesh,
+          mat,
+          reticle,
+          // Dual-space coordinates
+          orbitBasePos: orbitPos.clone(),
+          orbitQuat: orbitFaceQuat.clone(),
+          targetPos: sock.pos.clone(),
+          targetNormal: sock.norm.clone(),
+          targetQuat: targetQuat.clone(),
+          // Physics state
+          state: 'ORBIT', // ORBIT | WAITING | FLYING | LOCKED
+          launchDelay: 0,
+          velocity: new THREE.Vector3(),
+          sinter: 0.0,
+          seamFlash: 0.0,
+          overshootPhase: 0.0,
+          phaseOffset: Math.random() * Math.PI * 2
+        };
+
+        mesh.userData.tile = tileObj;
+        cluster.tiles.push(tileObj);
+        allTiles.push(tileObj);
+        clickableMeshes.push(mesh);
+      });
+    });
+
+    // =========================================================================
+    // 9. GOLDEN TETHER BEAMS, MERIDIAN SYNERGY FILAMENTS & SINTERING SPARKS
+    // =========================================================================
+    const activeTethers = [];
+
+    function spawnTether(fromPos, toPos, duration = 0.35) {
+      const geo = new THREE.BufferGeometry().setFromPoints([fromPos, toPos]);
+      const mat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(2.6, 1.8, 0.5),
+        transparent: true,
+        opacity: 1.0,
+        blending: THREE.AdditiveBlending
+      });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      activeTethers.push({ line, age: 0, duration });
+    }
+
+    // Meridian Energy Filaments linking Sternum Core to other clusters
+    const meridianLinks = [];
+    function createMeridianLink(clusterA, clusterB) {
+      const p0 = CLUSTERS.find(c => c.id === clusterA).tiles[0].targetPos.clone();
+      const p2 = CLUSTERS.find(c => c.id === clusterB).tiles[0].targetPos.clone();
+      const mid = p0.clone().lerp(p2, 0.5);
+      mid.z += 0.06;
+      const curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+      const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.0065, 8, false);
+      const tubeMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(2.4, 1.55, 0.38),
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+      scene.add(mesh);
+      meridianLinks.push({ mesh, mat: tubeMat, a: clusterA, b: clusterB, active: false });
+    }
+    createMeridianLink('core', 'left_arm');
+    createMeridianLink('core', 'right_arm');
+    createMeridianLink('core', 'crown');
+
+    // GPU Sintering Spark Particle Pool
+    const MAX_SPARKS = 420;
+    const sparkPos = new Float32Array(MAX_SPARKS * 3);
+    const sparkVel = new Float32Array(MAX_SPARKS * 3);
+    const sparkLife = new Float32Array(MAX_SPARKS);
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: new THREE.Color(3.2, 1.75, 0.45),
+      size: 0.036,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sparkPoints = new THREE.Points(sparkGeo, sparkMat);
+    sparkPoints.frustumCulled = false;
+    scene.add(sparkPoints);
+    let sparkCursor = 0;
+
+    function emitSparks(origin, normal, count = 18) {
+      for (let i = 0; i < count; i++) {
+        const idx = sparkCursor % MAX_SPARKS;
+        sparkCursor++;
+        sparkPos[idx * 3] = origin.x + (Math.random() - 0.5) * 0.04;
+        sparkPos[idx * 3 + 1] = origin.y + (Math.random() - 0.5) * 0.04;
+        sparkPos[idx * 3 + 2] = origin.z + (Math.random() - 0.5) * 0.04;
+
+        const speed = 0.65 + Math.random() * 1.45;
+        sparkVel[idx * 3] = (normal.x * 0.5 + (Math.random() - 0.5) * 1.4) * speed;
+        sparkVel[idx * 3 + 1] = (normal.y * 0.5 + Math.random() * 1.1) * speed;
+        sparkVel[idx * 3 + 2] = (normal.z * 0.5 + (Math.random() - 0.5) * 1.4) * speed;
+        sparkLife[idx] = 0.45 + Math.random() * 0.35;
+      }
+      sparkGeo.attributes.position.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 10. CHOREOGRAPHY, BEATS & UI SYNC
+    // =========================================================================
+    function setActiveBeat(beatNum, label) {
+      document.getElementById('hud-beat').textContent = `0${beatNum} · ${label}`;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`dsl-beat-${i}`);
+        if (el) el.classList.toggle('active', i === beatNum);
+      }
+    }
+
+    function updateHUD() {
+      const lockedCount = allTiles.filter(t => t.state === 'LOCKED').length;
+      document.getElementById('hud-plates').textContent = `${lockedCount} / ${allTiles.length}`;
+
+      // Update Cluster Cards
+      CLUSTERS.forEach(c => {
+        const card = document.getElementById(`card-${c.id}`);
+        const badge = document.getElementById(`badge-${c.id}`);
+        if (!card || !badge) return;
+        card.classList.remove('locked', 'forging');
+        if (c.status === 'LOCKED') {
+          card.classList.add('locked');
+          badge.textContent = 'LOCKED';
+          badge.className = 'text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/40';
+        } else if (c.status === 'FORGING') {
+          card.classList.add('forging');
+          badge.textContent = 'FORGING';
+          badge.className = 'text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300 border border-sky-400/40';
+        } else {
+          badge.textContent = 'ORBIT';
+          badge.className = 'text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 border border-slate-600/40';
+        }
+      });
+
+      // Check Meridian Ignition
+      let anyMeridian = false;
+      meridianLinks.forEach(link => {
+        const cA = CLUSTERS.find(c => c.id === link.a);
+        const cB = CLUSTERS.find(c => c.id === link.b);
+        link.active = (cA.status === 'LOCKED' && cB.status === 'LOCKED');
+        if (link.active) anyMeridian = true;
+      });
+      if (anyMeridian && !canopyActive && lockedCount < allTiles.length) {
+        setActiveBeat(4, 'MERIDIAN IGNITION');
+      }
+
+      // Auto-activate Crown Canopy when all 28 plates lock
+      if (lockedCount === allTiles.length && !canopyActive) {
+        toggleCanopy(true);
+      }
+    }
+
+    function forgeCluster(clusterId) {
+      sound.unlock();
+      const cluster = CLUSTERS.find(c => c.id === clusterId);
+      if (!cluster) return;
+
+      if (cluster.status === 'LOCKED') {
+        recallCluster(clusterId);
+        return;
+      }
+      if (cluster.status === 'FORGING') return;
+
+      cluster.status = 'FORGING';
+      setActiveBeat(2, 'NUCLEATION & TETHER');
+      sound.playTether();
+
+      const nucleus = cluster.tiles[0];
+      spawnTether(nucleus.targetPos, nucleus.mesh.position.clone(), 0.38);
+
+      cluster.tiles.forEach((tile, idx) => {
+        tile.state = 'WAITING';
+        tile.launchDelay = idx === 0 ? 0.14 : 0.28 + (idx - 1) * 0.085;
+        tile.velocity.set(0, 0, 0);
+      });
+      updateHUD();
+    }
+
+    function recallCluster(clusterId) {
+      const cluster = CLUSTERS.find(c => c.id === clusterId);
+      if (!cluster) return;
+      cluster.status = 'ORBIT';
+      cluster.tiles.forEach(tile => {
+        tile.state = 'ORBIT';
+        tile.sinter = 0.0;
+        tile.seamFlash = 0.0;
+        tile.mat.uniforms.uSinter.value = 0.0;
+        tile.mat.uniforms.uSeamFlash.value = 0.0;
+        tile.reticle.visible = true;
+      });
+      if (allTiles.every(t => t.state === 'ORBIT')) {
+        setActiveBeat(1, 'VESTRY CAROUSEL');
+      }
+      updateHUD();
+    }
+
+    function forgeAllSequence() {
+      sound.unlock();
+      const order = ['core', 'left_arm', 'right_arm', 'crown'];
+      order.forEach((id, i) => {
+        setTimeout(() => {
+          const c = CLUSTERS.find(cl => cl.id === id);
+          if (c && c.status === 'ORBIT') forgeCluster(id);
+        }, i * 520);
+      });
+    }
+
+    function toggleCanopy(forceState = null) {
+      sound.unlock();
+      canopyActive = forceState !== null ? forceState : !canopyActive;
+      if (canopyActive) {
+        canopyGroup.visible = true;
+        sound.playCanopy();
+        setActiveBeat(5, 'CROWN VISOR & CANOPY');
+      } else {
+        setActiveBeat(1, 'VESTRY CAROUSEL');
+      }
+      const btn = document.getElementById('btn-canopy');
+      btn.textContent = canopyActive ? 'Dismiss Canopy' : 'Project Canopy';
+    }
+
+    function resetAll() {
+      CLUSTERS.forEach(c => recallCluster(c.id));
+      toggleCanopy(false);
+      setActiveBeat(1, 'VESTRY CAROUSEL');
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 11. BUILD INTERACTIVE 2D SVG HEX MOSAIC UI & WIRE CONTROLS
+    // =========================================================================
+    function createMiniHeptahexSVG(color) {
+      const pts = [
+        [24, 24], [24, 12], [34.4, 18], [34.4, 30], [24, 36], [13.6, 30], [13.6, 18]
+      ];
+      const hexPath = (cx, cy, r = 5.2) => {
+        let d = '';
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          d += (i === 0 ? `M${x.toFixed(1)},${y.toFixed(1)}` : `L${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        return d + 'Z';
+      };
+      const paths = pts.map(([cx, cy], idx) =>
+        `<path d="${hexPath(cx, cy)}" fill="${idx === 0 ? color : 'rgba(148,163,184,0.22)'}" stroke="${color}" stroke-width="1.1"/>`
+      ).join('');
+      return `<svg width="44" height="44" viewBox="0 0 48 48" class="shrink-0">${paths}</svg>`;
+    }
+
+    const clusterListEl = document.getElementById('cluster-list');
+    CLUSTERS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.id = `card-${c.id}`;
+      btn.className = 'cluster-card rounded-xl p-2 flex items-center gap-2.5 text-left w-full';
+      btn.innerHTML = `
+        ${createMiniHeptahexSVG(c.accentHex)}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold text-white truncate">${c.name}</span>
+            <span id="badge-${c.id}" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 border border-slate-600/40">ORBIT</span>
+          </div>
+          <div class="text-[10px] text-slate-400 truncate mt-0.5">${c.zone}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => forgeCluster(c.id));
+      clusterListEl.appendChild(btn);
+    });
+
+    // Master Buttons
+    document.getElementById('btn-forge-all').addEventListener('click', forgeAllSequence);
+    document.getElementById('btn-canopy').addEventListener('click', () => toggleCanopy());
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      const badge = document.getElementById('audio-badge');
+      badge.textContent = sound.enabled ? 'ON' : 'OFF';
+      badge.className = sound.enabled
+        ? 'px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+        : 'px-1.5 py-0.5 rounded text-[10px] bg-slate-700/50 text-slate-400 border border-slate-600/40';
+    });
+
+    // Right Panel Collapse & Tabs
+    const rightBody = document.getElementById('right-panel-body');
+    const rightChevron = document.getElementById('right-chevron');
+    document.getElementById('btn-toggle-right').addEventListener('click', () => {
+      const hidden = rightBody.classList.toggle('hidden');
+      rightChevron.textContent = hidden ? '▸' : '▾';
+    });
+
+    const tabPhysics = document.getElementById('tab-physics');
+    const tabDsl = document.getElementById('tab-dsl');
+    const panePhysics = document.getElementById('pane-physics');
+    const paneDsl = document.getElementById('pane-dsl');
+
+    tabPhysics.addEventListener('click', () => {
+      panePhysics.classList.remove('hidden');
+      paneDsl.classList.add('hidden');
+      tabPhysics.className = 'py-2.5 text-amber-300 border-b-2 border-amber-400 bg-amber-400/5 transition';
+      tabDsl.className = 'py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition';
+    });
+    tabDsl.addEventListener('click', () => {
+      paneDsl.classList.remove('hidden');
+      panePhysics.classList.add('hidden');
+      tabDsl.className = 'py-2.5 text-amber-300 border-b-2 border-amber-400 bg-amber-400/5 transition';
+      tabPhysics.className = 'py-2.5 text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition';
+    });
+
+    // Physics Sliders
+    document.getElementById('slider-swirl').addEventListener('input', e => {
+      PARAMS.swirlTorque = parseFloat(e.target.value);
+      document.getElementById('val-swirl').textContent = PARAMS.swirlTorque.toFixed(1);
+    });
+    document.getElementById('slider-spring').addEventListener('input', e => {
+      PARAMS.springK = parseFloat(e.target.value);
+      document.getElementById('val-spring').textContent = PARAMS.springK.toFixed(0);
+    });
+    document.getElementById('slider-sinter').addEventListener('input', e => {
+      PARAMS.sinterSpeed = parseFloat(e.target.value);
+      document.getElementById('val-sinter').textContent = `${PARAMS.sinterSpeed.toFixed(2)}x`;
+    });
+    document.getElementById('slider-bloom').addEventListener('input', e => {
+      PARAMS.bloomStrength = parseFloat(e.target.value);
+      bloomPass.strength = PARAMS.bloomStrength;
+      document.getElementById('val-bloom').textContent = PARAMS.bloomStrength.toFixed(2);
+    });
+
+    // CODE+V Material Tier Buttons
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        PARAMS.materialTier = parseInt(btn.dataset.tier, 10);
+        allTiles.forEach(t => { t.mat.uniforms.uTier.value = PARAMS.materialTier; });
+        document.querySelectorAll('.tier-btn').forEach(b => {
+          b.className = 'tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:border-slate-400 transition';
+        });
+        btn.className = 'tier-btn py-1.5 px-2 rounded-lg text-[10px] font-mono-code border border-amber-400/70 bg-amber-500/20 text-amber-200 transition';
+      });
+    });
+
+    // =========================================================================
+    // 12. 3D RAYCASTING (HOVER TOOLTIP & DIRECT CLICK TO FORGE)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-10, -10);
+    const tooltip = document.getElementById('hover-tooltip');
+    let hoveredTile = null;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+
+      if (hits.length > 0) {
+        const tile = hits[0].object.userData.tile;
+        if (hoveredTile !== tile) {
+          hoveredTile = tile;
+          sound.playHover();
+          document.getElementById('tt-stage').textContent = tile.stage;
+          document.getElementById('tt-cluster').textContent = tile.clusterName;
+          document.getElementById('tt-name').textContent = tile.name;
+          document.getElementById('tt-hash').textContent = tile.didHash;
+          document.getElementById('tt-action').textContent =
+            tile.state === 'LOCKED' ? 'Click to Recall Cluster ↺' : 'Click to Forge Cluster →';
+        }
+        tooltip.style.left = `${e.clientX}px`;
+        tooltip.style.top = `${e.clientY}px`;
+        tooltip.style.opacity = '1';
+        renderer.domElement.style.cursor = 'pointer';
+      } else {
+        hoveredTile = null;
+        tooltip.style.opacity = '0';
+        renderer.domElement.style.cursor = 'grab';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist < 6 && hoveredTile) {
+        forgeCluster(hoveredTile.clusterId);
+      }
+    });
+
+    // Responsive Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 13. MAIN ANIMATION & PHYSICS LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const UP = new THREE.Vector3(0, 1, 0);
+    const bodyCenter = new THREE.Vector3(0, 1.4, 0);
+    const tmpVec = new THREE.Vector3();
+    const tmpSwirl = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.04);
+      const elapsed = clock.getElapsedTime();
+
+      controls.update();
+
+      // Rotate Vestry Pedestal Calibration Rings & Ambient Motes
+      ring1.rotation.z = elapsed * 0.14;
+      ring2.rotation.z = -elapsed * 0.22;
+      ambientMotes.rotation.y = elapsed * 0.035;
+
+      // Update Active Golden Tether Beams
+      for (let i = activeTethers.length - 1; i >= 0; i--) {
+        const t = activeTethers[i];
+        t.age += dt;
+        t.line.material.opacity = Math.max(0, 1.0 - t.age / t.duration);
+        if (t.age >= t.duration) {
+          scene.remove(t.line);
+          t.line.geometry.dispose();
+          t.line.material.dispose();
+          activeTethers.splice(i, 1);
+        }
+      }
+
+      // Update Tiles Physics & Sintering Shader
+      let anyFlying = false;
+      allTiles.forEach(tile => {
+        tile.mat.uniforms.uTime.value = elapsed;
+
+        // Smooth hover glow
+        const targetHover = (hoveredTile && hoveredTile.clusterId === tile.clusterId) ? 1.0 : 0.0;
+        tile.mat.uniforms.uHover.value += (targetHover - tile.mat.uniforms.uHover.value) * Math.min(1, dt * 12);
+
+        if (tile.state === 'ORBIT') {
+          // Gentle orbital carousel hover
+          const bob = Math.sin(elapsed * 1.45 + tile.phaseOffset) * 0.038;
+          const rotY = elapsed * 0.16;
+          tmpVec.copy(tile.orbitBasePos);
+          tmpVec.applyAxisAngle(UP, rotY);
+          tmpVec.y += bob;
+          tile.mesh.position.lerp(tmpVec, Math.min(1, dt * 6));
+
+          const qOrbit = tile.orbitQuat.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(UP, rotY));
+          tile.mesh.quaternion.slerp(qOrbit, Math.min(1, dt * 6));
+        } else if (tile.state === 'WAITING') {
+          anyFlying = true;
+          tile.launchDelay -= dt;
+          if (tile.launchDelay <= 0) {
+            tile.state = 'FLYING';
+            setActiveBeat(3, 'VORTEX SWARM & SINTERING');
+          }
+        } else if (tile.state === 'FLYING') {
+          anyFlying = true;
+          // 1. Damped Spring Attractor Force
+          tmpVec.subVectors(tile.targetPos, tile.mesh.position);
+          const dist = tmpVec.length();
+
+          const force = tmpVec.multiplyScalar(PARAMS.springK);
+          // Damping
+          force.addScaledVector(tile.velocity, -PARAMS.dampingC);
+
+          // 2. Decaying Spiral Vortex Swirl Torque
+          const swirlDecay = THREE.MathUtils.clamp((dist - 0.12) / 1.4, 0, 1);
+          tmpSwirl.subVectors(tile.mesh.position, bodyCenter);
+          tmpSwirl.crossVectors(UP, tmpSwirl).normalize();
+          force.addScaledVector(tmpSwirl, PARAMS.swirlTorque * swirlDecay);
+
+          // 3. Gentle Curl-like Turbulence
+          force.x += Math.sin(elapsed * 5.0 + tile.phaseOffset) * 0.45 * swirlDecay;
+          force.y += Math.cos(elapsed * 4.3 + tile.phaseOffset) * 0.35 * swirlDecay;
+
+          tile.velocity.addScaledVector(force, dt);
+          tile.mesh.position.addScaledVector(tile.velocity, dt);
+
+          // Orientation Slerp + Tumble
+          const alignRate = dist < 0.45 ? 14.0 : 4.2;
+          tile.mesh.quaternion.slerp(tile.targetQuat, Math.min(1, dt * alignRate));
+
+          // Begin thermal sintering slightly before lock
+          if (dist < 0.42 && tile.sinter < 0.35) {
+            tile.sinter = Math.min(0.35, tile.sinter + dt * 0.9 * PARAMS.sinterSpeed);
+            tile.mat.uniforms.uSinter.value = tile.sinter;
+          }
+
+          // Snap-Lock Check
+          if (dist < 0.032) {
+            tile.state = 'LOCKED';
+            tile.overshootPhase = 1.0;
+            tile.seamFlash = 1.0;
+            tile.mesh.position.copy(tile.targetPos);
+            tile.mesh.quaternion.copy(tile.targetQuat);
+            tile.reticle.visible = false;
+
+            emitSparks(tile.targetPos, tile.targetNormal, tile.isNucleus ? 26 : 14);
+            sound.playLock(tile.isNucleus);
+
+            // Check if entire cluster is now locked
+            const parentCluster = CLUSTERS.find(c => c.id === tile.clusterId);
+            if (parentCluster && parentCluster.tiles.every(t => t.state === 'LOCKED')) {
+              parentCluster.status = 'LOCKED';
+              updateHUD();
+            } else {
+              updateHUD();
+            }
+          }
+        } else if (tile.state === 'LOCKED') {
+          // 2.5mm inward normal impact overshoot bounce
+          if (tile.overshootPhase > 0.001) {
+            tile.overshootPhase = Math.max(0, tile.overshootPhase - dt * 6.5);
+            const dip = Math.sin(tile.overshootPhase * Math.PI) * -0.0045;
+            tile.mesh.position.copy(tile.targetPos).addScaledVector(tile.targetNormal, dip);
+          } else {
+            tile.mesh.position.copy(tile.targetPos);
+          }
+
+          // Sweep uSinter 0.0 -> 1.0
+          if (tile.sinter < 1.0) {
+            tile.sinter = Math.min(1.0, tile.sinter + dt * 0.95 * PARAMS.sinterSpeed);
+            tile.mat.uniforms.uSinter.value = tile.sinter;
+          }
+          if (tile.seamFlash > 0.0) {
+            tile.seamFlash = Math.max(0.0, tile.seamFlash - dt * 2.8);
+            tile.mat.uniforms.uSeamFlash.value = tile.seamFlash;
+          }
+        }
+      });
+
+      // Animate Meridian Energy Filaments
+      meridianLinks.forEach((link, idx) => {
+        const targetOp = link.active ? (0.55 + 0.35 * Math.sin(elapsed * 4.5 + idx)) : 0.0;
+        link.mat.opacity += (targetOp - link.mat.opacity) * Math.min(1, dt * 6);
+      });
+
+      // Animate Crown Visor & Aegis Canopy
+      const targetCanopy = canopyActive ? 1.0 : 0.0;
+      canopyProgress += (targetCanopy - canopyProgress) * Math.min(1, dt * 4.5);
+      visorMat.opacity = canopyProgress * (0.78 + 0.12 * Math.sin(elapsed * 6.0));
+      if (canopyProgress > 0.01) {
+        canopyGroup.visible = true;
+        canopyGroup.scale.setScalar(0.01 + canopyProgress * 0.99);
+        canopyGroup.rotation.y = elapsed * 0.18;
+      } else {
+        canopyGroup.visible = false;
+      }
+
+      // Update Sintering Sparks
+      let sparksDirty = false;
+      for (let i = 0; i < MAX_SPARKS; i++) {
+        if (sparkLife[i] > 0) {
+          sparkLife[i] -= dt;
+          sparkPos[i * 3] += sparkVel[i * 3] * dt;
+          sparkPos[i * 3 + 1] += sparkVel[i * 3 + 1] * dt;
+          sparkPos[i * 3 + 2] += sparkVel[i * 3 + 2] * dt;
+          sparkVel[i * 3 + 1] -= 2.8 * dt; // Gravity
+          if (sparkLife[i] <= 0) {
+            sparkPos[i * 3 + 1] = -99; // Hide
+          }
+          sparksDirty = true;
+        }
+      }
+      if (sparksDirty) sparkGeo.attributes.position.needsUpdate = true;
+
+      composer.render();
+    }
+
+    window.onload = () => {
+      updateHUD();
+      animate();
+    };
+  </script>
+</body>
+</html>
