@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vestry Transmutation Engine — WebGPU Rendering &amp; Instancing Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark Mode (Obsidian Vestry Default) */
+    [data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-surface: #0e1525;
+      --bg-surface-2: #141e33;
+      --bg-surface-hover: #1a2742;
+      --bg-inset: #090e1a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.34);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(167, 139, 250, 0.15);
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.38);
+      --tooltip-bg: rgba(10, 16, 30, 0.96);
+    }
+
+    /* Light Mode (Institutional / Print-Clean) */
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-inset: #f8fafc;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.35);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-cyan-soft: rgba(2, 132, 199, 0.11);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+      --accent-rose: #e11d48;
+      --accent-rose-soft: rgba(225, 29, 72, 0.11);
+      --accent-violet: #7c3aed;
+      --accent-violet-soft: rgba(124, 58, 237, 0.11);
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --tooltip-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 28px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      max-width: 820px;
+    }
+
+    .caption {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 880px;
+      line-height: 1.55;
+    }
+
+    .caption code {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-surface-2);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-theme:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    /* Control Deck */
+    .control-deck {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .control-deck { grid-template-columns: 1fr; }
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .tile-readout {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .tile-readout span {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      border: 2.5px solid var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--accent-amber), 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .toggles-grid { grid-template-columns: 1fr; }
+    }
+
+    .toggle-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+
+    .toggle-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .toggle-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      width: 38px;
+      height: 21px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      flex-shrink: 0;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform var(--transition), background var(--transition);
+    }
+
+    .switch.on {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+    }
+
+    .switch.on::after {
+      transform: translateX(17px);
+      background: var(--accent-cyan);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: var(--kpi-accent, var(--accent-cyan));
+      opacity: 0.85;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-values {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-main {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-good { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .badge-warn { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-bad  { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .badge-info { background: var(--accent-cyan-soft); color: var(--accent-cyan); }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .kpi-sub code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--text-primary);
+    }
+
+    /* Main Visual Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface-2);
+      color: var(--accent-cyan);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+    }
+
+    /* SVG Chart Area */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 300px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 310px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-dash {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--accent-amber);
+      display: inline-block;
+    }
+
+    /* Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.14s ease;
+      min-width: 185px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+      color: var(--text-secondary);
+    }
+
+    .tt-row strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    /* 16 Draw Calls & 112B Stride Inspector */
+    .dc-stack {
+      display: flex;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      gap: 2px;
+      background: var(--bg-inset);
+      padding: 2px;
+    }
+
+    .dc-seg {
+      height: 100%;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.15s ease;
+      position: relative;
+    }
+
+    .dc-seg:hover, .dc-seg.selected {
+      filter: brightness(1.22);
+      transform: scaleY(1.06);
+    }
+
+    .dc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .dc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--bg-inset);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 0.78rem;
+    }
+
+    .dc-row:hover, .dc-row.selected {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    .dc-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dc-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .dc-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dc-desc {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .dc-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    /* 112-Byte Stride Bar */
+    .stride-section {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stride-bar {
+      display: flex;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg-inset);
+      margin: 8px 0;
+    }
+
+    .stride-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .stride-block:hover, .stride-block.selected {
+      filter: brightness(1.18);
+      outline: 2px solid var(--text-primary);
+      outline-offset: -2px;
+    }
+
+    .stride-detail {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      min-height: 54px;
+    }
+
+    .stride-detail strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* Bottom Tabs: Audit Matrix & Subsystems */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .audit-grid { grid-template-columns: 1fr; }
+    }
+
+    .audit-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      transition: border-color var(--transition);
+    }
+
+    .audit-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .audit-dim {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sev-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sev-critical { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .sev-high     { background: var(--accent-amber-soft); color: var(--accent-amber); }
+
+    .diff-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .diff-split { grid-template-columns: 1fr; }
+    }
+
+    .diff-box {
+      padding: 8px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .diff-box-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .tag-proto { color: var(--accent-rose); }
+    .tag-prod  { color: var(--accent-emerald); }
+
+    .audit-impact {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+    }
+
+    .audit-impact strong { color: var(--text-primary); }
+
+    /* Footer */
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .formula-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>SOVRAEGIS VESTRY · COMPONENT 01 / 04 · RENDERING &amp; SCALING AUDIT</span>
+        </div>
+        <h1>Instanced WebGPU Rendering Cuts Draw Calls by 99% While Scaling Capacity 35-Fold</h1>
+        <p class="caption">
+          Quantitative rendering audit of <code>sovraegis_vestry.html</code> versus the production <code>WebGPURenderer</code> target. Even at 28 tiles, activating the Aegis Crown Canopy spawns 89 individual icosahedron vertex meshes, pushing total draw calls to 171—already breaching the ~100 draw-call mobile performance budget. Consolidating onto <code>InstancedMesh</code> and a single 2048×2048 MSDF atlas scales capacity to 1,000 tiles in 16 draw calls.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle light and dark theme">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">LIGHT MODE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Interactive Simulation Control Deck -->
+    <section class="control-deck" aria-label="Rendering workload controls">
+      <div>
+        <div class="slider-head">
+          <span class="control-label">Credential Tessera Loadout Scale</span>
+          <div class="tile-readout" id="tile-readout">1,000 <span>TESSERAE (35.7× PROTOTYPE)</span></div>
+        </div>
+        <input id="tile-slider" type="range" min="28" max="1000" step="1" value="1000" aria-label="Number of hexagonal credential tesserae" />
+        <div class="preset-row">
+          <button class="preset-btn" data-tiles="28" type="button">28 · Prototype</button>
+          <button class="preset-btn" data-tiles="48" type="button">48 · Body Cap</button>
+          <button class="preset-btn" data-tiles="250" type="button">250 · MVP Gate</button>
+          <button class="preset-btn active" data-tiles="1000" type="button">1,000 · Veteran Scale</button>
+        </div>
+      </div>
+
+      <div class="toggles-grid">
+        <div class="toggle-card" id="toggle-canopy" role="switch" aria-checked="true" tabindex="0">
+          <div>
+            <div class="toggle-title">Aegis Crown Canopy</div>
+            <div class="toggle-sub" id="canopy-sub">Active (+89 naive meshes)</div>
+          </div>
+          <div class="switch on" id="switch-canopy"></div>
+        </div>
+
+        <div class="toggle-card" id="toggle-ktx2" role="switch" aria-checked="false" tabindex="0">
+          <div>
+            <div class="toggle-title">MSDF Atlas Compression</div>
+            <div class="toggle-sub" id="ktx2-sub">RGBA8 (21.28 MB)</div>
+          </div>
+          <div class="switch" id="switch-ktx2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic KPI Strip -->
+    <section class="kpi-grid" aria-label="Live performance metrics">
+      <div class="kpi-card" style="--kpi-accent: var(--accent-emerald);">
+        <div class="kpi-label">Draw Calls (Prod vs. Naive)</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-dc-prod">16</span>
+          <span class="kpi-badge badge-good" id="kpi-dc-delta">-99.2%</span>
+        </div>
+        <div class="kpi-sub">Naive WebGL: <code id="kpi-dc-naive">2,115 DC</code> · Mobile cap: <code>~100 DC</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-cyan);">
+        <div class="kpi-label">Glyph &amp; Instance VRAM</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-vram-prod">21.39 MB</span>
+          <span class="kpi-badge badge-info" id="kpi-vram-delta">-93.6%</span>
+        </div>
+        <div class="kpi-sub">Naive CanvasTextures: <code id="kpi-vram-naive">332.5 MB</code> · Attr: <code id="kpi-attr-kb">109.4 KB</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-amber);">
+        <div class="kpi-label">Hot-Loop GC Pressure (@60fps)</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-gc-prod">0 /s</span>
+          <span class="kpi-badge badge-good">ZERO-ALLOC</span>
+        </div>
+        <div class="kpi-sub">Prototype <code>Quaternion</code> allocs: <code id="kpi-gc-naive">120,000 /s</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-violet);">
+        <div class="kpi-label">Audio Foley Nodes ("Forge All")</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-audio-prod">8 cap</span>
+          <span class="kpi-badge badge-info">SINGLETON</span>
+        </div>
+        <div class="kpi-sub">Naive per-tile spawn: <code id="kpi-audio-naive">8,000 nodes</code> (224 @ 28 tiles)</div>
+      </div>
+    </section>
+
+    <!-- Primary Charts & Production Breakdown -->
+    <section class="main-grid">
+      <!-- Left: Interactive Chart Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="chart-title">Draw-Call Benchmark Across Architectures</div>
+            <div class="panel-subtitle" id="chart-subtitle">Hover bars or drag the loadout slider to inspect mobile 100-DC ceiling violations</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="segmented" role="tablist" aria-label="Chart view mode">
+              <button class="seg-btn active" data-view="bars" type="button">Benchmarks</button>
+              <button class="seg-btn" data-view="curve" type="button">Scaling Curve</button>
+            </div>
+            <div class="segmented" id="scale-toggle-group" role="tablist" aria-label="Y-axis scale">
+              <button class="seg-btn active" data-scale="log" type="button">Log</button>
+              <button class="seg-btn" data-scale="linear" type="button">Linear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="main-chart" class="chart-svg" role="img" aria-label="Draw calls comparison chart"></svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-rose);"></span>Prototype / Naive WebGL (`ShaderMaterial` per tile)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-cyan);"></span>Production `WebGPURenderer` (`InstancedMesh` + MRT)</span>
+          <span class="legend-item"><span class="legend-dash"></span>Mobile Draw-Call Ceiling (~100 DC)</span>
+        </div>
+      </div>
+
+      <!-- Right: 16 Draw Call & 112B Instance Buffer Inspector -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Production 16-Draw-Call Architecture</div>
+            <div class="panel-subtitle">Click any segment to inspect GPU batching at <span id="inspector-tiles">1,000</span> tiles</div>
+          </div>
+          <span class="kpi-badge badge-good">16 DC CONSTANT</span>
+        </div>
+
+        <div class="dc-stack" id="dc-stack" aria-label="16 Draw call stacked bar"></div>
+        <div class="dc-list" id="dc-list"></div>
+
+        <div class="stride-section">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <span class="control-label">InstancedBufferAttribute Stride</span>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent-amber); font-weight:700;">112 Bytes / Tile · <span id="stride-total-kb">109.4 KB</span> total</span>
+          </div>
+          <div class="stride-bar" id="stride-bar" aria-label="112-byte instanced attribute memory layout"></div>
+          <div class="stride-detail" id="stride-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Prototype vs Production Gap Audit Matrix -->
+    <section class="panel">
+      <div class="tabs-bar">
+        <div>
+          <div class="panel-title">Static Code &amp; UX Gap Audit: <code>sovraegis_vestry.html</code> → Production SSLE</div>
+          <div class="panel-subtitle">Six architectural gaps governing the Phase 1–2 WebGPU, VRM 1.0, Audio, Cryptography, and WCAG 2.2 AA rebuild</div>
+        </div>
+        <div class="filter-pills" id="audit-filters">
+          <button class="pill active" data-filter="all" type="button">All Gaps (6)</button>
+          <button class="pill" data-filter="critical" type="button">Critical (4)</button>
+          <button class="pill" data-filter="high" type="button">High (2)</button>
+        </div>
+      </div>
+
+      <div class="audit-grid" id="audit-grid"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Sovraegis Vestry Transmutation Engine · Technical Audit Benchmark (Three.js r170 → r184+ WebGPU/TSL)</span>
+      <span class="formula-pill">GPU Compute Solver: Fᵢ(t) = kₛ(x_target − xᵢ) − c_d·vᵢ + α(t)(ω̂ × (xᵢ − x_c)) + β(t)∇×Ψ(xᵢ)</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // ------------------------------------------------------------------
+      // 1. THEME INITIALIZATION (URL param ?theme=light|dark + OS fallback)
+      // ------------------------------------------------------------------
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function applyTheme(mode) {
+        htmlEl.setAttribute('data-theme', mode);
+        if (mode === 'dark') {
+          themeIcon.textContent = '☀';
+          themeLabel.textContent = 'LIGHT MODE';
+        } else {
+          themeIcon.textContent = '☾';
+          themeLabel.textContent = 'DARK MODE';
+        }
+        renderChart();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get('theme');
+      const initialTheme = (urlTheme === 'light' || urlTheme === 'dark')
+        ? urlTheme
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      applyTheme(initialTheme);
+
+      themeBtn.addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      // ------------------------------------------------------------------
+      // 2. STATE & VERBATIM AUDIT MODEL
+      // ------------------------------------------------------------------
+      const state = {
+        tiles: 1000,
+        canopyOn: true,
+        ktx2: false,
+        view: 'bars',   // 'bars' | 'curve'
+        scale: 'log',   // 'log' | 'linear'
+        selectedDc: 0,
+        selectedStride: 0,
+        auditFilter: 'all'
+      };
+
+      // Exact prototype formula grounded in Section 1.2:
+      // At 28 tiles: idle = 80 DC (24 base scene + 28 tiles + 28 reticles = 80)
+      // With Canopy: 80 + 89 canopy CircleGeometry meshes + 2 dome/beam = 171 DC
+      // At 1,000 tiles: idle = 24 + 2000 = 2,024; with canopy (89+2=91) = 2,115 DC (2,064–2,115 range in report)
+      // Glyph VRAM: 28 * 0.3325 MB = 9.31 MB -> 1,000 tiles = 332.5 MB (256x256 RGBA + mipmaps/overhead)
+      // Hot-loop GC: 2 THREE.Quaternion allocs/tile/frame * 60 FPS = 120 allocs/sec/tile (3,360 @ 28; 120,000 @ 1,000)
+      // Audio: 8 nodes/tile on Forge All (224 @ 28 tiles)
+      function computeMetrics(tiles, canopyOn, ktx2) {
+        const naiveIdleDC = 24 + tiles * 2; // 80 at 28; 2,024 at 1,000
+        const canopyExtraDC = canopyOn ? 91 : 0; // 89 vertex meshes + wireframe/beam -> 171 at 28; 2,115 at 1,000
+        const naiveTotalDC = naiveIdleDC + canopyExtraDC;
+        const prodDC = canopyOn ? 16 : 15; // 16 DC with canopy active (15 without canopy instanced mesh)
+        const dcReduction = ((1 - prodDC / naiveTotalDC) * 100);
+
+        const naiveVramMB = tiles * 0.3325; // exact 332.5 MB at 1,000 tiles
+        const atlasVramMB = ktx2 ? 3.8 : 21.28; // <4 MB KTX2 vs 21.28 MB uncompressed RGBA8
+        const attrBytes = tiles * 112; // 112 B/tile -> 109.375 KB (109.4 KB) at 1,000 tiles
+        const attrKB = attrBytes / 1024;
+        const prodVramMB = atlasVramMB + (attrKB / 1024);
+        const vramDelta = ((1 - prodVramMB / Math.max(naiveVramMB, 0.01)) * 100);
+
+        const naiveGcPerSec = tiles * 120; // 3,360 @ 28; 120,000 @ 1,000
+        const naiveAudioNodes = tiles * 8; // 224 @ 28
+
+        return {
+          naiveIdleDC,
+          naiveTotalDC,
+          prodDC,
+          dcReduction,
+          naiveVramMB,
+          atlasVramMB,
+          attrKB,
+          prodVramMB,
+          vramDelta,
+          naiveGcPerSec,
+          naiveAudioNodes
+        };
+      }
+
+      // 16 Production Draw Call Breakdown
+      const DC_SEGMENTS = [
+        {
+          id: 'tess-opaque',
+          name: 'Opaque Sintered Tesserae (InstancedMesh)',
+          count: 1,
+          color: '#38bdf8',
+          desc: 'Solidified armor plates (uSinter ≥ 0.72), depth-writing PBR/TSL metal + gold bevels + 2048² MSDF glyphs.'
+        },
+        {
+          id: 'tess-alpha',
+          name: 'Hologram & Sintering Wave (InstancedMesh)',
+          count: 1,
+          color: '#f59e0b',
+          desc: 'Alpha-blended orbit holograms, Ghost Tiles & 3,200K molten dissolve waves (uSinter < 0.72).'
+        },
+        {
+          id: 'canopy-inst',
+          name: 'Aegis Crown Canopy Nodes (InstancedMesh)',
+          count: 1,
+          color: '#a78bfa',
+          desc: 'Collapses 89+ individual icosahedron vertex meshes into 1 single instanced draw call.'
+        },
+        {
+          id: 'reticle-inst',
+          name: 'Anatomical Socket Reticles (InstancedMesh)',
+          count: 1,
+          color: '#10b981',
+          desc: 'Collapses 28–1,000 individual socket ring meshes into 1 instanced pass.'
+        },
+        {
+          id: 'vrm-env',
+          name: 'VRM 1.0 Rig, Pedestal, Meridians & Compute Sparks',
+          count: 12,
+          color: '#64748b',
+          desc: 'glTF 2.0 / @pixiv/three-vrm undersuit (MToonNodeMaterial), Phare HUD visor, calibration rings, meridian Bezier conduits, and WebGPU Compute Shader sparks (10,000+ particles).'
+        }
+      ];
+
+      // 112-Byte InstancedBufferAttribute Stride
+      const STRIDE_BLOCKS = [
+        {
+          label: '64 B · mat4',
+          bytes: 64,
+          color: '#0284c7',
+          title: 'Instance Transform Matrix (64 Bytes · 16 × float32)',
+          detail: 'World/bone-socket position, quaternion orientation, and progressive scale written directly into a pooled Float32Array—zero per-frame JS allocations.'
+        },
+        {
+          label: '16 B · state',
+          bytes: 16,
+          color: '#d97706',
+          title: 'Phase & Wear Vector (16 Bytes · vec4)',
+          detail: 'Packed (uSinter [0..1], uHover, uSeamFlash, uPatina) driving the TSL Thermal Sintering dissolve wave, 3Hz-clamped seam flashes, and re-attestation temporal patina.'
+        },
+        {
+          label: '16 B · tier',
+          bytes: 16,
+          color: '#7c3aed',
+          title: 'Heraldic Chromatic & CODE+V Tier (16 Bytes · vec4)',
+          detail: 'Packed (accentR, accentG, accentB, materialTier) binding Verified Alloy, Express Crystal, Curate Hologram, and Validated Gold deterministically to credential metadata.'
+        },
+        {
+          label: '16 B · MSDF',
+          bytes: 16,
+          color: '#059669',
+          title: 'MSDF Glyph Atlas UV Rect (16 Bytes · vec4)',
+          detail: 'Normalized (u0, v0, du, dv) indexing 256 crisp vector domain icons inside a single 2048×2048 msdf-atlas-gen texture (U8_R_NORM / RGB-packed for WebGPU compatibility).'
+        }
+      ];
+
+      // 6 Verbatim Prototype-to-Production Gaps (Table 1.2)
+      const AUDIT_GAPS = [
+        {
+          dim: 'Rendering Pipeline & Shaders',
+          severity: 'critical',
+          proto: 'Three.js r170 WebGLRenderer, legacy EffectComposer + UnrealBloomPass, 28 separate GLSL ShaderMaterial instances.',
+          prod: 'Three.js r184+ WebGPURenderer + unified TSL node materials + RenderPipeline MRT selective bloom with automatic WebGL 2 fallback.',
+          impact: 'Eliminates 2×–3× multi-pass geometry redraws and enables GPU compute sparks without blooming brushed titanium plates.'
+        },
+        {
+          dim: 'Hot-Loop Garbage Collection',
+          severity: 'high',
+          proto: 'animate() allocates 2 THREE.Quaternion objects per orbiting tile per frame: 3,360 allocs/sec (28 tiles) → 120,000 allocs/sec (1,000 tiles).',
+          prod: 'Zero-allocation frame loop using pre-allocated pooled scratch vectors/quaternions and Float32Array instance matrices.',
+          impact: 'Eliminates V8 and JavaScriptCore garbage-collection frame hitches on mobile browsers.'
+        },
+        {
+          dim: 'Avatar Rigging & Anatomy',
+          severity: 'critical',
+          proto: 'Procedural static primitives (LatheGeometry torso, SphereGeometry pecs/deltoids, CapsuleGeometry arms; 18,586 triangles), hardcoded xyz sockets.',
+          prod: 'Rigged glTF 2.0 / VRM 1.0 skeletal mesh via @pixiv/three-vrm with bone-parented socket empties and sliding hex-lamellae on curved joints.',
+          impact: 'Solves the Ready Player Me shutdown risk while enabling proportional scaling, skeletal animation, and Iridarium Glamour skins.'
+        },
+        {
+          dim: 'Web Audio Foley Architecture',
+          severity: 'high',
+          proto: 'playLock() spawns 8 Web Audio nodes + fresh AudioBuffer per tile (224 nodes across ~2s during Forge All); zero voice cap or iOS recovery.',
+          prod: 'Singleton AudioContext, pre-rendered shared noise buffer, 8-voice polyphony cap, iOS silent-switch shim, and WebKit Bug 291892 PWA fallback.',
+          impact: 'Prevents AudioPlaybackStats underruns and permanent silent audio failures after iOS 26 Home Screen PWA backgrounding.'
+        },
+        {
+          dim: 'Credential & DSL Execution',
+          severity: 'critical',
+          proto: 'Hardcoded 4-cluster arrays, Math.random() mock did:peer strings, static HTML TESS-DSL beat highlighter; zero persistence.',
+          prod: 'Page-encrypted SQLite-WASM/OPFS Vault, live W3C VCDM 2.0 / OB 3.0 ingestion, Chevrotain TESS-DSL → JSON AST compiler, bbs-2023 + Noir proving.',
+          impact: 'Converts the visual concept into a cryptographically verifiable, local-first Self-Sovereign Learner Environment (SSLE).'
+        },
+        {
+          dim: 'Accessibility & Classroom Support',
+          severity: 'critical',
+          proto: 'Pointer-only 3D raycasting; unpausable orbital motion; >3 flashes/sec risk during rapid seam locks; zero ARIA or 2D fallback.',
+          prod: 'WCAG 2.2 AA compliance: pause/stop controls, prefers-reduced-motion instant snap, ≤3 flashes/sec clamp, keyboard/ARIA DOM sync, 2D SVG Crest fallback.',
+          impact: 'Required for European Accessibility Act (EAA), enterprise compliance, and constrained 4 GB school Chromebooks.'
+        }
+      ];
+
+      // ------------------------------------------------------------------
+      // 3. UI BINDINGS
+      // ------------------------------------------------------------------
+      const slider = document.getElementById('tile-slider');
+      const readout = document.getElementById('tile-readout');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const toggleCanopy = document.getElementById('toggle-canopy');
+      const switchCanopy = document.getElementById('switch-canopy');
+      const canopySub = document.getElementById('canopy-sub');
+      const toggleKtx2 = document.getElementById('toggle-ktx2');
+      const switchKtx2 = document.getElementById('switch-ktx2');
+      const ktx2Sub = document.getElementById('ktx2-sub');
+
+      function updatePresets() {
+        presetBtns.forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.tiles, 10) === state.tiles);
+        });
+      }
+
+      slider.addEventListener('input', (e) => {
+        state.tiles = parseInt(e.target.value, 10);
+        updatePresets();
+        updateAll();
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tiles = parseInt(btn.dataset.tiles, 10);
+          slider.value = state.tiles;
+          updatePresets();
+          updateAll();
+        });
+      });
+
+      function flipCanopy() {
+        state.canopyOn = !state.canopyOn;
+        switchCanopy.classList.toggle('on', state.canopyOn);
+        toggleCanopy.setAttribute('aria-checked', String(state.canopyOn));
+        canopySub.textContent = state.canopyOn ? 'Active (+89 naive meshes)' : 'Hidden (Idle Orbit)';
+        updateAll();
+      }
+      toggleCanopy.addEventListener('click', flipCanopy);
+      toggleCanopy.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCanopy(); } });
+
+      function flipKtx2() {
+        state.ktx2 = !state.ktx2;
+        switchKtx2.classList.toggle('on', state.ktx2);
+        toggleKtx2.setAttribute('aria-checked', String(state.ktx2));
+        ktx2Sub.textContent = state.ktx2 ? 'KTX2 Basis (<4 MB)' : 'RGBA8 (21.28 MB)';
+        updateAll();
+      }
+      toggleKtx2.addEventListener('click', flipKtx2);
+      toggleKtx2.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipKtx2(); } });
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('chart-title').textContent = state.view === 'bars'
+            ? 'Draw-Call Benchmark Across Architectures'
+            : 'Continuous Draw-Call Scaling Trajectory (28 → 1,000 Tiles)';
+          document.getElementById('chart-subtitle').textContent = state.view === 'bars'
+            ? 'Hover bars or adjust the loadout slider to inspect mobile 100-DC ceiling violations'
+            : 'Interactive crosshair tracks the current loadout slider against the ~100 DC mobile budget';
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll('[data-scale]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scale = btn.dataset.scale;
+          document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', b === btn));
+          renderChart();
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 4. UPDATE KPIs & INSPECTORS
+      // ------------------------------------------------------------------
+      function updateKPIs() {
+        const m = computeMetrics(state.tiles, state.canopyOn, state.ktx2);
+        const mult = (state.tiles / 28).toFixed(1);
+        readout.innerHTML = `${state.tiles.toLocaleString()} <span>TESSERAE (${mult}× PROTOTYPE)</span>`;
+
+        document.getElementById('kpi-dc-prod').textContent = m.prodDC;
+        document.getElementById('kpi-dc-delta').textContent = `-${m.dcReduction.toFixed(1)}%`;
+        document.getElementById('kpi-dc-naive').textContent = `${m.naiveTotalDC.toLocaleString()} DC`;
+
+        document.getElementById('kpi-vram-prod').textContent = `${m.prodVramMB.toFixed(2)} MB`;
+        const vramBadge = document.getElementById('kpi-vram-delta');
+        if (m.vramDelta >= 0) {
+          vramBadge.textContent = `-${m.vramDelta.toFixed(1)}%`;
+          vramBadge.className = 'kpi-badge badge-good';
+        } else {
+          vramBadge.textContent = 'FIXED ATLAS';
+          vramBadge.className = 'kpi-badge badge-info';
+        }
+        document.getElementById('kpi-vram-naive').textContent = `${m.naiveVramMB.toFixed(1)} MB`;
+        document.getElementById('kpi-attr-kb').textContent = `${m.attrKB.toFixed(1)} KB`;
+
+        document.getElementById('kpi-gc-naive').textContent = `${m.naiveGcPerSec.toLocaleString()} /s`;
+        document.getElementById('kpi-audio-naive').textContent = `${m.naiveAudioNodes.toLocaleString()} nodes`;
+
+        document.getElementById('inspector-tiles').textContent = state.tiles.toLocaleString();
+        document.getElementById('stride-total-kb').textContent = `${m.attrKB.toFixed(1)} KB`;
+      }
+
+      function renderDcInspector() {
+        const stack = document.getElementById('dc-stack');
+        const list = document.getElementById('dc-list');
+        stack.innerHTML = '';
+        list.innerHTML = '';
+
+        const total = DC_SEGMENTS.reduce((acc, s) => acc + s.count, 0);
+        DC_SEGMENTS.forEach((seg, idx) => {
+          const pct = (seg.count / total) * 100;
+          const bar = document.createElement('div');
+          bar.className = `dc-seg ${state.selectedDc === idx ? 'selected' : ''}`;
+          bar.style.width = `${Math.max(pct, 7)}%`;
+          bar.style.background = seg.color;
+          bar.title = `${seg.name}: ${seg.count} DC`;
+          bar.addEventListener('click', () => { state.selectedDc = idx; renderDcInspector(); });
+          stack.appendChild(bar);
+
+          const row = document.createElement('div');
+          row.className = `dc-row ${state.selectedDc === idx ? 'selected' : ''}`;
+          row.innerHTML = `
+            <div class="dc-row-left">
+              <span class="dc-dot" style="background:${seg.color};"></span>
+              <div>
+                <div class="dc-name">${seg.name}</div>
+                ${state.selectedDc === idx ? `<div class="dc-desc">${seg.desc}</div>` : ''}
+              </div>
+            </div>
+            <span class="dc-count">${seg.count} DC</span>
+          `;
+          row.addEventListener('click', () => { state.selectedDc = idx; renderDcInspector(); });
+          list.appendChild(row);
+        });
+      }
+
+      function renderStrideInspector() {
+        const bar = document.getElementById('stride-bar');
+        const detail = document.getElementById('stride-detail');
+        bar.innerHTML = '';
+        STRIDE_BLOCKS.forEach((blk, idx) => {
+          const el = document.createElement('div');
+          el.className = `stride-block ${state.selectedStride === idx ? 'selected' : ''}`;
+          el.style.width = `${(blk.bytes / 112) * 100}%`;
+          el.style.background = blk.color;
+          el.textContent = blk.label;
+          el.addEventListener('click', () => { state.selectedStride = idx; renderStrideInspector(); });
+          bar.appendChild(el);
+        });
+        const sel = STRIDE_BLOCKS[state.selectedStride];
+        detail.innerHTML = `<strong>${sel.title}</strong><br>${sel.detail}`;
+      }
+
+      function renderAuditGrid() {
+        const grid = document.getElementById('audit-grid');
+        grid.innerHTML = '';
+        const filtered = AUDIT_GAPS.filter(g => state.auditFilter === 'all' || g.severity === state.auditFilter);
+        filtered.forEach(g => {
+          const card = document.createElement('article');
+          card.className = 'audit-card';
+          card.innerHTML = `
+            <div class="audit-card-head">
+              <span class="audit-dim">${g.dim}</span>
+              <span class="sev-tag sev-${g.severity}">${g.severity}</span>
+            </div>
+            <div class="diff-split">
+              <div class="diff-box">
+                <span class="diff-box-tag tag-proto">Prototype Baseline</span>
+                ${g.proto}
+              </div>
+              <div class="diff-box">
+                <span class="diff-box-tag tag-prod">Production Target</span>
+                ${g.prod}
+              </div>
+            </div>
+            <div class="audit-impact"><strong>Engineering Impact:</strong> ${g.impact}</div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('#audit-filters .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.auditFilter = btn.dataset.filter;
+          document.querySelectorAll('#audit-filters .pill').forEach(b => b.classList.toggle('active', b === btn));
+          renderAuditGrid();
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 5. RESPONSIVE INLINE SVG CHART (BARS & CONTINUOUS SCALING CURVE)
+      // ------------------------------------------------------------------
+      const svg = document.getElementById('main-chart');
+      const tooltip = document.getElementById('chart-tooltip');
+      const chartWrap = document.getElementById('chart-wrap');
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function showTooltip(xPx, yPx, html) {
+        tooltip.innerHTML = html;
+        const rect = chartWrap.getBoundingClientRect();
+        const clampedX = Math.max(95, Math.min(rect.width - 95, xPx));
+        const clampedY = Math.max(60, yPx);
+        tooltip.style.left = `${clampedX}px`;
+        tooltip.style.top = `${clampedY}px`;
+        tooltip.style.opacity = '1';
+      }
+
+      function hideTooltip() {
+        tooltip.style.opacity = '0';
+      }
+
+      function renderChart() {
+        const rect = chartWrap.getBoundingClientRect();
+        const W = Math.max(rect.width || 620, 320);
+        const H = 310;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const pad = { top: 24, right: 24, bottom: 52, left: 56 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const cRose = cssVar('--accent-rose');
+        const cCyan = cssVar('--accent-cyan');
+        const cAmber = cssVar('--accent-amber');
+        const cGrid = cssVar('--grid-line');
+        const cText = cssVar('--text-secondary');
+        const cMuted = cssVar('--text-muted');
+        const cPrimary = cssVar('--text-primary');
+
+        const maxVal = state.scale === 'log' ? 3000 : 2300;
+        const minLog = 10;
+        function yPos(val) {
+          const v = Math.max(val, 1);
+          if (state.scale === 'log') {
+            const t = (Math.log10(Math.max(v, minLog)) - Math.log10(minLog)) / (Math.log10(maxVal) - Math.log10(minLog));
+            return pad.top + plotH * (1 - Math.max(0, Math.min(1, t)));
+          } else {
+            return pad.top + plotH * (1 - Math.min(1, v / maxVal));
+          }
+        }
+
+        const yTicks = state.scale === 'log'
+          ? [10, 20, 50, 100, 200, 500, 1000, 2000]
+          : [0, 500, 1000, 1500, 2000];
+
+        let html = '';
+
+        // Gridlines & Y-Axis
+        yTicks.forEach(tk => {
+          const y = yPos(tk);
+          html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
+          html += `<text x="${pad.left - 9}" y="${y + 4}" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="${cMuted}">${tk.toLocaleString()}</text>`;
+        });
+
+        // Y Axis Title
+        html += `<text transform="rotate(-90)" x="${-(pad.top + plotH / 2)}" y="14" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="${cText}">DRAW CALLS (${state.scale.toUpperCase()})</text>`;
+
+        // Mobile 100 Draw-Call Budget Ceiling Line
+        const yMobile = yPos(100);
+        html += `<line x1="${pad.left}" y1="${yMobile}" x2="${W - pad.right}" y2="${yMobile}" stroke="${cAmber}" stroke-width="1.8" stroke-dasharray="6,4"/>`;
+        html += `<rect x="${W - pad.right - 164}" y="${yMobile - 19}" width="162" height="17" rx="4" fill="${cssVar('--bg-surface')}" stroke="${cAmber}" stroke-width="0.9"/>`;
+        html += `<text x="${W - pad.right - 83}" y="${yMobile - 7}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cAmber}">MOBILE CEILING (~100 DC)</text>`;
+
+        const mCurrent = computeMetrics(state.tiles, state.canopyOn, state.ktx2);
+
+        if (state.view === 'bars') {
+          const bars = [
+            {
+              label: 'Prototype\n28 Idle',
+              val: 80,
+              color: cRose,
+              sub: 'sovraegis_vestry.html (No Canopy)',
+              meta: '28 tiles + 28 reticles + 24 scene · 3,360 GC/s'
+            },
+            {
+              label: 'Prototype\n28 + Canopy',
+              val: 171,
+              color: cRose,
+              sub: 'sovraegis_vestry.html (Canopy ON)',
+              meta: '+89 icosahedron CircleGeometry meshes · Breaches 100 DC'
+            },
+            {
+              label: `Naive WebGL\n${state.tiles.toLocaleString()} Tiles`,
+              val: mCurrent.naiveTotalDC,
+              color: cRose,
+              sub: `Un-instanced scaling (${state.canopyOn ? 'Canopy ON' : 'Idle'})`,
+              meta: `${mCurrent.naiveVramMB.toFixed(1)} MB VRAM · ${mCurrent.naiveGcPerSec.toLocaleString()} GC/s`
+            },
+            {
+              label: `WebGPU Prod\n${state.tiles.toLocaleString()} Tiles`,
+              val: mCurrent.prodDC,
+              color: cCyan,
+              sub: 'WebGPURenderer + TSL + MRT + MSDF',
+              meta: `${mCurrent.prodVramMB.toFixed(2)} MB VRAM · 0 GC/s · -${mCurrent.dcReduction.toFixed(1)}% DC`
+            }
+          ];
+
+          const slotW = plotW / bars.length;
+          const barW = Math.min(72, slotW * 0.54);
+
+          bars.forEach((b, i) => {
+            const cx = pad.left + slotW * (i + 0.5);
+            const yTop = yPos(b.val);
+            const yBase = pad.top + plotH;
+            const h = Math.max(4, yBase - yTop);
+            const x = cx - barW / 2;
+
+            html += `
+              <g class="bar-group" data-idx="${i}" style="cursor:pointer;">
+                <rect x="${x}" y="${yTop}" width="${barW}" height="${h}" rx="6" fill="${b.color}" fill-opacity="0.88"/>
+                <rect x="${x}" y="${yTop}" width="${barW}" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.35"/>
+                <text x="${cx}" y="${yTop - 7}" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="800" fill="${cPrimary}">${b.val.toLocaleString()}</text>
+              </g>
+            `;
+            const lines = b.label.split('\n');
+            lines.forEach((ln, li) => {
+              html += `<text x="${cx}" y="${yBase + 17 + li * 13}" text-anchor="middle" font-family="var(--font-sans)" font-size="11" font-weight="${li === 0 ? 700 : 500}" fill="${li === 0 ? cPrimary : cText}">${ln}</text>`;
+            });
+          });
+
+          svg.innerHTML = html;
+          svg.querySelectorAll('.bar-group').forEach(el => {
+            const idx = parseInt(el.dataset.idx, 10);
+            const b = bars[idx];
+            el.addEventListener('pointerenter', () => {
+              const cx = pad.left + (plotW / bars.length) * (idx + 0.5);
+              const yTop = yPos(b.val);
+              const status = b.val <= 100
+                ? `<strong style="color:var(--accent-emerald);">WITHIN MOBILE BUDGET</strong>`
+                : `<strong style="color:var(--accent-rose);">${(b.val / 100).toFixed(1)}× OVER BUDGET</strong>`;
+              showTooltip(cx, yTop, `
+                <div class="tt-title">${b.sub}</div>
+                <div class="tt-row"><span>Draw Calls:</span><strong>${b.val.toLocaleString()} DC</strong></div>
+                <div class="tt-row"><span>Status:</span>${status}</div>
+                <div style="margin-top:5px; font-size:10.5px; color:var(--text-muted);">${b.meta}</div>
+              `);
+            });
+            el.addEventListener('pointerleave', hideTooltip);
+          });
+        } else {
+          // Continuous Scaling Curve (28 -> 1,000 Tiles)
+          const samples = [28, 48, 100, 150, 250, 400, 600, 800, 1000];
+          const xPos = t => pad.left + ((t - 28) / (1000 - 28)) * plotW;
+
+          // X-axis ticks
+          [28, 250, 500, 750, 1000].forEach(tk => {
+            const x = xPos(tk);
+            html += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="${cGrid}" stroke-width="1"/>`;
+            html += `<text x="${x}" y="${pad.top + plotH + 18}" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="${cMuted}">${tk.toLocaleString()}</text>`;
+          });
+          html += `<text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="${cText}">EQUIPPED + CANOPY CREDENTIAL TESSERAE</text>`;
+
+          // Build SVG Paths
+          const naivePts = samples.map(t => `${xPos(t).toFixed(1)},${yPos(computeMetrics(t, state.canopyOn, state.ktx2).naiveTotalDC).toFixed(1)}`);
+          const prodPts = samples.map(t => `${xPos(t).toFixed(1)},${yPos(computeMetrics(t, state.canopyOn, state.ktx2).prodDC).toFixed(1)}`);
+
+          // Area under naive
+          const yBase = pad.top + plotH;
+          html += `<polygon points="${xPos(28)},${yBase} ${naivePts.join(' ')} ${xPos(1000)},${yBase}" fill="${cRose}" fill-opacity="0.11"/>`;
+          html += `<polyline points="${naivePts.join(' ')}" fill="none" stroke="${cRose}" stroke-width="2.6" stroke-linejoin="round"/>`;
+          html += `<polyline points="${prodPts.join(' ')}" fill="none" stroke="${cCyan}" stroke-width="3" stroke-linejoin="round"/>`;
+
+          // Current Slider Crosshair
+          const curX = xPos(state.tiles);
+          const curYNaive = yPos(mCurrent.naiveTotalDC);
+          const curYProd = yPos(mCurrent.prodDC);
+
+          html += `<line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${yBase}" stroke="${cText}" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.65"/>`;
+          html += `<circle cx="${curX}" cy="${curYNaive}" r="5.5" fill="${cRose}" stroke="${cssVar('--bg-surface')}" stroke-width="2"/>`;
+          html += `<circle cx="${curX}" cy="${curYProd}" r="5.5" fill="${cCyan}" stroke="${cssVar('--bg-surface')}" stroke-width="2"/>`;
+
+          // Interactive Hit Overlay
+          html += `<rect id="curve-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`;
+          svg.innerHTML = html;
+
+          const hit = document.getElementById('curve-hit');
+          hit.addEventListener('pointermove', (e) => {
+            const r = svg.getBoundingClientRect();
+            const relX = e.clientX - r.left;
+            const frac = Math.max(0, Math.min(1, (relX - pad.left) / plotW));
+            const hoverTiles = Math.round(28 + frac * (1000 - 28));
+            const hm = computeMetrics(hoverTiles, state.canopyOn, state.ktx2);
+            showTooltip(relX, yPos(hm.naiveTotalDC) + 12, `
+              <div class="tt-title">${hoverTiles.toLocaleString()} TESSERAE (${state.canopyOn ? 'CANOPY ON' : 'IDLE'})</div>
+              <div class="tt-row"><span>Naive WebGL:</span><strong style="color:var(--accent-rose);">${hm.naiveTotalDC.toLocaleString()} DC</strong></div>
+              <div class="tt-row"><span>WebGPU Instanced:</span><strong style="color:var(--accent-cyan);">${hm.prodDC} DC</strong></div>
+              <div class="tt-row"><span>Draw-Call Savings:</span><strong style="color:var(--accent-emerald);">-${hm.dcReduction.toFixed(1)}%</strong></div>
+              <div class="tt-row"><span>Naive VRAM:</span><strong>${hm.naiveVramMB.toFixed(1)} MB</strong></div>
+            `);
+          });
+          hit.addEventListener('pointerleave', hideTooltip);
+        }
+      }
+
+      function updateAll() {
+        updateKPIs();
+        renderChart();
+        renderDcInspector();
+      }
+
+      // Initial render
+      renderStrideInspector();
+      renderAuditGrid();
+      updateAll();
+
+      // Responsive re-render
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderChart, 60);
+      });
+    })();
+  </script>
+</body>
+</html>

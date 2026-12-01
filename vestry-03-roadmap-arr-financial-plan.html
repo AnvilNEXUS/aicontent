@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vestry Transmutation Engine — 24-Month Investment Blueprint &amp; ARR Sensitivity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-surface: #0e1525;
+      --bg-surface-2: #141e33;
+      --bg-inset: #090e1a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(167, 139, 250, 0.15);
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.38);
+      --tooltip-bg: rgba(10, 16, 30, 0.96);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-inset: #f8fafc;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.35);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-cyan-soft: rgba(2, 132, 199, 0.11);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+      --accent-rose: #e11d48;
+      --accent-rose-soft: rgba(225, 29, 72, 0.11);
+      --accent-violet: #7c3aed;
+      --accent-violet-soft: rgba(124, 58, 237, 0.11);
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --tooltip-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 28px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 2.2vw, 1.58rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      max-width: 860px;
+    }
+
+    .caption {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 900px;
+      line-height: 1.55;
+    }
+
+    .caption strong { color: var(--text-primary); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-theme:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    /* Control Deck */
+    .control-deck {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .deck-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+    .preset-btn.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .audit-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .audit-toggle-pill:hover { border-color: var(--border-strong); }
+    .audit-toggle-pill.active {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) { .sliders-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .sliders-grid { grid-template-columns: 1fr; } }
+
+    .slider-item { display: flex; flex-direction: column; gap: 6px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .control-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--accent-cyan);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      background: var(--kpi-accent, var(--accent-cyan));
+    }
+
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-values {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-main {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-good { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .badge-warn { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-bad  { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .badge-info { background: var(--accent-cyan-soft); color: var(--accent-cyan); }
+    .badge-vio  { background: var(--accent-violet-soft); color: var(--accent-violet); }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .kpi-sub code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--text-primary);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.52fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface-2);
+      color: var(--accent-cyan);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    /* SVG Chart Area */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 325px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 330px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .legend-dash { width: 16px; height: 0; border-top: 2px dashed var(--accent-amber); display: inline-block; }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transform: translate(-50%, -108%);
+      transition: opacity 0.12s ease;
+      min-width: 215px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-title {
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 2px;
+      color: var(--text-secondary);
+    }
+
+    .tt-row strong { font-family: var(--font-mono); color: var(--text-primary); }
+    .tt-div { border-top: 1px dashed var(--border); margin: 5px 0; }
+
+    /* Right Panel: Capital Allocation & ARR Mix */
+    .tranche-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tranche-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .tranche-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tranche-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .tranche-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .phase-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pbar-row {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pbar-row:hover, .pbar-row.selected {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    .pbar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.77rem;
+      margin-bottom: 5px;
+    }
+
+    .pbar-name { font-weight: 700; color: var(--text-primary); }
+    .pbar-amt { font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan); font-size: 11.5px; }
+
+    .pbar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+
+    .pbar-pay { background: var(--accent-cyan); height: 100%; }
+    .pbar-non { background: var(--accent-amber); height: 100%; }
+
+    .pbar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* M24 ARR Mix Bar */
+    .mix-section {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .mix-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      gap: 2px;
+      padding: 2px;
+      margin: 7px 0;
+    }
+
+    .mix-seg { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
+
+    .mix-labels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .sensitivity-note {
+      margin-top: auto;
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      line-height: 1.48;
+    }
+
+    .sensitivity-note strong { color: var(--accent-amber); }
+
+    /* Bottom Section: 4-Phase Roadmap & Build-vs-Buy */
+    .phase-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) { .roadmap-grid { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color var(--transition);
+    }
+
+    .phase-card:hover, .phase-card.highlight { border-color: var(--border-strong); }
+
+    .pc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .pc-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+    }
+
+    .pc-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .pc-body {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .pc-gates {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .pc-gates strong { color: var(--accent-emerald); }
+
+    .pc-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Build vs Buy Matrix */
+    .bvb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) { .bvb-grid { grid-template-columns: 1fr; } }
+
+    .bvb-col {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .bvb-head {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bvb-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .bvb-list li {
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .bvb-list strong { color: var(--text-primary); }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>SOVRAEGIS VESTRY · COMPONENT 03 / 04 · 24-MONTH INVESTMENT &amp; ARR BLUEPRINT</span>
+        </div>
+        <h1>Base-Case Ramp Reaches $3.36M Exit ARR by Month 24, Requiring $3.65M Net Cash to Break Even in Year 3</h1>
+        <p class="caption">
+          24-month investment blueprint and revenue sensitivity for the <strong>Vestry Transmutation Engine</strong>. Seed capital ($1.56M gross, M1–M12) funds MVP architecture, ZKP audit, and OIDF self-certification; Series A ($3.27M gross, M13–M24) scales Cupellation, Enterprise Verifier APIs, and EUDI interoperability. At 91.6% blended gross margin, base-case revenue offsets $1.18M of gross spend, reaching cash-flow break-even near Month 26–27 (~$3.95M ARR).
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle light and dark theme">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">LIGHT MODE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scenario & Sensitivity Control Deck -->
+    <section class="control-deck" aria-label="Financial sensitivity controls">
+      <div class="deck-top">
+        <div class="preset-row" id="preset-row">
+          <button class="preset-btn active" data-preset="base" type="button">Base Case ($3.36M ARR)</button>
+          <button class="preset-btn" data-preset="conservative" type="button">Conservative (0.65×)</button>
+          <button class="preset-btn" data-preset="upside" type="button">Upside (1.35×)</button>
+          <button class="preset-btn" data-preset="usmetro" type="button">Tier-1 U.S. Metro Payroll (+25%)</button>
+        </div>
+
+        <button id="toggle-audit" class="audit-toggle-pill" type="button" aria-pressed="false" title="Toggle between scoped $85K compact circuit audit and $200K expanded ZK audit">
+          <span>ZK Audit Scope:</span>
+          <strong id="audit-scope-label">$85K Compact</strong>
+        </button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Learner Pro (M24)</span>
+            <span class="control-val" id="val-pro">15,000</span>
+          </div>
+          <input id="slider-pro" type="range" min="4000" max="26000" step="500" value="15000" aria-label="Month 24 Learner Pro subscribers" />
+          <span class="control-hint">$9/mo ($108/yr) · 87.1% GM · <span id="arr-pro">$1.62M</span></span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Guild Issuers (M24)</span>
+            <span class="control-val" id="val-guild">420</span>
+          </div>
+          <input id="slider-guild" type="range" min="120" max="750" step="10" value="420" aria-label="Month 24 paid Guild Issuers" />
+          <span class="control-hint">$149/mo ($1,788/yr) · 93.9% GM · <span id="arr-guild">$751K</span></span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Enterprise Verifiers (M24)</span>
+            <span class="control-val" id="val-ent">55</span>
+          </div>
+          <input id="slider-ent" type="range" min="15" max="100" step="1" value="55" aria-label="Month 24 Enterprise Verifier accounts" />
+          <span class="control-hint">$1,500/mo ($18K ACV) · 99.2% GM · <span id="arr-ent">$990K</span></span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Payroll Geo Premium</span>
+            <span class="control-val" id="val-pay">+0%</span>
+          </div>
+          <input id="slider-pay" type="range" min="0" max="30" step="5" value="0" aria-label="Tier-1 US metro payroll premium percentage" />
+          <span class="control-hint">Remote base vs. +20–30% U.S. Metro (<span id="pay-delta">+$0</span>)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Executive KPI Strip -->
+    <section class="kpi-grid" aria-label="Executive financial metrics">
+      <div class="kpi-card" style="--kpi-accent: var(--accent-cyan);">
+        <div class="kpi-label">Month 24 Exit ARR</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-arr">$3.36M</span>
+          <span class="kpi-badge badge-info" id="kpi-arr-badge">BASE CASE</span>
+        </div>
+        <div class="kpi-sub">M12: <code id="kpi-m12">$131K</code> · M18: <code id="kpi-m18">$985K</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-amber);">
+        <div class="kpi-label">Net Cash Required (M1–M24)</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-net-cash">$3.65M</span>
+          <span class="kpi-badge badge-warn" id="kpi-gm-badge">91.6% GM</span>
+        </div>
+        <div class="kpi-sub">Gross OpEx: <code id="kpi-gross">$4.83M</code> − GP: <code id="kpi-gp">$1.18M</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-emerald);">
+        <div class="kpi-label">Cash-Flow Break-Even</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-be-month">M26–27</span>
+          <span class="kpi-badge badge-good" id="kpi-be-arr">~$3.95M ARR</span>
+        </div>
+        <div class="kpi-sub">24-mo Cum. Rev: <code id="kpi-cum-rev">$1.29M</code> · Ph4 burn: <code id="kpi-ph4-burn">$306K/mo</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-violet);">
+        <div class="kpi-label">Capital Tranches &amp; Team</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-tranches">$1.56M / $3.27M</span>
+          <span class="kpi-badge badge-vio">5→15 FTE</span>
+        </div>
+        <div class="kpi-sub">Seed (M1–12) · Series A (M13–24) · 6 Exit Gates</div>
+      </div>
+    </section>
+
+    <!-- Main Analytical Grid -->
+    <section class="main-grid">
+      <!-- Left: Interactive 30-Month SVG Chart -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="chart-title">ARR Trajectory, Revenue Mix &amp; Break-Even Inflection (M1–M30)</div>
+            <div class="panel-subtitle" id="chart-subtitle">Hover any month to inspect stacked tier ARR, OpEx burn, and net cash position</div>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Financial chart mode">
+            <button class="seg-btn active" data-view="arr" type="button">ARR &amp; Sensitivity</button>
+            <button class="seg-btn" data-view="cash" type="button">Cash &amp; Burn</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="main-chart" class="chart-svg" role="img" aria-label="24-month investment and ARR projection chart"></svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+
+      <!-- Right: Phase Investment Allocation & ARR Composition -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Capital Tranches &amp; Phase Cost Breakdown</div>
+            <div class="panel-subtitle">Click any phase to highlight its deliverables and exit gates below</div>
+          </div>
+          <span class="kpi-badge badge-info" id="total-opex-pill">$4.83M GROSS</span>
+        </div>
+
+        <div class="tranche-cards">
+          <div class="tranche-box">
+            <div class="tranche-tag" style="color:var(--accent-cyan);">Seed Tranche (M1–M12)</div>
+            <div class="tranche-val" id="box-seed">$1.56M</div>
+            <div class="tranche-sub">MVP, ZKP Audit, OIDF Cert</div>
+          </div>
+          <div class="tranche-box">
+            <div class="tranche-tag" style="color:var(--accent-violet);">Series A (M13–M24)</div>
+            <div class="tranche-val" id="box-sera">$3.27M</div>
+            <div class="tranche-sub">Cupellation, B2B API, EUDI</div>
+          </div>
+        </div>
+
+        <div class="phase-bars" id="phase-bars"></div>
+
+        <div class="mix-section">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="control-label">Month 24 Exit ARR Composition</span>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent-emerald); font-weight:700;" id="mix-total-label">$3.36M ARR</span>
+          </div>
+          <div class="mix-bar" id="mix-bar"></div>
+          <div class="mix-labels" id="mix-labels"></div>
+        </div>
+
+        <div class="sensitivity-note" id="sensitivity-note">
+          <strong>Payroll &amp; Audit Sensitivity:</strong> Loaded remote compensation ($155K–$250K/FTE incl. 18% overhead) totals <strong>$3.97M</strong> over 24 months. Hiring exclusively in Tier-1 U.S. metros adds <strong>20%–30% ($790K–$1.19M)</strong>. Holding Phase 2 ZK audit spend to <strong>$85K</strong> requires scoping Noir circuits strictly to compact, pre-checked range/set predicates.
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Interactive 4-Phase Roadmap & Build-vs-Buy Matrix -->
+    <section class="panel">
+      <div class="phase-tabs-bar">
+        <div>
+          <div class="panel-title">Four-Phase Execution Blueprint, Exit Gates &amp; Build-vs.-Buy Allocation</div>
+          <div class="panel-subtitle">Engineered to retire WebGPU &amp; cryptographic risks early and capture EU demand ahead of the Dec 24, 2027 eIDAS 2.0 mandate</div>
+        </div>
+        <div class="filter-pills" id="bottom-filters">
+          <button class="pill active" data-tab="all" type="button">All Phases (4)</button>
+          <button class="pill" data-tab="p1" type="button">P1 · M1–6</button>
+          <button class="pill" data-tab="p2" type="button">P2 · M7–12</button>
+          <button class="pill" data-tab="p3" type="button">P3 · M13–18</button>
+          <button class="pill" data-tab="p4" type="button">P4 · M19–24</button>
+          <button class="pill" data-tab="bvb" type="button">Build vs. Buy</button>
+        </div>
+      </div>
+
+      <div id="roadmap-container"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Sovraegis Vestry Transmutation Engine · Section 6.1–6.3 Financial Model &amp; Phase Gate Blueprint</span>
+      <span>Monetization: Free Core SSLE · $9/mo Pro (87.1% GM) · $149/mo Guild (93.9% GM) · $0.10/check Ent API (99.2% GM)</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // ------------------------------------------------------------------
+      // 1. THEME MANAGEMENT
+      // ------------------------------------------------------------------
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function applyTheme(mode) {
+        htmlEl.setAttribute('data-theme', mode);
+        themeIcon.textContent = mode === 'dark' ? '☀' : '☾';
+        themeLabel.textContent = mode === 'dark' ? 'LIGHT MODE' : 'DARK MODE';
+        renderChart();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get('theme');
+      const initTheme = (urlTheme === 'light' || urlTheme === 'dark')
+        ? urlTheme
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      applyTheme(initTheme);
+
+      themeBtn.addEventListener('click', () => {
+        applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      // ------------------------------------------------------------------
+      // 2. VERBATIM PHASE DATA & FINANCIAL ENGINE
+      // ------------------------------------------------------------------
+      const BASE_PHASES = [
+        {
+          id: 'p1',
+          num: 'Phase 1',
+          window: 'Months 1–6',
+          tranche: 'Seed',
+          title: 'MVP — Sovereign Core & Vestry v1',
+          fte: '5.0 FTE',
+          roster: '1 Tech Lead, 1 Crypto/SSI, 1 Graphics, 1 Full-Stack/Local-First, 0.5 Tech Artist, 0.5 3D UX/A11y',
+          payroll: 532500,
+          nonPayroll: 85000,
+          nonPayrollLabel: 'infra / legal / audit prep',
+          deliverables: 'Page-encrypted SQLite-WASM/OPFS Vault (PRF + Argon2id + Shamir 2-of-3); WebGPURenderer + TSL + RenderPipeline MRT (1,000 tiles in 16 DC + MSDF atlas); VRM 1.0 rigged undersuit + sliding hex-lamellae; Chevrotain TESS-DSL v1.0 AST compiler; OB 3.0 / CLR 2.0 / Credly importer; WCAG 2.2 AA + 2D SVG fallback; hardened mobile audio.',
+          gates: 'Zero-allocation 60 FPS desktop / ≥30 FPS mobile benchmark at 250+ tiles; Safari Incognito IDB fallback verified; 500 beta learners importing live credentials; 5 design-partner Guilds (unpaid pilot).',
+          commercial: '500 Beta Vaults · 5 Pilot Guilds ($0 ARR)'
+        },
+        {
+          id: 'p2',
+          num: 'Phase 2',
+          window: 'Months 7–12',
+          tranche: 'Seed',
+          title: 'Alpha — Prismarium, ZKP & Cinema Reels',
+          fte: '7.5 FTE',
+          roster: '+0.5 Crypto, +0.5 Full-Stack, +0.5 Tech Artist, +0.5 UX, +0.5 DevRel/Standards PM',
+          payroll: 766250,
+          nonPayroll: 180000,
+          nonPayrollLabel: 'ZKP audit ($85K) / GPU cloud / certs',
+          deliverables: 'Prismarium persona partitioning (bbs-2023 holder_binding_pseudonym + did:peer:2); Noir 1.0 + UltraHonk Refraction Lens (Web Worker range/threshold circuits); Iridarium Glamour Conservatory; Phare OpenID4VP 1.0 (DCQL) + OpenID4VCI 1.0 gateway; Headless Blender 4.5 LTS GPU Armoring Reel workers; Launch Learner Pro ($9/mo) & Guild Issuer ($149/mo).',
+          gates: 'Gate 1: External ZKP/BBS+ cryptographic audit ($85K scoped to compact predicate circuits) passed with zero criticals. Gate 2: Free OIDF OpenID4VP/VCI + HAIP self-certification completed.',
+          commercial: 'M12 Target: $131K ARR (25 Guilds + ~800 Pro)'
+        },
+        {
+          id: 'p3',
+          num: 'Phase 3',
+          window: 'Months 13–18',
+          tranche: 'Series A',
+          title: 'Beta — Cupellation Chamber & B2B Verifier',
+          fte: '11.5 FTE',
+          roster: '+0.5 Crypto, +0.5 Graphics, +0.5 Full-Stack, +0.5 DevRel, +1.0 SecOps/Compliance, +1.0 Enterprise GTM',
+          payroll: 1171250,
+          nonPayroll: 260000,
+          nonPayrollLabel: 'SOC 2 / 1EdTech / legal / pilots',
+          deliverables: 'Cupellation Chamber blind peer review (Dawid-Skene EM + Krippendorff\'s α + Semaphore v4 nullifiers + vOPRF enrollment); Non-convertible Tincture Loopback; Enterprise Verifier API ($0.10/check) + ATS Chrome Extension; Bitstring Status List v1.0 (OHTTP/CDN) + ToIP TRQP v2.0; React Native companion wallet (Credo TS + Askar); Langium creator DSL editor.',
+          gates: 'Gate 3: 1EdTech OB 3.0 & CLR 2.0 official certification. Gate 4: SOC 2 Type I report issued ($25K–$50K Year-1 range) & FERPA DPA counsel sign-off.',
+          commercial: 'M18 Target: $985K ARR (140 Guilds · 12 Ent · ~4.8K Pro)'
+        },
+        {
+          id: 'p4',
+          num: 'Phase 4',
+          window: 'Months 19–24',
+          tranche: 'Series A',
+          title: 'Ecosystem Scale — EUDI & Global Federation',
+          fte: '15.0 FTE',
+          roster: '+0.5 Graphics, +1.0 Full-Stack, +0.5 Tech Artist, +0.5 DevRel, +1.0 Enterprise GTM',
+          payroll: 1498750,
+          nonPayroll: 340000,
+          nonPayrollLabel: 'EUDI prep / pen-test / fleet / GTM',
+          deliverables: 'EUDI Wallet / HAIP 1.0 full interop (batch dc+sd-jwt, OpenID Federation 1.0, ETSI Trusted Lists, ELM academic schema); Regulated split-escrow PSP payout bridge for Tincture Loopback; Optional Solid Pod encrypted archive adapter; VRM 1.0 Glamour & TESS-DSL Marketplace; Post-quantum cryptosuite agility track.',
+          gates: 'Gate 5: SOC 2 Type II + annual pen test complete. Gate 6: Production readiness ahead of Dec 24, 2027 EU private-RP EUDI acceptance mandate.',
+          commercial: 'M24 Target: $3.36M Exit ARR (420 Guilds · 55 Ent · 15K Pro)'
+        }
+      ];
+
+      const state = {
+        pro24: 15000,
+        guild24: 420,
+        ent24: 55,
+        payPremiumPct: 0,
+        expandedAudit: false, // false = $85K compact; true = +$115K ($200K expanded)
+        chartView: 'arr',     // 'arr' | 'cash'
+        bottomTab: 'all',
+        selectedPhase: null
+      };
+
+      const GM = { pro: 0.871, guild: 0.939, ent: 0.992 };
+
+      function fmtMoney(v, compact = true) {
+        const sign = v < 0 ? '-' : '';
+        const av = Math.abs(v);
+        if (!compact) return `${sign}$${Math.round(av).toLocaleString()}`;
+        if (av >= 1e6) return `${sign}$${(av / 1e6).toFixed(2)}M`;
+        if (av >= 1e3) return `${sign}$${Math.round(av / 1e3).toLocaleString()}K`;
+        return `${sign}$${Math.round(av)}`;
+      }
+
+      // Compute 30-month financial trajectory anchored to exact report Base Case
+      function computeModel(pro24, guild24, ent24, payPct, expandedAudit) {
+        const payMult = 1 + payPct / 100;
+        const auditDelta = expandedAudit ? 115000 : 0;
+
+        const phases = BASE_PHASES.map((p, idx) => {
+          const payroll = p.payroll * payMult;
+          const nonPayroll = p.nonPayroll + (idx === 1 ? auditDelta : 0);
+          return { ...p, payroll, nonPayroll, total: payroll + nonPayroll };
+        });
+
+        const seedGross = phases[0].total + phases[1].total;
+        const serAGross = phases[2].total + phases[3].total;
+        const totalGross24 = seedGross + serAGross;
+        const totalPayroll24 = phases.reduce((a, p) => a + p.payroll, 0);
+        const basePayroll24 = BASE_PHASES.reduce((a, p) => a + p.payroll, 0);
+
+        // Scale ratios relative to base case
+        const rPro = pro24 / 15000;
+        const rGld = guild24 / 420;
+        const rEnt = ent24 / 55;
+
+        // Smooth segment curve (pw = 1.88 calibrated to hit exact $1.29M 24-mo cum rev & $1.18M GP)
+        const pw = 1.88;
+        function seg(idx, n, start, end) {
+          return start + (end - start) * Math.pow((idx + 1) / n, pw);
+        }
+
+        const months = [];
+        let cumGross = 0, cumRev = 0, cumGP = 0, cumNetCash = 0;
+        let breakEvenMonth = null;
+        let breakEvenARR = null;
+        let peakNetCash = 0;
+
+        for (let m = 1; m <= 30; m++) {
+          const pIdx = m <= 6 ? 0 : (m <= 12 ? 1 : (m <= 18 ? 2 : 3));
+          const monthlyOpex = phases[pIdx].total / 6;
+
+          let pro = 0, gld = 0, ent = 0;
+          if (m <= 6) {
+            pro = 0; gld = 0; ent = 0;
+          } else if (m <= 12) {
+            const k = m - 7;
+            pro = seg(k, 6, 0, 800 * rPro);
+            gld = seg(k, 6, 0, 25 * rGld);
+            ent = 0;
+          } else if (m <= 18) {
+            const k = m - 13;
+            pro = seg(k, 6, 800 * rPro, 4800 * rPro);
+            gld = seg(k, 6, 25 * rGld, 140 * rGld);
+            ent = seg(k, 6, 0, 12 * rEnt);
+          } else if (m <= 24) {
+            const k = m - 19;
+            pro = seg(k, 6, 4800 * rPro, 15000 * rPro);
+            gld = seg(k, 6, 140 * rGld, 420 * rGld);
+            ent = seg(k, 6, 12 * rEnt, 55 * rEnt);
+          } else {
+            // Year 3 continuation (M25–M30) at moderated ~8.8% monthly compounding from M24
+            const extra = m - 24;
+            const gRate = Math.pow(1.084, extra);
+            pro = 15000 * rPro * gRate;
+            gld = 420 * rGld * gRate;
+            ent = 55 * rEnt * gRate;
+          }
+
+          const mrrPro = pro * 9;
+          const mrrGld = gld * 149;
+          const mrrEnt = ent * 1500;
+          const mrr = mrrPro + mrrGld + mrrEnt;
+          const arr = mrr * 12;
+          const gp = mrrPro * GM.pro + mrrGld * GM.guild + mrrEnt * GM.ent;
+          const netMonthly = gp - monthlyOpex;
+
+          cumGross += monthlyOpex;
+          cumRev += mrr;
+          cumGP += gp;
+          cumNetCash += (monthlyOpex - gp);
+          if (cumNetCash > peakNetCash) peakNetCash = cumNetCash;
+
+          if (breakEvenMonth === null && netMonthly >= 0) {
+            // Fractional month interpolation
+            const prev = months[m - 2];
+            const prevNet = prev ? prev.netMonthly : -monthlyOpex;
+            const frac = prevNet < 0 ? (-prevNet / (netMonthly - prevNet)) : 0;
+            breakEvenMonth = (m - 1) + frac;
+            breakEvenARR = prev ? (prev.arr + (arr - prev.arr) * frac) : arr;
+          }
+
+          months.push({
+            m, phase: pIdx + 1,
+            pro: Math.round(pro), gld: Math.round(gld), ent: Math.round(ent),
+            arrPro: mrrPro * 12, arrGld: mrrGld * 12, arrEnt: mrrEnt * 12,
+            mrr, arr, gp, monthlyOpex, netMonthly,
+            cumGross, cumRev, cumGP, cumNetCash
+          });
+        }
+
+        const m12 = months[11];
+        const m18 = months[17];
+        const m24 = months[23];
+        const blendedGM24 = m24.cumRev > 0 ? (m24.cumGP / m24.cumRev) * 100 : 91.6;
+        const isExactBase = (pro24 === 15000 && guild24 === 420 && ent24 === 55 && payPct === 0 && !expandedAudit);
+
+        return {
+          isExactBase,
+          phases,
+          seedGross,
+          serAGross,
+          totalGross24,
+          payrollDelta: totalPayroll24 - basePayroll24,
+          months,
+          m12Arr: m12.arr,
+          m18Arr: m18.arr,
+          m24Arr: m24.arr,
+          cumRev24: m24.cumRev,
+          cumGP24: m24.cumGP,
+          netCash24: m24.cumNetCash,
+          blendedGM24: isExactBase ? 91.6 : blendedGM24,
+          ph4MonthlyOpex: phases[3].total / 6,
+          breakEvenMonth,
+          breakEvenARR,
+          peakNetCash
+        };
+      }
+
+      // ------------------------------------------------------------------
+      // 3. UI CONTROLS & BINDINGS
+      // ------------------------------------------------------------------
+      const elPro = document.getElementById('slider-pro');
+      const elGuild = document.getElementById('slider-guild');
+      const elEnt = document.getElementById('slider-ent');
+      const elPay = document.getElementById('slider-pay');
+      const btnAudit = document.getElementById('toggle-audit');
+
+      function applyPreset(name) {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+        if (name === 'base') {
+          state.pro24 = 15000; state.guild24 = 420; state.ent24 = 55; state.payPremiumPct = 0; state.expandedAudit = false;
+        } else if (name === 'conservative') {
+          state.pro24 = 9500; state.guild24 = 270; state.ent24 = 36; state.payPremiumPct = 0; state.expandedAudit = false;
+        } else if (name === 'upside') {
+          state.pro24 = 20500; state.guild24 = 570; state.ent24 = 74; state.payPremiumPct = 0; state.expandedAudit = false;
+        } else if (name === 'usmetro') {
+          state.pro24 = 15000; state.guild24 = 420; state.ent24 = 55; state.payPremiumPct = 25; state.expandedAudit = true;
+        }
+        elPro.value = state.pro24;
+        elGuild.value = state.guild24;
+        elEnt.value = state.ent24;
+        elPay.value = state.payPremiumPct;
+        syncAuditBtn();
+        updateAll();
+      }
+
+      function syncAuditBtn() {
+        btnAudit.classList.toggle('active', state.expandedAudit);
+        btnAudit.setAttribute('aria-pressed', String(state.expandedAudit));
+        document.getElementById('audit-scope-label').textContent = state.expandedAudit ? '$200K Expanded (+$115K)' : '$85K Compact';
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+      btnAudit.addEventListener('click', () => {
+        state.expandedAudit = !state.expandedAudit;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        syncAuditBtn();
+        updateAll();
+      });
+
+      function onSliderInput() {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        state.pro24 = parseInt(elPro.value, 10);
+        state.guild24 = parseInt(elGuild.value, 10);
+        state.ent24 = parseInt(elEnt.value, 10);
+        state.payPremiumPct = parseInt(elPay.value, 10);
+        updateAll();
+      }
+
+      [elPro, elGuild, elEnt, elPay].forEach(el => el.addEventListener('input', onSliderInput));
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartView = btn.dataset.view;
+          document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('chart-title').textContent = state.chartView === 'arr'
+            ? 'ARR Trajectory, Revenue Mix & Break-Even Inflection (M1–M30)'
+            : 'Cumulative Investment, Gross Profit Offset & Net Cash Draw (M1–M30)';
+          document.getElementById('chart-subtitle').textContent = state.chartView === 'arr'
+            ? 'Hover any month to inspect stacked tier ARR, OpEx burn, and net cash position'
+            : 'Tracks Seed ($1.56M) + Series A ($3.27M) gross spend against 91.6% gross-margin cash offsets';
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll('#bottom-filters .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bottomTab = btn.dataset.tab;
+          state.selectedPhase = ['p1', 'p2', 'p3', 'p4'].includes(state.bottomTab) ? state.bottomTab : null;
+          document.querySelectorAll('#bottom-filters .pill').forEach(b => b.classList.toggle('active', b === btn));
+          renderPhaseBars();
+          renderBottomSection();
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 4. UPDATE UI, KPIs, PHASE BARS & ROADMAP
+      // ------------------------------------------------------------------
+      let currentModel = null;
+
+      function updateAll() {
+        currentModel = computeModel(state.pro24, state.guild24, state.ent24, state.payPremiumPct, state.expandedAudit);
+        const m = currentModel;
+
+        // Slider labels
+        document.getElementById('val-pro').textContent = state.pro24.toLocaleString();
+        document.getElementById('val-guild').textContent = state.guild24.toLocaleString();
+        document.getElementById('val-ent').textContent = state.ent24.toLocaleString();
+        document.getElementById('val-pay').textContent = `+${state.payPremiumPct}%`;
+
+        document.getElementById('arr-pro').textContent = fmtMoney(state.pro24 * 108);
+        document.getElementById('arr-guild').textContent = fmtMoney(state.guild24 * 1788);
+        document.getElementById('arr-ent').textContent = fmtMoney(state.ent24 * 18000);
+        document.getElementById('pay-delta').textContent = `+${fmtMoney(m.payrollDelta)}`;
+
+        // KPIs
+        document.getElementById('kpi-arr').textContent = fmtMoney(m.m24Arr);
+        const arrBadge = document.getElementById('kpi-arr-badge');
+        if (m.isExactBase) {
+          arrBadge.textContent = 'BASE CASE';
+          arrBadge.className = 'kpi-badge badge-info';
+        } else {
+          const pctVsBase = ((m.m24Arr / 3360960) - 1) * 100;
+          arrBadge.textContent = `${pctVsBase >= 0 ? '+' : ''}${pctVsBase.toFixed(0)}% VS BASE`;
+          arrBadge.className = `kpi-badge ${pctVsBase >= 0 ? 'badge-good' : 'badge-warn'}`;
+        }
+        document.getElementById('kpi-m12').textContent = fmtMoney(m.m12Arr);
+        document.getElementById('kpi-m18').textContent = fmtMoney(m.m18Arr);
+
+        document.getElementById('kpi-net-cash').textContent = fmtMoney(m.netCash24);
+        document.getElementById('kpi-gm-badge').textContent = `${m.blendedGM24.toFixed(1)}% GM`;
+        document.getElementById('kpi-gross').textContent = fmtMoney(m.totalGross24);
+        document.getElementById('kpi-gp').textContent = fmtMoney(m.cumGP24);
+
+        const beMonthEl = document.getElementById('kpi-be-month');
+        const beArrEl = document.getElementById('kpi-be-arr');
+        if (m.isExactBase) {
+          beMonthEl.textContent = 'M26–27';
+          beArrEl.textContent = '~$3.95M ARR';
+          beArrEl.className = 'kpi-badge badge-good';
+        } else if (m.breakEvenMonth !== null) {
+          beMonthEl.textContent = `Month ${m.breakEvenMonth.toFixed(1)}`;
+          beArrEl.textContent = `${fmtMoney(m.breakEvenARR)} ARR`;
+          beArrEl.className = `kpi-badge ${m.breakEvenMonth <= 27 ? 'badge-good' : 'badge-warn'}`;
+        } else {
+          beMonthEl.textContent = 'Month >30';
+          beArrEl.textContent = 'YEAR 3+';
+          beArrEl.className = 'kpi-badge badge-bad';
+        }
+
+        document.getElementById('kpi-cum-rev').textContent = fmtMoney(m.cumRev24);
+        document.getElementById('kpi-ph4-burn').textContent = `${fmtMoney(m.ph4MonthlyOpex)}/mo`;
+
+        document.getElementById('kpi-tranches').textContent = `${fmtMoney(m.seedGross)} / ${fmtMoney(m.serAGross)}`;
+        document.getElementById('total-opex-pill').textContent = `${fmtMoney(m.totalGross24)} GROSS`;
+        document.getElementById('box-seed').textContent = fmtMoney(m.seedGross);
+        document.getElementById('box-sera').textContent = fmtMoney(m.serAGross);
+
+        // ARR Mix Bar
+        const m24 = m.months[23];
+        const pPct = (m24.arrPro / m24.arr) * 100;
+        const gPct = (m24.arrGld / m24.arr) * 100;
+        const ePct = (m24.arrEnt / m24.arr) * 100;
+        document.getElementById('mix-total-label').textContent = `${fmtMoney(m24.arr)} ARR`;
+        document.getElementById('mix-bar').innerHTML = `
+          <div class="mix-seg" style="width:${pPct}%; background:var(--accent-cyan);" title="Learner Pro: ${fmtMoney(m24.arrPro)}"></div>
+          <div class="mix-seg" style="width:${gPct}%; background:var(--accent-amber);" title="Guild Issuers: ${fmtMoney(m24.arrGld)}"></div>
+          <div class="mix-seg" style="width:${ePct}%; background:var(--accent-violet);" title="Enterprise Verifier: ${fmtMoney(m24.arrEnt)}"></div>
+        `;
+        document.getElementById('mix-labels').innerHTML = `
+          <span>● Pro: <strong>${pPct.toFixed(1)}%</strong> (${fmtMoney(m24.arrPro)})</span>
+          <span>● Guild: <strong>${gPct.toFixed(1)}%</strong> (${fmtMoney(m24.arrGld)})</span>
+          <span>● Ent: <strong>${ePct.toFixed(1)}%</strong> (${fmtMoney(m24.arrEnt)})</span>
+        `;
+
+        renderPhaseBars();
+        renderBottomSection();
+        renderChart();
+      }
+
+      function renderPhaseBars() {
+        const wrap = document.getElementById('phase-bars');
+        wrap.innerHTML = '';
+        const maxPhase = Math.max(...currentModel.phases.map(p => p.total));
+        currentModel.phases.forEach(p => {
+          const widthPct = (p.total / maxPhase) * 100;
+          const payShare = (p.payroll / p.total) * widthPct;
+          const nonShare = (p.nonPayroll / p.total) * widthPct;
+          const el = document.createElement('div');
+          el.className = `pbar-row ${state.selectedPhase === p.id ? 'selected' : ''}`;
+          el.innerHTML = `
+            <div class="pbar-head">
+              <span class="pbar-name">${p.num} · ${p.window} <span style="font-weight:500; color:var(--text-muted);">(${p.fte})</span></span>
+              <span class="pbar-amt">${fmtMoney(p.total, false)}</span>
+            </div>
+            <div class="pbar-track">
+              <div class="pbar-pay" style="width:${payShare}%;" title="Payroll: ${fmtMoney(p.payroll, false)}"></div>
+              <div class="pbar-non" style="width:${nonShare}%;" title="Non-Payroll: ${fmtMoney(p.nonPayroll, false)}"></div>
+            </div>
+            <div class="pbar-meta">
+              <span>Payroll: ${fmtMoney(p.payroll)}</span>
+              <span>Non-Payroll: ${fmtMoney(p.nonPayroll)} (${p.nonPayrollLabel})</span>
+            </div>
+          `;
+          el.addEventListener('click', () => {
+            state.bottomTab = (state.selectedPhase === p.id) ? 'all' : p.id;
+            state.selectedPhase = (state.selectedPhase === p.id) ? null : p.id;
+            document.querySelectorAll('#bottom-filters .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === state.bottomTab));
+            renderPhaseBars();
+            renderBottomSection();
+          });
+          wrap.appendChild(el);
+        });
+      }
+
+      function renderBottomSection() {
+        const container = document.getElementById('roadmap-container');
+        if (state.bottomTab === 'bvb') {
+          container.innerHTML = `
+            <div class="bvb-grid">
+              <div class="bvb-col">
+                <div class="bvb-head" style="color:var(--accent-cyan);">
+                  <span>BUILD IN-HOUSE (DEFENSIBLE DIFFERENTIATION)</span>
+                  <span class="kpi-badge badge-info">4 CORE MOATS</span>
+                </div>
+                <ul class="bvb-list">
+                  <li><strong>1. TESS-DSL Compiler &amp; Somatotopic Stratification Grammar:</strong> Chevrotain runtime parser + Langium LSP compiling learner credential metadata deterministically into renderer-agnostic JSON ASTs (1–12 sparse, 13–48 composite heptahex, &gt;48 Crown Canopy).</li>
+                  <li><strong>2. TSL Thermal Sintering / MRT Shader &amp; VRM Articulation Engine:</strong> Unified WebGPU/WebGL2 TSL shader suite, 2048×2048 MSDF glyph atlas, GPU compute sparks, and sliding beveled hex-lamellae bound to VRM 1.0 normalized bones.</li>
+                  <li><strong>3. Noir Refraction Lens Circuits &amp; bbs-2023 Prismarium Isolation:</strong> Minimal, formally equivalence-checked Noir 1.0 range/set predicate circuits paired with <code>holder_binding_pseudonym</code> unlinkable personas.</li>
+                  <li><strong>4. Cupellation Chamber Dawid-Skene Consensus Service:</strong> Sparse Krippendorff's α monitor, gold-anchored EM rater confusion inference, and posterior entropy escalation (&lt;0.80 → 3-person expert panel).</li>
+                </ul>
+              </div>
+              <div class="bvb-col">
+                <div class="bvb-head" style="color:var(--accent-emerald);">
+                  <span>BUY / ADOPT OPEN SOURCE (UNDIFFERENTIATED PLUMBING)</span>
+                  <span class="kpi-badge badge-good">APACHE-2.0 / SAAS</span>
+                </div>
+                <ul class="bvb-list">
+                  <li><strong>3D &amp; Avatar Runtime:</strong> Three.js r184+ (<code>WebGPURenderer</code> / TSL) + <code>@pixiv/three-vrm</code> v3.5+ (<code>MToonNodeMaterial</code>).</li>
+                  <li><strong>SSI &amp; Cryptography Stack:</strong> Credo TS (<code>@credo-ts/*</code> + Askar for React Native &amp; Node), Sphereon OpenID4VC, <code>@digitalbazaar/bbs-2023-cryptosuite</code>, <code>@aztec/bb.js</code> v6.1.0 + Semaphore v4, <code>@noble/*</code> + audited <code>shamir-secret-sharing</code>.</li>
+                  <li><strong>Cloud Compute &amp; E2EE Edge Sync:</strong> Containerized Blender 4.5 LTS on RunPod / Spheron GPU workers ($0 license fee); Cloudflare Workers + R2 + Durable Objects for encrypted CRDT sync (~$0.08/user/mo) and stateless edge verification.</li>
+                  <li><strong>Compliance &amp; Compliant Payouts:</strong> Drata / Vanta for SOC 2 automation ($8K–$20K/yr startup tier); Stripe Connect / licensed EU EMI for Phase 4 split-escrow Tincture Loopback payouts.</li>
+                </ul>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const list = state.bottomTab === 'all'
+          ? currentModel.phases
+          : currentModel.phases.filter(p => p.id === state.bottomTab);
+
+        container.innerHTML = `<div class="roadmap-grid">${list.map(p => `
+          <article class="phase-card ${state.selectedPhase === p.id ? 'highlight' : ''}">
+            <div class="pc-head">
+              <div>
+                <div class="pc-eyebrow">${p.num} · ${p.window} · ${p.tranche.toUpperCase()}</div>
+                <h2 class="pc-title">${p.title}</h2>
+              </div>
+              <span class="kpi-badge ${p.tranche === 'Seed' ? 'badge-info' : 'badge-vio'}">${fmtMoney(p.total)} · ${p.fte}</span>
+            </div>
+            <div class="pc-body"><strong>Deliverables:</strong> ${p.deliverables}</div>
+            <div class="pc-gates"><strong>Critical Exit Gates:</strong> ${p.gates}</div>
+            <div class="pc-foot">
+              <span>Team: ${p.roster}</span>
+              <span style="color:var(--accent-amber); font-weight:700;">${p.commercial}</span>
+            </div>
+          </article>
+        `).join('')}</div>`;
+      }
+
+      // ------------------------------------------------------------------
+      // 5. RESPONSIVE 30-MONTH INLINE SVG CHART
+      // ------------------------------------------------------------------
+      const svg = document.getElementById('main-chart');
+      const tooltip = document.getElementById('chart-tooltip');
+      const chartWrap = document.getElementById('chart-wrap');
+      const legendEl = document.getElementById('chart-legend');
+
+      function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+      function showTooltip(xPx, yPx, html) {
+        tooltip.innerHTML = html;
+        const rect = chartWrap.getBoundingClientRect();
+        tooltip.style.left = `${Math.max(110, Math.min(rect.width - 110, xPx))}px`;
+        tooltip.style.top = `${Math.max(70, yPx)}px`;
+        tooltip.style.opacity = '1';
+      }
+      function hideTooltip() { tooltip.style.opacity = '0'; }
+
+      function renderChart() {
+        if (!currentModel) return;
+        const rect = chartWrap.getBoundingClientRect();
+        const W = Math.max(rect.width || 640, 320);
+        const H = 330;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const pad = { top: 26, right: 24, bottom: 44, left: 60 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const cCyan = cssVar('--accent-cyan');
+        const cAmber = cssVar('--accent-amber');
+        const cEmerald = cssVar('--accent-emerald');
+        const cRose = cssVar('--accent-rose');
+        const cViolet = cssVar('--accent-violet');
+        const cGrid = cssVar('--grid-line');
+        const cText = cssVar('--text-secondary');
+        const cMuted = cssVar('--text-muted');
+        const cPrimary = cssVar('--text-primary');
+        const cSurf = cssVar('--bg-surface');
+
+        const xPos = m => pad.left + ((m - 1) / 29) * plotW;
+        const yBase = pad.top + plotH;
+
+        let html = '';
+
+        // Subtle Year 3 Break-Even Horizon Shading (M25–M30)
+        html += `<rect x="${xPos(24)}" y="${pad.top}" width="${xPos(30) - xPos(24)}" height="${plotH}" fill="${cEmerald}" fill-opacity="0.06"/>`;
+        html += `<text x="${(xPos(24) + xPos(30)) / 2}" y="${pad.top + 13}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cEmerald}">YEAR 3 HORIZON</text>`;
+
+        // Seed / Series A Vertical Divider at M12 and M24
+        [12, 24].forEach(mk => {
+          const x = xPos(mk);
+          html += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${yBase}" stroke="${cGrid}" stroke-width="1.3" stroke-dasharray="4,4"/>`;
+        });
+        html += `<text x="${(xPos(1) + xPos(12)) / 2}" y="${pad.top + 13}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cMuted}">SEED (M1–M12)</text>`;
+        html += `<text x="${(xPos(12) + xPos(24)) / 2}" y="${pad.top + 13}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cMuted}">SERIES A (M13–M24)</text>`;
+
+        // X-Axis ticks
+        [1, 6, 12, 18, 24, 27, 30].forEach(mk => {
+          const x = xPos(mk);
+          html += `<text x="${x}" y="${yBase + 18}" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="${mk === 24 ? 700 : 500}" fill="${mk === 24 ? cPrimary : cMuted}">M${mk}</text>`;
+        });
+
+        const ms = currentModel.months;
+
+        if (state.chartView === 'arr') {
+          // Reference sensitivity bands (0.65x conservative, 1.35x upside around base)
+          const consModel = computeModel(9500, 270, 36, state.payPremiumPct, state.expandedAudit);
+          const upModel = computeModel(20500, 570, 74, state.payPremiumPct, state.expandedAudit);
+
+          const maxVal = Math.max(
+            6.5e6,
+            Math.ceil(Math.max(ms[29].arr, upModel.months[29].arr, currentModel.ph4MonthlyOpex * 12 / 0.916) / 1e6) * 1e6
+          );
+          const yPos = v => pad.top + plotH * (1 - Math.max(0, Math.min(1, v / maxVal)));
+
+          // Y Grid
+          const steps = 5;
+          for (let i = 0; i <= steps; i++) {
+            const val = (maxVal / steps) * i;
+            const y = yPos(val);
+            html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
+            html += `<text x="${pad.left - 8}" y="${y + 3.5}" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="${cMuted}">${fmtMoney(val)}</text>`;
+          }
+          html += `<text transform="rotate(-90)" x="${-(pad.top + plotH / 2)}" y="14" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${cText}">ANNUALIZED RUN-RATE (ARR)</text>`;
+
+          // Sensitivity Band Polygon (Conservative to Upside)
+          const topPts = upModel.months.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arr).toFixed(1)}`);
+          const botPts = [...consModel.months].reverse().map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arr).toFixed(1)}`);
+          html += `<polygon points="${topPts.join(' ')} ${botPts.join(' ')}" fill="${cCyan}" fill-opacity="0.09"/>`;
+
+          // Stacked Areas for Current Selection: Pro (bottom), Guild (middle), Enterprise (top)
+          const proTop = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arrPro).toFixed(1)}`);
+          const gldTop = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arrPro + d.arrGld).toFixed(1)}`);
+          const entTop = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arr).toFixed(1)}`);
+          const proRev = [...ms].reverse().map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arrPro).toFixed(1)}`);
+          const gldRev = [...ms].reverse().map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arrPro + d.arrGld).toFixed(1)}`);
+
+          html += `<polygon points="${xPos(1)},${yBase} ${proTop.join(' ')} ${xPos(30)},${yBase}" fill="${cCyan}" fill-opacity="0.24"/>`;
+          html += `<polygon points="${proTop.join(' ')} ${gldRev.join(' ')}" fill="${cAmber}" fill-opacity="0.24"/>`;
+          html += `<polygon points="${gldTop.join(' ')} ${entTop.reverse().join(' ')}" fill="${cViolet}" fill-opacity="0.28"/>`;
+
+          // Re-build total ARR line
+          const totalLine = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.arr).toFixed(1)}`).join(' ');
+          html += `<polyline points="${totalLine}" fill="none" stroke="${cPrimary}" stroke-width="2.6" stroke-linejoin="round"/>`;
+
+          // Annualized Break-Even OpEx Threshold Line (~$3.95M–$4.01M ARR at Phase 4 run-rate)
+          const beArrThresh = currentModel.isExactBase ? 3950000 : (currentModel.ph4MonthlyOpex * 12 / (currentModel.blendedGM24 / 100));
+          const yBe = yPos(beArrThresh);
+          html += `<line x1="${pad.left}" y1="${yBe}" x2="${W - pad.right}" y2="${yBe}" stroke="${cEmerald}" stroke-width="1.7" stroke-dasharray="6,4"/>`;
+          html += `<rect x="${pad.left + 8}" y="${yBe - 19}" width="184" height="17" rx="4" fill="${cSurf}" stroke="${cEmerald}" stroke-width="0.9"/>`;
+          html += `<text x="${pad.left + 100}" y="${yBe - 7.5}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cEmerald}">BREAK-EVEN (~${fmtMoney(beArrThresh)} ARR)</text>`;
+
+          // Anchor Dots (M12, M18, M24, and Break-Even)
+          [12, 18, 24].forEach(mk => {
+            const d = ms[mk - 1];
+            const cx = xPos(mk), cy = yPos(d.arr);
+            html += `<circle cx="${cx}" cy="${cy}" r="${mk === 24 ? 5.5 : 4}" fill="${mk === 24 ? cAmber : cCyan}" stroke="${cSurf}" stroke-width="2"/>`;
+            if (mk === 24) {
+              html += `<rect x="${cx - 46}" y="${cy - 27}" width="92" height="18" rx="4" fill="${cSurf}" stroke="${cAmber}" stroke-width="1"/>`;
+              html += `<text x="${cx}" y="${cy - 15}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="800" fill="${cAmber}">M24: ${fmtMoney(d.arr)}</text>`;
+            }
+          });
+
+          if (currentModel.breakEvenMonth && currentModel.breakEvenMonth <= 30) {
+            const bx = xPos(currentModel.breakEvenMonth);
+            const by = yPos(currentModel.breakEvenARR);
+            html += `<circle cx="${bx}" cy="${by}" r="5.5" fill="${cEmerald}" stroke="${cSurf}" stroke-width="2"/>`;
+          }
+
+          legendEl.innerHTML = `
+            <span class="legend-item"><span class="legend-swatch" style="background:${cCyan};"></span>Learner Pro ($9/mo)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cAmber};"></span>Guild Issuers ($149/mo)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cViolet};"></span>Enterprise Verifier ($18K ACV)</span>
+            <span class="legend-item"><span class="legend-dash" style="border-color:${cEmerald};"></span>Cash-Flow Break-Even Threshold</span>
+          `;
+        } else {
+          // Cash & Burn Waterfall View (M1–M30)
+          const maxCash = Math.max(7.5e6, Math.ceil(ms[29].cumGross / 1e6) * 1e6);
+          const yPos = v => pad.top + plotH * (1 - Math.max(0, Math.min(1, v / maxCash)));
+
+          for (let i = 0; i <= 5; i++) {
+            const val = (maxCash / 5) * i;
+            const y = yPos(val);
+            html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
+            html += `<text x="${pad.left - 8}" y="${y + 3.5}" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="${cMuted}">${fmtMoney(val)}</text>`;
+          }
+          html += `<text transform="rotate(-90)" x="${-(pad.top + plotH / 2)}" y="14" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${cText}">CUMULATIVE CASH (USD)</text>`;
+
+          const grossPts = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.cumGross).toFixed(1)}`).join(' ');
+          const netPts = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(Math.max(0, d.cumNetCash)).toFixed(1)}`).join(' ');
+          const gpPts = ms.map(d => `${xPos(d.m).toFixed(1)},${yPos(d.cumGP).toFixed(1)}`).join(' ');
+
+          // Area under Net Cash Required
+          html += `<polygon points="${xPos(1)},${yBase} ${netPts} ${xPos(30)},${yBase}" fill="${cAmber}" fill-opacity="0.16"/>`;
+          html += `<polyline points="${grossPts}" fill="none" stroke="${cRose}" stroke-width="2.4" stroke-dasharray="5,3"/>`;
+          html += `<polyline points="${netPts}" fill="none" stroke="${cAmber}" stroke-width="3"/>`;
+          html += `<polyline points="${gpPts}" fill="none" stroke="${cEmerald}" stroke-width="2.4"/>`;
+
+          // M24 Callouts
+          const d24 = ms[23];
+          const x24 = xPos(24);
+          html += `<circle cx="${x24}" cy="${yPos(d24.cumGross)}" r="4.5" fill="${cRose}" stroke="${cSurf}" stroke-width="1.8"/>`;
+          html += `<circle cx="${x24}" cy="${yPos(d24.cumNetCash)}" r="5.5" fill="${cAmber}" stroke="${cSurf}" stroke-width="2"/>`;
+          html += `<circle cx="${x24}" cy="${yPos(d24.cumGP)}" r="4.5" fill="${cEmerald}" stroke="${cSurf}" stroke-width="1.8"/>`;
+
+          html += `<rect x="${x24 - 58}" y="${yPos(d24.cumNetCash) - 27}" width="116" height="18" rx="4" fill="${cSurf}" stroke="${cAmber}" stroke-width="1"/>`;
+          html += `<text x="${x24}" y="${yPos(d24.cumNetCash) - 15}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="${cAmber}">NET CASH: ${fmtMoney(d24.cumNetCash)}</text>`;
+
+          legendEl.innerHTML = `
+            <span class="legend-item"><span class="legend-swatch" style="background:${cRose};"></span>Cumulative Gross Investment (${fmtMoney(d24.cumGross)} @ M24)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cAmber};"></span>Cumulative Net Cash Required (${fmtMoney(d24.cumNetCash)} @ M24)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cEmerald};"></span>Cumulative Gross Profit Offset (${fmtMoney(d24.cumGP)} @ M24)</span>
+          `;
+        }
+
+        // Interactive Hover Crosshair + Overlay
+        html += `<line id="hover-line" x1="0" y1="${pad.top}" x2="0" y2="${yBase}" stroke="${cPrimary}" stroke-width="1.2" stroke-dasharray="3,3" opacity="0"/>`;
+        html += `<rect id="chart-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`;
+        svg.innerHTML = html;
+
+        const hit = document.getElementById('chart-hit');
+        const hLine = document.getElementById('hover-line');
+
+        hit.addEventListener('pointermove', (e) => {
+          const r = svg.getBoundingClientRect();
+          const relX = e.clientX - r.left;
+          const frac = Math.max(0, Math.min(1, (relX - pad.left) / plotW));
+          const mIdx = Math.round(frac * 29);
+          const d = ms[mIdx];
+          const cx = xPos(d.m);
+          hLine.setAttribute('x1', cx);
+          hLine.setAttribute('x2', cx);
+          hLine.setAttribute('opacity', '0.6');
+
+          const netColor = d.netMonthly >= 0 ? cEmerald : cRose;
+          showTooltip(cx, pad.top + 85, `
+            <div class="tt-title">MONTH ${d.m} · PHASE ${d.phase} ${d.m > 24 ? '(YEAR 3)' : ''}</div>
+            <div class="tt-row"><span>Total ARR:</span><strong>${fmtMoney(d.arr)}</strong></div>
+            <div class="tt-row"><span>Pro / Guild / Ent:</span><strong>${d.pro.toLocaleString()} / ${d.gld} / ${d.ent}</strong></div>
+            <div class="tt-div"></div>
+            <div class="tt-row"><span>Monthly GP / OpEx:</span><strong>${fmtMoney(d.gp)} / ${fmtMoney(d.monthlyOpex)}</strong></div>
+            <div class="tt-row"><span>Monthly Cash Flow:</span><strong style="color:${netColor};">${d.netMonthly >= 0 ? '+' : ''}${fmtMoney(d.netMonthly)}/mo</strong></div>
+            <div class="tt-row"><span>Cum. Net Cash Draw:</span><strong>${fmtMoney(d.cumNetCash)}</strong></div>
+          `);
+        });
+
+        hit.addEventListener('pointerleave', () => {
+          hLine.setAttribute('opacity', '0');
+          hideTooltip();
+        });
+      }
+
+      // Initialize
+      updateAll();
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderChart, 60);
+      });
+    })();
+  </script>
+</body>
+</html>

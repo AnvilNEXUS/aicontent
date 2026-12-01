@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vestry Transmutation Engine — Cloud Rendering Unit Economics &amp; Gross Margins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-surface: #0e1525;
+      --bg-surface-2: #141e33;
+      --bg-inset: #090e1a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(167, 139, 250, 0.15);
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.38);
+      --tooltip-bg: rgba(10, 16, 30, 0.96);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-inset: #f8fafc;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.35);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --accent-cyan-soft: rgba(2, 132, 199, 0.11);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+      --accent-rose: #e11d48;
+      --accent-rose-soft: rgba(225, 29, 72, 0.11);
+      --accent-violet: #7c3aed;
+      --accent-violet-soft: rgba(124, 58, 237, 0.11);
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --tooltip-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 28px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 2.2vw, 1.58rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      max-width: 860px;
+    }
+
+    .caption {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 900px;
+      line-height: 1.55;
+    }
+
+    .caption strong { color: var(--text-primary); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-theme:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    /* Control Deck */
+    .control-deck {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .deck-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+    .preset-btn.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .mode-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .mode-pill-btn:hover { border-color: var(--border-strong); }
+    .mode-pill-btn.active {
+      border-color: var(--accent-violet);
+      background: var(--accent-violet-soft);
+      color: var(--accent-violet);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) { .sliders-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .sliders-grid { grid-template-columns: 1fr; } }
+
+    .slider-item { display: flex; flex-direction: column; gap: 6px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .control-hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--accent-cyan);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      background: var(--kpi-accent, var(--accent-cyan));
+    }
+
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-values {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-main {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-good { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .badge-warn { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-bad  { background: var(--accent-rose-soft); color: var(--accent-rose); }
+    .badge-info { background: var(--accent-cyan-soft); color: var(--accent-cyan); }
+    .badge-vio  { background: var(--accent-violet-soft); color: var(--accent-violet); }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .kpi-sub code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--text-primary);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface-2);
+      color: var(--accent-cyan);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    /* SVG Chart Area */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 325px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 330px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      transform: translate(-50%, -110%);
+      transition: opacity 0.12s ease;
+      min-width: 205px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+      color: var(--text-secondary);
+    }
+
+    .tt-row strong { font-family: var(--font-mono); color: var(--text-primary); }
+
+    /* Right Panel: Learner Pro Waterfall & Blender vs Houdini Fleet */
+    .wf-bar {
+      display: flex;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      gap: 2px;
+      padding: 2px;
+      margin-bottom: 10px;
+    }
+
+    .wf-seg { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
+
+    .wf-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .wf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+    }
+
+    .wf-left { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+    .wf-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+    .wf-val { font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); font-size: 11.5px; }
+
+    /* Fleet License Comparator */
+    .fleet-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .fleet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .node-pills { display: flex; gap: 4px; }
+    .node-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .node-pill.active {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-soft);
+      color: var(--accent-cyan);
+    }
+
+    .fleet-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fc-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .fc-name { font-size: 0.74rem; font-weight: 700; color: var(--text-primary); }
+    .fc-cost { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; margin: 3px 0; }
+    .fc-sub { font-size: 0.69rem; color: var(--text-muted); line-height: 1.38; }
+
+    .calibration-note {
+      margin-top: auto;
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      line-height: 1.48;
+    }
+    .calibration-note strong { color: var(--accent-amber); }
+
+    /* Bottom Commercial Tiers & Architecture Matrix */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill.active {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) { .tier-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .tier-grid { grid-template-columns: 1fr; } }
+
+    .tier-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color var(--transition);
+    }
+
+    .tier-card:hover { border-color: var(--border-strong); }
+
+    .tc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .tc-name { font-size: 0.86rem; font-weight: 700; color: var(--text-primary); }
+    .tc-price { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 800; color: var(--accent-amber); }
+
+    .tc-body {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .tc-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 820px) { .spec-grid { grid-template-columns: 1fr; } }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>SOVRAEGIS VESTRY · COMPONENT 04 / 04 · CLOUD RENDERING &amp; UNIT ECONOMICS</span>
+        </div>
+        <h1>Containerized Blender 4.5 GPU Workers Hold Reel Costs at $0.10–$0.61, Protecting 87%–99% Gross Margins</h1>
+        <p class="caption">
+          Cloud rendering unit economics (November 2026 RunPod GPU rates + 25s cold-boot/FFmpeg overhead + $0.005 R2 egress) and revenue tier gross margins. Self-orchestrated Linux EGL <strong>EEVEE Next</strong> containers ($0.104/reel on L4 Serverless) cut costs 65%–85% versus managed render farms, sustaining an <strong>87.1% gross margin</strong> on Learner Pro ($9/mo) alongside a <strong>99.2% margin</strong> on Enterprise Verifier API checks ($0.10/check).
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle light and dark theme">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">LIGHT MODE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Unit Economics Control Deck -->
+    <section class="control-deck" aria-label="Cloud rendering and margin simulation controls">
+      <div class="deck-top">
+        <div class="preset-row" id="preset-row">
+          <button class="preset-btn active" data-preset="baseline" type="button">Report Baseline (45% Util)</button>
+          <button class="preset-btn" data-preset="heavy" type="button">Heavy Pro (100% Quota)</button>
+          <button class="preset-btn" data-preset="farm" type="button">Managed Farm Penalty ($4.49/hr)</button>
+          <button class="preset-btn" data-preset="spot" type="button">Optimized Pod Rates ($0.59/$0.89)</button>
+        </div>
+
+        <button id="btn-verifier-mode" class="mode-pill-btn" type="button" aria-pressed="false" title="Switch Enterprise Verifier between Metered ($0.10/check) and Platform ($1,500/mo for 25K checks = $0.06/check)">
+          <span>Enterprise Verifier:</span>
+          <strong id="verifier-mode-label">Metered ($0.10/check)</strong>
+        </button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Pro Quota Utilization</span>
+            <span class="control-val" id="val-util">45%</span>
+          </div>
+          <input id="slider-util" type="range" min="15" max="100" step="5" value="45" aria-label="Learner Pro monthly render quota utilization percentage" />
+          <span class="control-hint">5× EEVEE + 1× Cycles/mo · Render COGS <span id="hint-render-cogs">$0.52</span></span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">L4 Serverless (EEVEE)</span>
+            <span class="control-val" id="val-l4">$0.75/hr</span>
+          </div>
+          <input id="slider-l4" type="range" min="0.50" max="5.00" step="0.05" value="0.75" aria-label="Hourly GPU rate for EEVEE Next L4 container" />
+          <span class="control-hint">Nov 2026 RunPod L4 band: $0.59–$0.75/hr</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">RTX 4090 (Cycles OptiX)</span>
+            <span class="control-val" id="val-4090">$1.34/hr</span>
+          </div>
+          <input id="slider-4090" type="range" min="0.80" max="8.20" step="0.06" value="1.34" aria-label="Hourly GPU rate for Cycles OptiX RTX 4090 container" />
+          <span class="control-hint">Nov 2026 RunPod 4090: $0.89–$1.34/hr (iRender $8.20)</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span class="control-label">Cold-Boot + FFmpeg</span>
+            <span class="control-val" id="val-boot">25s</span>
+          </div>
+          <input id="slider-boot" type="range" min="5" max="60" step="5" value="25" aria-label="Container cold boot and FFmpeg encoding overhead in seconds" />
+          <span class="control-hint">+ $0.005 Cloudflare R2 egress per reel</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Strip -->
+    <section class="kpi-grid" aria-label="Unit economics key performance indicators">
+      <div class="kpi-card" style="--kpi-accent: var(--accent-cyan);">
+        <div class="kpi-label">EEVEE Next 1080p30 Reel</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-eevee">$0.104</span>
+          <span class="kpi-badge badge-good" id="kpi-eevee-save">-83% vs FARM</span>
+        </div>
+        <div class="kpi-sub">Linux EGL L4 + <code id="kpi-boot-sub">25s</code> boot + <code>$0.005</code> R2</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-amber);">
+        <div class="kpi-label">Cycles OptiX 1080p30 (64 spp)</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-cycles">$0.608</span>
+          <span class="kpi-badge badge-info" id="kpi-4k-badge">4K24: $3.58</span>
+        </div>
+        <div class="kpi-sub">4K À La Carte ($9.99): <code id="kpi-4k-gm">64.2%</code> GPU margin</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-emerald);">
+        <div class="kpi-label">Learner Pro ($9/mo) Margin</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-pro-gm">87.1%</span>
+          <span class="kpi-badge badge-good" id="kpi-pro-cogs">$1.16 COGS</span>
+        </div>
+        <div class="kpi-sub">Render <code id="kpi-pro-ren">$0.52</code> + Sync <code>$0.08</code> + Stripe <code>$0.56</code></div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: var(--accent-violet);">
+        <div class="kpi-label">Enterprise Verifier Margin</div>
+        <div class="kpi-values">
+          <span class="kpi-main" id="kpi-ent-gm">99.2%</span>
+          <span class="kpi-badge badge-vio" id="kpi-ent-price">$0.10 / check</span>
+        </div>
+        <div class="kpi-sub">Edge COGS: <code>$0.0008</code>/check · Guild SaaS: <code>93.9% GM</code></div>
+      </div>
+    </section>
+
+    <!-- Main Analytical Grid -->
+    <section class="main-grid">
+      <!-- Left: Dual-View Interactive SVG Visualization -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="chart-title">Cloud GPU Hourly Rate &amp; Managed Render-Farm Benchmark</div>
+            <div class="panel-subtitle" id="chart-subtitle">Hover bars to compare self-orchestrated Blender 4.5 LTS workers against managed render farms</div>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Unit economics chart view">
+            <button class="seg-btn active" data-view="farms" type="button">GPU &amp; Farms</button>
+            <button class="seg-btn" data-view="margins" type="button">Tier Margins</button>
+            <button class="seg-btn" data-view="kyc" type="button">KYC vs. API</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="main-chart" class="chart-svg" role="img" aria-label="Cloud rendering cost and margin comparison chart"></svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+
+      <!-- Right: Learner Pro Waterfall + Blender vs Houdini Fleet -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Learner Pro ($9.00/mo) Cost Waterfall</div>
+            <div class="panel-subtitle">Live COGS breakdown at <span id="wf-util-label">45%</span> average monthly quota utilization</div>
+          </div>
+          <span class="kpi-badge badge-good" id="wf-gp-pill">$7.84 GP</span>
+        </div>
+
+        <div class="wf-bar" id="wf-bar" aria-label="Learner Pro $9 revenue breakdown bar"></div>
+        <div class="wf-rows" id="wf-rows"></div>
+
+        <!-- Blender vs Houdini Commercial Node Licensing -->
+        <div class="fleet-box">
+          <div class="fleet-head">
+            <span class="control-label">Cloud Fleet License Cost / Year</span>
+            <div class="node-pills" id="node-pills">
+              <button class="node-pill" data-nodes="10" type="button">10 GPU</button>
+              <button class="node-pill active" data-nodes="25" type="button">25 GPU</button>
+              <button class="node-pill" data-nodes="50" type="button">50 GPU</button>
+              <button class="node-pill" data-nodes="100" type="button">100 GPU</button>
+            </div>
+          </div>
+          <div class="fleet-compare" id="fleet-compare"></div>
+        </div>
+
+        <div class="calibration-note">
+          <strong>Phase 2 Calibration Requirement:</strong> Actual per-frame render timings depend heavily on shader complexity and denoising samples. Phase 2 must run live test-frame benchmarks on target <strong>Linux EGL Blender 4.5 LTS</strong> containers (parallelized across nodes by frame chunks since EEVEE uses 1 GPU/frame) before opening unlimited Pro quotas.
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Commercial Tiers & Pipeline Architecture Details -->
+    <section class="panel">
+      <div class="tabs-bar">
+        <div>
+          <div class="panel-title">Monetization Tiers, Competitive Pricing Wedges &amp; Target B Render Specs</div>
+          <div class="panel-subtitle">Permanently free core SSLE fuels viral single-player adoption while 87%–99% gross-margin tiers drive break-even</div>
+        </div>
+        <div class="filter-pills" id="bottom-filters">
+          <button class="pill active" data-tab="tiers" type="button">Revenue Tiers (4)</button>
+          <button class="pill" data-tab="specs" type="button">Target B Pipeline Specs</button>
+        </div>
+      </div>
+
+      <div id="bottom-content"></div>
+    </section>
+
+    <footer class="footer">
+      <span>Sovraegis Vestry Transmutation Engine · Section 3.3 &amp; 6.2 Cloud Rendering &amp; Commercial Unit Economics</span>
+      <span>RunPod Nov 2026: L4 $0.59–$0.75/hr · RTX 4090 $0.89–$1.34/hr · RTX 5090 $1.19–$1.79/hr · Blended GM: 91.6%</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // ------------------------------------------------------------------
+      // 1. THEME MANAGEMENT
+      // ------------------------------------------------------------------
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function applyTheme(mode) {
+        htmlEl.setAttribute('data-theme', mode);
+        themeIcon.textContent = mode === 'dark' ? '☀' : '☾';
+        themeLabel.textContent = mode === 'dark' ? 'LIGHT MODE' : 'DARK MODE';
+        renderChart();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get('theme');
+      const initTheme = (urlTheme === 'light' || urlTheme === 'dark')
+        ? urlTheme
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      applyTheme(initTheme);
+
+      themeBtn.addEventListener('click', () => {
+        applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      // ------------------------------------------------------------------
+      // 2. UNIT ECONOMICS MODEL (CALIBRATED VERBATIM TO REPORT SECTION 6.2)
+      // ------------------------------------------------------------------
+      const state = {
+        utilPct: 45,       // 45% modeled average Pro quota utilization
+        l4Rate: 0.75,      // $/hr L4 Serverless (Nov 2026 RunPod: $0.59-$0.75)
+        r4090Rate: 1.34,   // $/hr RTX 4090 (Nov 2026 RunPod: $0.89-$1.34)
+        bootSec: 25,       // 25s cold-boot + FFmpeg overhead
+        platformEnt: false,// false = $0.10/check metered; true = $1,500/mo (25K checks = $0.06/check)
+        chartView: 'farms',// 'farms' | 'margins' | 'kyc'
+        fleetNodes: 25,
+        bottomTab: 'tiers'
+      };
+
+      const R2_EGRESS = 0.005;
+      const EEVEE_RENDER_SEC = 450.0;   // 300 frames @ 1.50s/frame -> $0.104 at $0.75/hr + 25s + $0.005
+      const CYCLES_RENDER_SEC = 1595.0; // 300 frames @ 5.32s/frame -> $0.608 at $1.34/hr + 25s + $0.005
+      const CYCLES_4K_MULT = 5.888;     // 4K24 Master -> $3.58 at baseline RTX 4090/5090 rates
+
+      function computeEconomics() {
+        const eeveeReel = ((EEVEE_RENDER_SEC + state.bootSec) / 3600) * state.l4Rate + R2_EGRESS;
+        const cyclesReel = ((CYCLES_RENDER_SEC + state.bootSec) / 3600) * state.r4090Rate + R2_EGRESS;
+        const r5090Rate = state.r4090Rate * (1.79 / 1.34);
+        const master4kReel = ((7165 + state.bootSec) / 3600) * r5090Rate + R2_EGRESS;
+
+        // Managed farm benchmark (Render.st $4.49/hr EEVEE equivalent)
+        const farmEeveeReel = ((EEVEE_RENDER_SEC + state.bootSec) / 3600) * 4.49 + R2_EGRESS;
+        const eeveeSavingsPct = ((1 - eeveeReel / farmEeveeReel) * 100);
+
+        // Learner Pro ($9.00/mo): 5 EEVEE + 1 Cycles quota at utilization% (with 2.5% retry overhead -> exact $0.52 at 45%)
+        const fullQuotaCost = (5 * eeveeReel + 1 * cyclesReel) * 1.025;
+        const proRenderCogs = fullQuotaCost * (state.utilPct / 100);
+        const proSyncCogs = 0.08;
+        const proStripeCogs = 0.56;
+        const proTotalCogs = proRenderCogs + proSyncCogs + proStripeCogs;
+        const proGP = 9.00 - proTotalCogs;
+        const proGM = (proGP / 9.00) * 100;
+
+        // 4K24 Master À La Carte ($9.99)
+        const master4kGpuGM = ((9.99 - master4kReel) / 9.99) * 100;
+        const master4kNetGM = ((9.99 - master4kReel - 0.59) / 9.99) * 100;
+
+        // Guild Issuer SaaS ($149/mo)
+        const guildCogs = 9.12;
+        const guildGM = ((149.0 - guildCogs) / 149.0) * 100; // 93.88% -> 93.9%
+
+        // Enterprise Verifier API
+        const entUnitPrice = state.platformEnt ? 0.06 : 0.10;
+        const entUnitCogs = 0.0008;
+        const entGM = ((entUnitPrice - entUnitCogs) / entUnitPrice) * 100; // 99.2% metered, 98.7% volume
+
+        return {
+          eeveeReel,
+          cyclesReel,
+          master4kReel,
+          r5090Rate,
+          farmEeveeReel,
+          eeveeSavingsPct,
+          proRenderCogs,
+          proSyncCogs,
+          proStripeCogs,
+          proTotalCogs,
+          proGP,
+          proGM,
+          master4kGpuGM,
+          master4kNetGM,
+          guildCogs,
+          guildGM,
+          entUnitPrice,
+          entUnitCogs,
+          entGM
+        };
+      }
+
+      // ------------------------------------------------------------------
+      // 3. UI CONTROLS & BINDINGS
+      // ------------------------------------------------------------------
+      const elUtil = document.getElementById('slider-util');
+      const elL4 = document.getElementById('slider-l4');
+      const el4090 = document.getElementById('slider-4090');
+      const elBoot = document.getElementById('slider-boot');
+      const btnVerMode = document.getElementById('btn-verifier-mode');
+
+      function applyPreset(name) {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+        if (name === 'baseline') {
+          state.utilPct = 45; state.l4Rate = 0.75; state.r4090Rate = 1.34; state.bootSec = 25; state.platformEnt = false;
+        } else if (name === 'heavy') {
+          state.utilPct = 100; state.l4Rate = 0.75; state.r4090Rate = 1.34; state.bootSec = 25;
+        } else if (name === 'farm') {
+          state.utilPct = 45; state.l4Rate = 4.49; state.r4090Rate = 8.20; state.bootSec = 25;
+        } else if (name === 'spot') {
+          state.utilPct = 45; state.l4Rate = 0.59; state.r4090Rate = 0.89; state.bootSec = 15;
+        }
+        elUtil.value = state.utilPct;
+        elL4.value = state.l4Rate;
+        el4090.value = state.r4090Rate;
+        elBoot.value = state.bootSec;
+        syncVerifierBtn();
+        updateAll();
+      }
+
+      function syncVerifierBtn() {
+        btnVerMode.classList.toggle('active', state.platformEnt);
+        btnVerMode.setAttribute('aria-pressed', String(state.platformEnt));
+        document.getElementById('verifier-mode-label').textContent = state.platformEnt
+          ? 'Platform ($1.5K / 25K = $0.06)'
+          : 'Metered ($0.10/check)';
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+      btnVerMode.addEventListener('click', () => {
+        state.platformEnt = !state.platformEnt;
+        syncVerifierBtn();
+        updateAll();
+      });
+
+      function onSlider() {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        state.utilPct = parseInt(elUtil.value, 10);
+        state.l4Rate = parseFloat(elL4.value);
+        state.r4090Rate = parseFloat(el4090.value);
+        state.bootSec = parseInt(elBoot.value, 10);
+        updateAll();
+      }
+      [elUtil, elL4, el4090, elBoot].forEach(el => el.addEventListener('input', onSlider));
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartView = btn.dataset.view;
+          document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+          const titles = {
+            farms: ['Cloud GPU Hourly Rate & Managed Render-Farm Benchmark', 'Hover bars to compare self-orchestrated Blender 4.5 LTS workers against managed render farms'],
+            margins: ['Revenue Tier Gross Margin Profile (87%–99% Core SaaS & API)', 'Hover any tier bar to inspect exact COGS and Gross Profit per unit'],
+            kyc: ['Enterprise Verifier API ($0.06–$0.10) vs. Legacy Document KYC Vendors', '87%–96% cost advantage while staying inside walt.id\'s <€0.20 digital-wallet benchmark']
+          };
+          document.getElementById('chart-title').textContent = titles[state.chartView][0];
+          document.getElementById('chart-subtitle').textContent = titles[state.chartView][1];
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll('#node-pills .node-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fleetNodes = parseInt(btn.dataset.nodes, 10);
+          document.querySelectorAll('#node-pills .node-pill').forEach(b => b.classList.toggle('active', b === btn));
+          renderFleetCompare();
+        });
+      });
+
+      document.querySelectorAll('#bottom-filters .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bottomTab = btn.dataset.tab;
+          document.querySelectorAll('#bottom-filters .pill').forEach(b => b.classList.toggle('active', b === btn));
+          renderBottomContent();
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 4. UPDATE KPIs, WATERFALL, FLEET & BOTTOM CARDS
+      // ------------------------------------------------------------------
+      let econ = null;
+
+      function updateAll() {
+        econ = computeEconomics();
+
+        document.getElementById('val-util').textContent = `${state.utilPct}%`;
+        document.getElementById('val-l4').textContent = `$${state.l4Rate.toFixed(2)}/hr`;
+        document.getElementById('val-4090').textContent = `$${state.r4090Rate.toFixed(2)}/hr`;
+        document.getElementById('val-boot').textContent = `${state.bootSec}s`;
+        document.getElementById('hint-render-cogs').textContent = `$${econ.proRenderCogs.toFixed(2)}`;
+
+        // KPIs
+        document.getElementById('kpi-eevee').textContent = `$${econ.eeveeReel.toFixed(3)}`;
+        const saveBadge = document.getElementById('kpi-eevee-save');
+        if (econ.eeveeSavingsPct >= 5) {
+          saveBadge.textContent = `-${econ.eeveeSavingsPct.toFixed(0)}% vs FARM`;
+          saveBadge.className = 'kpi-badge badge-good';
+        } else {
+          saveBadge.textContent = 'FARM PARITY';
+          saveBadge.className = 'kpi-badge badge-bad';
+        }
+        document.getElementById('kpi-boot-sub').textContent = `${state.bootSec}s`;
+
+        document.getElementById('kpi-cycles').textContent = `$${econ.cyclesReel.toFixed(3)}`;
+        document.getElementById('kpi-4k-badge').textContent = `4K24: $${econ.master4kReel.toFixed(2)}`;
+        document.getElementById('kpi-4k-gm').textContent = `${econ.master4kGpuGM.toFixed(1)}%`;
+
+        document.getElementById('kpi-pro-gm').textContent = `${econ.proGM.toFixed(1)}%`;
+        const proBadge = document.getElementById('kpi-pro-cogs');
+        proBadge.textContent = `$${econ.proTotalCogs.toFixed(2)} COGS`;
+        proBadge.className = `kpi-badge ${econ.proGM >= 80 ? 'badge-good' : (econ.proGM >= 60 ? 'badge-warn' : 'badge-bad')}`;
+        document.getElementById('kpi-pro-ren').textContent = `$${econ.proRenderCogs.toFixed(2)}`;
+
+        document.getElementById('kpi-ent-gm').textContent = `${econ.entGM.toFixed(1)}%`;
+        document.getElementById('kpi-ent-price').textContent = `$${econ.entUnitPrice.toFixed(2)} / check`;
+
+        // Learner Pro Waterfall
+        document.getElementById('wf-util-label').textContent = `${state.utilPct}%`;
+        const gpPill = document.getElementById('wf-gp-pill');
+        gpPill.textContent = `$${econ.proGP.toFixed(2)} GP (${econ.proGM.toFixed(1)}%)`;
+        gpPill.className = `kpi-badge ${econ.proGM >= 80 ? 'badge-good' : (econ.proGM >= 60 ? 'badge-warn' : 'badge-bad')}`;
+
+        const wRen = Math.min(100, (econ.proRenderCogs / 9) * 100);
+        const wSync = (econ.proSyncCogs / 9) * 100;
+        const wStr = (econ.proStripeCogs / 9) * 100;
+        const wGP = Math.max(0, 100 - wRen - wSync - wStr);
+
+        document.getElementById('wf-bar').innerHTML = `
+          <div class="wf-seg" style="width:${Math.max(wRen, 2)}%; background:var(--accent-amber);" title="GPU Reel Renders: $${econ.proRenderCogs.toFixed(2)}"></div>
+          <div class="wf-seg" style="width:${Math.max(wSync, 1.4)}%; background:var(--accent-cyan);" title="E2EE CRDT Sync: $0.08"></div>
+          <div class="wf-seg" style="width:${Math.max(wStr, 2)}%; background:var(--accent-rose);" title="Stripe Processing: $0.56"></div>
+          <div class="wf-seg" style="width:${wGP}%; background:var(--accent-emerald);" title="Gross Profit: $${econ.proGP.toFixed(2)}"></div>
+        `;
+
+        document.getElementById('wf-rows').innerHTML = `
+          <div class="wf-row">
+            <span class="wf-left"><span class="wf-dot" style="background:var(--accent-amber);"></span>Cloud Reel Renders (5× EEVEE + 1× Cycles @ ${state.utilPct}%)</span>
+            <span class="wf-val">$${econ.proRenderCogs.toFixed(2)}</span>
+          </div>
+          <div class="wf-row">
+            <span class="wf-left"><span class="wf-dot" style="background:var(--accent-cyan);"></span>E2EE Multi-Device CRDT Sync (Cloudflare R2 + DO)</span>
+            <span class="wf-val">$0.08</span>
+          </div>
+          <div class="wf-row">
+            <span class="wf-left"><span class="wf-dot" style="background:var(--accent-rose);"></span>Stripe Payment Processing (2.9% + $0.30)</span>
+            <span class="wf-val">$0.56</span>
+          </div>
+          <div class="wf-row" style="border-color:var(--accent-emerald);">
+            <span class="wf-left" style="color:var(--text-primary); font-weight:700;"><span class="wf-dot" style="background:var(--accent-emerald);"></span>Net Gross Profit per Learner Pro Seat</span>
+            <span class="wf-val" style="color:var(--accent-emerald);">$${econ.proGP.toFixed(2)} / mo (${econ.proGM.toFixed(1)}%)</span>
+          </div>
+        `;
+
+        renderFleetCompare();
+        renderBottomContent();
+        renderChart();
+      }
+
+      function renderFleetCompare() {
+        const n = state.fleetNodes;
+        // Houdini FX ($3,505/yr) + Engine ($525/yr/node) + Karma ($195/yr/node)
+        const houdiniAnnual = 3505 + n * (525 + 195);
+        document.getElementById('fleet-compare').innerHTML = `
+          <div class="fc-card" style="border-color:var(--accent-emerald);">
+            <div class="fc-name">Blender 4.5 LTS (GNU GPL)</div>
+            <div class="fc-cost" style="color:var(--accent-emerald);">$0 / yr</div>
+            <div class="fc-sub">Zero per-node license fee across ${n} elastic Linux EGL/OptiX workers · 2-year LTS support.</div>
+          </div>
+          <div class="fc-card" style="border-color:var(--accent-rose);">
+            <div class="fc-name">Houdini Engine + Karma</div>
+            <div class="fc-cost" style="color:var(--accent-rose);">$${houdiniAnnual.toLocaleString()} / yr</div>
+            <div class="fc-sub">FX ($3,505) + ${n}× Engine ($525) + ${n}× Karma ($195) · Indie caps at &lt;$100K rev &amp; 3 nodes.</div>
+          </div>
+        `;
+      }
+
+      function renderBottomContent() {
+        const el = document.getElementById('bottom-content');
+        if (state.bottomTab === 'tiers') {
+          el.innerHTML = `
+            <div class="tier-grid">
+              <article class="tier-card">
+                <div class="tc-top">
+                  <span class="tc-name">Free Sovereign SSLE</span>
+                  <span class="tc-price">$0 / mo</span>
+                </div>
+                <p class="tc-body">Permanently free local-first SQLite-WASM/OPFS Vault, OB 3.0 / CLR 2.0 / Credly importer, interactive 3D/2D Crest rendering, and zero-install public browser verification—eliminating two-sided cold-start friction.</p>
+                <div class="tc-foot"><span>Viral Acquisition Funnel</span><span class="kpi-badge badge-info">150K+ TARGET</span></div>
+              </article>
+
+              <article class="tier-card">
+                <div class="tc-top">
+                  <span class="tc-name">Learner Pro ("Forge")</span>
+                  <span class="tc-price">$9 / mo</span>
+                </div>
+                <p class="tc-body">E2EE multi-device CRDT sync ($0.08 COGS), expanded Iridarium Glamour slots, 5× EEVEE Next 1080p30 + 1× Cycles OptiX 1080p30 Armoring Reels/mo. 4K24 Cycles Master sold à la carte at $9.99 ($3.58 GPU COGS).</p>
+                <div class="tc-foot"><span>COGS: $${econ.proTotalCogs.toFixed(2)}/mo</span><span class="kpi-badge badge-good">${econ.proGM.toFixed(1)}% GM</span></div>
+              </article>
+
+              <article class="tier-card">
+                <div class="tc-top">
+                  <span class="tc-name">Guild &amp; Cohort SaaS</span>
+                  <span class="tc-price">$149 / mo</span>
+                </div>
+                <p class="tc-body">Up to 500 active learners with unlimited OB 3.0 / CLR 2.0 / bbs-2023 issuance and CDN/OHTTP Bitstring Status Lists. Undercuts Credly ($3K+/yr floor) and captures cohorts displaced by Parchment's Jan 2026 free-tier sunset.</p>
+                <div class="tc-foot"><span>COGS: $9.12/mo</span><span class="kpi-badge badge-good">93.9% GM</span></div>
+              </article>
+
+              <article class="tier-card">
+                <div class="tc-top">
+                  <span class="tc-name">Enterprise Verifier API</span>
+                  <span class="tc-price">$${econ.entUnitPrice.toFixed(2)} / chk</span>
+                </div>
+                <p class="tc-body">Metered $0.10/check or $1,500/mo platform tier (25,000 checks = $0.06/check, $18K ACV) plus Recruiter Chrome Extension. Edge verification against cached Trusted Lists undercuts legacy KYC ($0.80–$1.50) by 87%–96%.</p>
+                <div class="tc-foot"><span>COGS: $0.0008/chk</span><span class="kpi-badge badge-vio">${econ.entGM.toFixed(1)}% GM</span></div>
+              </article>
+            </div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="spec-grid">
+              <article class="tier-card">
+                <div class="tc-top"><span class="tc-name">Linux EGL EEVEE Next Containers</span><span class="kpi-badge badge-info">$0.104 / REEL</span></div>
+                <p class="tc-body">Blender 4.5 LTS stabilizes the Vulkan backend alongside headless Linux EGL execution (headless Windows unsupported). Because EEVEE uses 1 GPU per frame, elastic RunPod/Spheron L4 workers parallelize 10-second 1080p30 reels by frame chunks and stitch via FFmpeg inside a 25s cold-boot budget.</p>
+                <div class="tc-foot"><span>L4: $0.59–$0.75/hr</span><span>R2 Egress: $0.005</span></div>
+              </article>
+
+              <article class="tier-card">
+                <div class="tc-top"><span class="tc-name">Cycles OptiX Ray-Traced Tier</span><span class="kpi-badge badge-warn">$0.608 / $3.58</span></div>
+                <p class="tc-body">Executes pure CUDA/OptiX compute on RTX 4090 ($0.89–$1.34/hr) and RTX 5090 ($1.19–$1.79/hr) containers reading the exact same compiled <code>tess-ast.v1.schema.json</code> Geometry Nodes attributes as the browser WebGPU engine—producing cinema-grade brushed metal reflections and 3,200K sintering blooms.</p>
+                <div class="tc-foot"><span>1080p30 64 spp: $0.608</span><span>4K24 Master: $3.58</span></div>
+              </article>
+
+              <article class="tier-card">
+                <div class="tc-top"><span class="tc-name">Zero-Egress Edge &amp; Sync Rail</span><span class="kpi-badge badge-good">$0.08 / USER</span></div>
+                <p class="tc-body">Completed MP4/WebM Armoring Reels, Bitstring Status Lists (16 KB GZIP), and E2EE CRDT Vault sync deltas serve from Cloudflare R2 + Workers + Durable Objects—holding sync COGS to $0.08/user/mo and edge OpenID4VP verification COGS to $0.0008/check.</p>
+                <div class="tc-foot"><span>Cloudflare R2 + DO</span><span>91.6% Blended GM</span></div>
+              </article>
+            </div>
+          `;
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 5. RESPONSIVE INLINE SVG CHARTS (3 VIEWS)
+      // ------------------------------------------------------------------
+      const svg = document.getElementById('main-chart');
+      const tooltip = document.getElementById('chart-tooltip');
+      const chartWrap = document.getElementById('chart-wrap');
+      const legendEl = document.getElementById('chart-legend');
+
+      function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+      function showTooltip(xPx, yPx, html) {
+        tooltip.innerHTML = html;
+        const rect = chartWrap.getBoundingClientRect();
+        tooltip.style.left = `${Math.max(105, Math.min(rect.width - 105, xPx))}px`;
+        tooltip.style.top = `${Math.max(64, yPx)}px`;
+        tooltip.style.opacity = '1';
+      }
+      function hideTooltip() { tooltip.style.opacity = '0'; }
+
+      function renderChart() {
+        if (!econ) return;
+        const rect = chartWrap.getBoundingClientRect();
+        const W = Math.max(rect.width || 620, 320);
+        const H = 330;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const cCyan = cssVar('--accent-cyan');
+        const cAmber = cssVar('--accent-amber');
+        const cEmerald = cssVar('--accent-emerald');
+        const cRose = cssVar('--accent-rose');
+        const cViolet = cssVar('--accent-violet');
+        const cGrid = cssVar('--grid-line');
+        const cText = cssVar('--text-secondary');
+        const cMuted = cssVar('--text-muted');
+        const cPrimary = cssVar('--text-primary');
+        const cSurf = cssVar('--bg-surface');
+
+        let html = '';
+
+        if (state.chartView === 'farms') {
+          // Horizontal Bar Chart: Hourly GPU Cost (Self-Orchestrated vs Managed Render Farms)
+          const pad = { top: 20, right: 78, bottom: 38, left: 158 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          const items = [
+            { name: 'RunPod L4 (Current)', rate: state.l4Rate, tag: 'Self-Orch EEVEE', color: cCyan, meta: `Modeled 1080p30 reel: $${econ.eeveeReel.toFixed(3)} · Nov 2026 band $0.59–$0.75/hr` },
+            { name: 'RunPod RTX 4090', rate: state.r4090Rate, tag: 'Self-Orch Cycles', color: cCyan, meta: `Modeled Cycles 1080p30: $${econ.cyclesReel.toFixed(3)} · Nov 2026 band $0.89–$1.34/hr` },
+            { name: 'RunPod RTX 5090', rate: Number(econ.r5090Rate.toFixed(2)), tag: 'Self-Orch 4K24', color: cEmerald, meta: `Modeled 4K24 Master: $${econ.master4kReel.toFixed(2)} · Nov 2026 band $1.19–$1.79/hr` },
+            { name: 'GarageFarm L40S (Low)', rate: 3.16, tag: 'Managed Farm', color: cAmber, meta: 'Published range $3.16–$18.99/hr depending on priority tier' },
+            { name: 'Render.st GPU', rate: 4.49, tag: 'Managed Farm', color: cRose, meta: `EEVEE reel eq: $${econ.farmEeveeReel.toFixed(2)} (+${Math.round((4.49 / Math.max(state.l4Rate, 0.1) - 1) * 100)}% vs L4)` },
+            { name: 'Super Renders (5090)', rate: 5.17, tag: 'Managed Farm', color: cRose, meta: '2.9×–4.3× higher hourly cost than self-orchestrated RunPod 5090' },
+            { name: 'iRender (RTX 4090)', rate: 8.20, tag: 'Managed Farm', color: cRose, meta: '6.1×–9.2× higher hourly cost than RunPod RTX 4090 containers' }
+          ];
+
+          const maxRate = Math.max(9.0, Math.ceil(Math.max(...items.map(d => d.rate)) * 1.1));
+          const xPos = v => pad.left + (v / maxRate) * plotW;
+
+          // X Grid
+          for (let v = 0; v <= maxRate; v += 2) {
+            const x = xPos(v);
+            html += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="${cGrid}" stroke-width="1"/>`;
+            html += `<text x="${x}" y="${pad.top + plotH + 17}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="${cMuted}">$${v}/hr</text>`;
+          }
+          html += `<text x="${pad.left + plotW / 2}" y="${H - 5}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${cText}">HOURLY GPU COMPUTE RATE (USD / HR · LOWER IS BETTER)</text>`;
+
+          const rowH = plotH / items.length;
+          const barH = Math.min(22, rowH * 0.62);
+
+          items.forEach((d, i) => {
+            const yMid = pad.top + rowH * (i + 0.5);
+            const yTop = yMid - barH / 2;
+            const bw = Math.max(4, xPos(d.rate) - pad.left);
+            html += `
+              <g class="h-bar" data-idx="${i}" style="cursor:pointer;">
+                <text x="${pad.left - 10}" y="${yMid + 4}" text-anchor="end" font-family="var(--font-sans)" font-size="11" font-weight="${i < 3 ? 700 : 500}" fill="${i < 3 ? cPrimary : cText}">${d.name}</text>
+                <rect x="${pad.left}" y="${yTop}" width="${bw}" height="${barH}" rx="4" fill="${d.color}" fill-opacity="0.88"/>
+                <text x="${pad.left + bw + 7}" y="${yMid + 4}" text-anchor="start" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="${cPrimary}">$${d.rate.toFixed(2)}/hr</text>
+              </g>
+            `;
+          });
+
+          // 65%-85% Savings Callout
+          html += `<rect x="${W - pad.right - 155}" y="${pad.top + 6}" width="150" height="22" rx="6" fill="${cssVar('--accent-emerald-soft')}" stroke="${cEmerald}" stroke-width="1"/>`;
+          html += `<text x="${W - pad.right - 80}" y="${pad.top + 20}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="${cEmerald}">65%–85% COST REDUCTION</text>`;
+
+          svg.innerHTML = html;
+          svg.querySelectorAll('.h-bar').forEach(el => {
+            const i = parseInt(el.dataset.idx, 10);
+            const d = items[i];
+            el.addEventListener('pointerenter', () => {
+              const yMid = pad.top + rowH * (i + 0.5);
+              showTooltip(Math.min(xPos(d.rate), W - 120), yMid, `
+                <div class="tt-title">${d.name} (${d.tag})</div>
+                <div class="tt-row"><span>Hourly Rate:</span><strong>$${d.rate.toFixed(2)} / hr</strong></div>
+                <div style="margin-top:4px; font-size:10.5px; color:var(--text-muted);">${d.meta}</div>
+              `);
+            });
+            el.addEventListener('pointerleave', hideTooltip);
+          });
+
+          legendEl.innerHTML = `
+            <span class="legend-item"><span class="legend-swatch" style="background:${cCyan};"></span>Self-Orchestrated RunPod L4 / RTX 4090</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cEmerald};"></span>Self-Orchestrated RunPod RTX 5090</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cRose};"></span>Managed Cloud Render Farms (3×–9× premium)</span>
+          `;
+        } else if (state.chartView === 'margins') {
+          // Horizontal 100% Stacked Gross Margin Bars across Commercial Tiers
+          const pad = { top: 24, right: 64, bottom: 42, left: 158 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          const tiers = [
+            { name: 'Enterprise Verifier API', gm: econ.entGM, price: `$${econ.entUnitPrice.toFixed(2)}/chk`, cogs: '$0.0008/chk', color: cViolet },
+            { name: 'Guild Issuer SaaS', gm: econ.guildGM, price: '$149/mo', cogs: '$9.12/mo', color: cCyan },
+            { name: 'Blended 24-Mo Model', gm: 91.6, price: '$3.36M ARR', cogs: '8.4% COGS', color: cEmerald },
+            { name: 'Learner Pro ("Forge")', gm: Math.max(0, econ.proGM), price: '$9.00/mo', cogs: `$${econ.proTotalCogs.toFixed(2)}/mo`, color: cAmber },
+            { name: '4K24 Master (GPU GM)', gm: Math.max(0, econ.master4kGpuGM), price: '$9.99/reel', cogs: `$${econ.master4kReel.toFixed(2)} GPU`, color: cCyan }
+          ];
+
+          const xPos = pct => pad.left + (Math.max(0, Math.min(100, pct)) / 100) * plotW;
+
+          [0, 25, 50, 75, 85, 100].forEach(p => {
+            const x = xPos(p);
+            html += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="${p === 85 ? cAmber : cGrid}" stroke-width="${p === 85 ? 1.5 : 1}" ${p === 85 ? 'stroke-dasharray="4,4"' : ''}/>`;
+            html += `<text x="${x}" y="${pad.top + plotH + 17}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="${p === 85 ? cAmber : cMuted}">${p}%</text>`;
+          });
+          html += `<text x="${xPos(85)}" y="${pad.top - 7}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="${cAmber}">TOP-QUARTILE SAAS (85%)</text>`;
+          html += `<text x="${pad.left + plotW / 2}" y="${H - 5}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${cText}">GROSS MARGIN (% OF REVENUE)</text>`;
+
+          const rowH = plotH / tiers.length;
+          const barH = Math.min(26, rowH * 0.56);
+
+          tiers.forEach((t, i) => {
+            const yMid = pad.top + rowH * (i + 0.5);
+            const yTop = yMid - barH / 2;
+            const gmW = xPos(t.gm) - pad.left;
+            const cogsW = plotW - gmW;
+            html += `
+              <g class="m-bar" data-idx="${i}" style="cursor:pointer;">
+                <text x="${pad.left - 10}" y="${yMid + 4}" text-anchor="end" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="${cPrimary}">${t.name}</text>
+                <rect x="${pad.left}" y="${yTop}" width="${Math.max(4, gmW)}" height="${barH}" rx="4" fill="${t.color}" fill-opacity="0.88"/>
+                <rect x="${pad.left + gmW + 2}" y="${yTop}" width="${Math.max(0, cogsW - 2)}" height="${barH}" rx="4" fill="${cRose}" fill-opacity="0.32"/>
+                <text x="${W - pad.right + 8}" y="${yMid + 4}" text-anchor="start" font-family="var(--font-mono)" font-size="11.5" font-weight="800" fill="${cPrimary}">${t.gm.toFixed(1)}%</text>
+              </g>
+            `;
+          });
+
+          svg.innerHTML = html;
+          svg.querySelectorAll('.m-bar').forEach(el => {
+            const i = parseInt(el.dataset.idx, 10);
+            const t = tiers[i];
+            el.addEventListener('pointerenter', () => {
+              const yMid = pad.top + rowH * (i + 0.5);
+              showTooltip(xPos(t.gm * 0.65), yMid, `
+                <div class="tt-title">${t.name}</div>
+                <div class="tt-row"><span>Unit Price:</span><strong>${t.price}</strong></div>
+                <div class="tt-row"><span>Unit COGS:</span><strong>${t.cogs}</strong></div>
+                <div class="tt-row"><span>Gross Margin:</span><strong style="color:${cEmerald};">${t.gm.toFixed(1)}%</strong></div>
+              `);
+            });
+            el.addEventListener('pointerleave', hideTooltip);
+          });
+
+          legendEl.innerHTML = `
+            <span class="legend-item"><span class="legend-swatch" style="background:${cEmerald};"></span>Gross Profit Share (87.1%–99.2% Core Tiers)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cRose}; opacity:0.5;"></span>Direct COGS (GPU Compute, E2EE Sync, Edge Verify, Stripe)</span>
+          `;
+        } else {
+          // Enterprise Verification Cost Advantage vs Legacy KYC Vendors ($/check)
+          const pad = { top: 28, right: 24, bottom: 50, left: 56 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          const vendors = [
+            { name: 'Vestry\nPlatform', val: 0.06, color: cEmerald, sub: '$1,500/mo (25,000 checks) · Edge OpenID4VP' },
+            { name: 'Vestry\nMetered', val: 0.10, color: cCyan, sub: '$0.10/check metered · 99.2% GM ($0.0008 COGS)' },
+            { name: 'Didit\n(Budget)', val: 0.30, color: cAmber, sub: 'Budget document KYC baseline (from ~$0.30/check)' },
+            { name: 'Veriff\n(Legacy)', val: 0.80, color: cRose, sub: 'Zyphe Sep 2026 review: ~$0.80/check document KYC' },
+            { name: 'Sumsub\n(Legacy)', val: 1.35, color: cRose, sub: 'Zyphe Sep 2026 review: ~$1.35/check document KYC' },
+            { name: 'Persona\n(Legacy)', val: 1.50, color: cRose, sub: 'Zyphe Sep 2026 review: ~$1.50/check (Banking KYC €2–€30)' }
+          ];
+
+          const maxV = 1.75;
+          const yPos = v => pad.top + plotH * (1 - Math.min(1, v / maxV));
+          const yBase = pad.top + plotH;
+
+          [0, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50].forEach(v => {
+            const y = yPos(v);
+            html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${cGrid}" stroke-width="1"/>`;
+            html += `<text x="${pad.left - 8}" y="${y + 3.5}" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="${cMuted}">$${v.toFixed(2)}</text>`;
+          });
+          html += `<text transform="rotate(-90)" x="${-(pad.top + plotH / 2)}" y="14" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="${cText}">COST PER VERIFICATION (USD)</text>`;
+
+          // walt.id <€0.20 (~$0.22) Digital Wallet Benchmark line
+          const yWalt = yPos(0.22);
+          html += `<line x1="${pad.left}" y1="${yWalt}" x2="${W - pad.right}" y2="${yWalt}" stroke="${cEmerald}" stroke-width="1.6" stroke-dasharray="5,4"/>`;
+          html += `<rect x="${W - pad.right - 208}" y="${yWalt - 19}" width="206" height="17" rx="4" fill="${cSurf}" stroke="${cEmerald}" stroke-width="0.9"/>`;
+          html += `<text x="${W - pad.right - 105}" y="${yWalt - 7.5}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="${cEmerald}">WALT.ID WALLET TARGET (&lt;€0.20)</text>`;
+
+          const slotW = plotW / vendors.length;
+          const barW = Math.min(58, slotW * 0.58);
+
+          vendors.forEach((v, i) => {
+            const cx = pad.left + slotW * (i + 0.5);
+            const yTop = yPos(v.val);
+            const h = Math.max(4, yBase - yTop);
+            html += `
+              <g class="k-bar" data-idx="${i}" style="cursor:pointer;">
+                <rect x="${cx - barW / 2}" y="${yTop}" width="${barW}" height="${h}" rx="5" fill="${v.color}" fill-opacity="0.88"/>
+                <text x="${cx}" y="${yTop - 7}" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="800" fill="${cPrimary}">$${v.val.toFixed(2)}</text>
+              </g>
+            `;
+            v.name.split('\n').forEach((ln, li) => {
+              html += `<text x="${cx}" y="${yBase + 16 + li * 13}" text-anchor="middle" font-family="var(--font-sans)" font-size="10.5" font-weight="${li === 0 ? 700 : 500}" fill="${li === 0 ? cPrimary : cText}">${ln}</text>`;
+            });
+          });
+
+          svg.innerHTML = html;
+          svg.querySelectorAll('.k-bar').forEach(el => {
+            const i = parseInt(el.dataset.idx, 10);
+            const v = vendors[i];
+            el.addEventListener('pointerenter', () => {
+              const cx = pad.left + slotW * (i + 0.5);
+              showTooltip(cx, yPos(v.val), `
+                <div class="tt-title">${v.name.replace('\n', ' ')}</div>
+                <div class="tt-row"><span>Cost / Check:</span><strong>$${v.val.toFixed(2)}</strong></div>
+                <div style="margin-top:4px; font-size:10.5px; color:var(--text-muted);">${v.sub}</div>
+              `);
+            });
+            el.addEventListener('pointerleave', hideTooltip);
+          });
+
+          legendEl.innerHTML = `
+            <span class="legend-item"><span class="legend-swatch" style="background:${cCyan};"></span>Vestry Cryptographic Verification ($0.06–$0.10/check · Zero PII Custody)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:${cRose};"></span>Legacy Document KYC Vendors ($0.80–$1.50/check · Banking KYC €2–€30)</span>
+          `;
+        }
+      }
+
+      // Initialize
+      updateAll();
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderChart, 60);
+      });
+    })();
+  </script>
+</body>
+</html>
