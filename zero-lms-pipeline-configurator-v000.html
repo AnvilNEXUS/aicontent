@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO-LMS Homework Pipeline — Architecture &amp; Teacher Provisioning Configurator</title>
+  <style>
+    :root {
+      --bg-page: #faf8f3;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f2efe8;
+      --bg-hover: #e8e4da;
+      --bg-code: #171c22;
+      --text-code: #e6edf3;
+      --text-primary: #1f2421;
+      --text-secondary: #4a5550;
+      --text-muted: #6b7670;
+      --border-color: #e2ddd2;
+      --border-strong: #c8c1b3;
+
+      --accent: #2b6cb0;
+      --accent-hover: #21538a;
+      --accent-soft: #eef5fc;
+      --accent-border: #bdd6f2;
+
+      --green: #1f7a5c;
+      --green-hover: #176148;
+      --green-soft: #edf8f3;
+      --green-border: #a7dfc9;
+
+      --warning: #975a16;
+      --warning-soft: #fefcbf;
+      --warning-border: #f6e05e;
+
+      --danger: #c53030;
+      --danger-soft: #fff5f5;
+      --danger-border: #feb2b2;
+
+      --shadow-sm: 0 1px 2px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 4px 16px rgba(31, 36, 33, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 0.18s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #13171b;
+      --bg-surface: #1b2128;
+      --bg-subtle: #232b34;
+      --bg-hover: #2c3642;
+      --bg-code: #0d1117;
+      --text-code: #e6edf3;
+      --text-primary: #eef2f5;
+      --text-secondary: #c2ccd6;
+      --text-muted: #8b99a8;
+      --border-color: #2e3946;
+      --border-strong: #445365;
+
+      --accent: #63a4e8;
+      --accent-hover: #4a8fd8;
+      --accent-soft: rgba(99, 164, 232, 0.14);
+      --accent-border: rgba(99, 164, 232, 0.36);
+
+      --green: #3cb389;
+      --green-hover: #2f9973;
+      --green-soft: rgba(60, 179, 137, 0.14);
+      --green-border: rgba(60, 179, 137, 0.36);
+
+      --warning: #f6e05e;
+      --warning-soft: rgba(246, 224, 94, 0.12);
+      --warning-border: rgba(246, 224, 94, 0.35);
+
+      --danger: #fc8181;
+      --danger-soft: rgba(252, 129, 129, 0.14);
+      --danger-border: rgba(252, 129, 129, 0.36);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tab:hover { color: var(--text-primary); }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-subtle); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-green:hover { background: var(--green-hover); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover { filter: brightness(0.95); }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.77rem;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Main Split Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .form-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-column {
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .preview-column { position: static; }
+    }
+
+    /* Cards & Collapsible Sections */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.section-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: background var(--transition);
+    }
+
+    details.section-card > summary::-webkit-details-marker { display: none; }
+    details.section-card > summary:hover { background: var(--bg-subtle); }
+    details.section-card[open] > summary { border-bottom-color: var(--border-color); }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: transform var(--transition);
+    }
+
+    details.section-card[open] > summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Form Grid & Inputs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .label-opt {
+      font-weight: 500;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="number"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      font: inherit;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .computed-box {
+      padding: 8px 11px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    /* Checkboxes & Toggle Lists */
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .check-grid { grid-template-columns: 1fr; }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .check-item:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .check-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .check-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .callout.warn {
+      border-color: var(--warning-border);
+      background: var(--warning-soft);
+    }
+
+    .callout.green {
+      border-color: var(--green-border);
+      background: var(--green-soft);
+    }
+
+    .callout strong { font-weight: 700; }
+
+    /* Dynamic Class Table */
+    .class-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    table.class-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    table.class-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    table.class-table td {
+      padding: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.class-table tr:last-child td { border-bottom: none; }
+
+    table.class-table input {
+      padding: 5px 7px;
+      font-size: 0.8rem;
+    }
+
+    /* Teacher Profile Bar */
+    .teacher-bar {
+      padding: 14px 18px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .teacher-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .teacher-bar select {
+      max-width: 260px;
+      background: var(--bg-surface);
+      font-weight: 700;
+    }
+
+    /* Prompt Preview Panel */
+    .preview-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-chip {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-chip.warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .preview-actions {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-actions .btn-primary { flex: 1; }
+
+    .prompt-output {
+      width: 100%;
+      height: calc(100vh - 345px);
+      min-height: 400px;
+      max-height: 760px;
+      padding: 16px;
+      border: none;
+      border-radius: 0;
+      background: var(--bg-code);
+      color: var(--text-code);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      line-height: 1.55;
+      resize: vertical;
+      display: block;
+    }
+
+    .prompt-output:focus {
+      background: var(--bg-code);
+      outline: none;
+    }
+
+    .tbd-list {
+      padding: 10px 16px;
+      background: var(--warning-soft);
+      border-top: 1px solid var(--warning-border);
+      font-size: 0.76rem;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    .tbd-list.visible { display: block; }
+
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1f2421;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #eef2f5;
+      color: #13171b;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       STICKY TOP BAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-title">
+          <span>ZERO-LMS Homework Pipeline Configurator</span>
+          <span class="brand-tag">Tier 3 • Isolated Per-Teacher</span>
+        </div>
+        <div class="brand-sub">Configure once, template everywhere — exports ready-to-run Gemini prompts &amp; reusable Config JSON.</div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Configurator Mode">
+        <button type="button" class="mode-tab active" id="tabBtnMaster" role="tab" aria-selected="true">
+          1. Master Blueprint &amp; Templates
+        </button>
+        <button type="button" class="mode-tab" id="tabBtnTeacher" role="tab" aria-selected="false">
+          2. New Teacher Provisioning
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="saveStatus" class="save-pill">Auto-saved</span>
+        <button type="button" class="btn" id="btnExportJson" title="Download full config &amp; teacher roster as JSON">Export JSON</button>
+        <button type="button" class="btn" id="btnImportJson" title="Restore a saved config JSON file">Import JSON</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" class="hidden-input" />
+        <button type="button" class="btn btn-danger" id="btnResetDefaults" title="Reset all fields to stack defaults">Reset</button>
+        <button type="button" class="btn" id="btnTheme" aria-label="Toggle theme" title="Toggle Light / Dark Mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN SPLIT WORKSPACE
+       ====================================================================== -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: CONFIGURATION FORMS -->
+    <div class="form-column">
+
+      <!-- ==================================================================
+           TAB 1: MASTER BLUEPRINT & TEMPLATE SETUP
+           ================================================================== -->
+      <div id="panelMaster" class="tab-panel active">
+
+        <!-- SECTION 1: PLATFORM IDENTITY & ACCOUNT TOPOLOGY -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">1</span>
+              <div>
+                <span class="section-title">Platform Identity, Tenancy &amp; Account Topology</span>
+                <span class="section-sub">Single MS 365 Tenant + Shared Entra App + Separate Teacher GitHub &amp; Cloudflare Accounts</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="callout green">
+              <strong>Locked Topology:</strong> One Microsoft 365 Tenant with a dedicated SharePoint Site per teacher, one shared Entra ID App Registration scoped via <code>Sites.Selected</code>, central <code>hw.js</code> runtime repo, and isolated teacher-owned GitHub (<code>*.github.io</code>) and Cloudflare (<code>*.workers.dev</code>) accounts.
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_platformName">Platform / Initiative Name</label>
+                <input type="text" id="m_platformName" data-master="platformName" />
+              </div>
+              <div class="field">
+                <label for="m_tenantDomain">MS 365 SharePoint Tenant Domain</label>
+                <input type="text" id="m_tenantDomain" class="mono" data-master="tenantDomain" placeholder="anvilnexus.sharepoint.com" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_adminName">Platform Admin Name</label>
+                <input type="text" id="m_adminName" data-master="adminName" />
+              </div>
+              <div class="field">
+                <label for="m_adminEmail">Platform Admin Email</label>
+                <input type="email" id="m_adminEmail" class="mono" data-master="adminEmail" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_entraAppName">Shared Entra ID App Name</label>
+                <input type="text" id="m_entraAppName" class="mono" data-master="entraAppName" />
+              </div>
+              <div class="field">
+                <label for="m_entraTenantId">Azure Tenant ID <span class="label-opt">Optional / TBD</span></label>
+                <input type="text" id="m_entraTenantId" class="mono" data-master="entraTenantId" placeholder="Leave blank if creating fresh" />
+              </div>
+              <div class="field">
+                <label for="m_entraClientId">Shared App Client ID <span class="label-opt">Optional / TBD</span></label>
+                <input type="text" id="m_entraClientId" class="mono" data-master="entraClientId" placeholder="Leave blank if creating fresh" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_centralGhOwner">Central Runtime GitHub User/Org</label>
+                <input type="text" id="m_centralGhOwner" class="mono" data-master="centralGhOwner" />
+              </div>
+              <div class="field">
+                <label for="m_centralGhRepo">Central Runtime Repo Name</label>
+                <input type="text" id="m_centralGhRepo" class="mono" data-master="centralGhRepo" />
+              </div>
+              <div class="field">
+                <label for="m_templateGhRepo">Teacher Template Repo Name</label>
+                <input type="text" id="m_templateGhRepo" class="mono" data-master="templateGhRepo" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Computed Central <code>hw.js</code> Runtime URL</label>
+              <div id="computedHwJsUrl" class="computed-box"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_devToolchain">Admin Local Toolchain</label>
+                <input type="text" id="m_devToolchain" data-master="devToolchain" />
+              </div>
+              <div class="field">
+                <label for="m_localTimezone">Local Timezone (Power Automate)</label>
+                <select id="m_localTimezone" data-master="localTimezone">
+                  <option value="SE Asia Standard Time">SE Asia Standard Time (UTC+07:00 — Vietnam / Bangkok)</option>
+                  <option value="Eastern Standard Time">Eastern Standard Time (UTC-05:00 — Toronto / New York)</option>
+                  <option value="Pacific Standard Time">Pacific Standard Time (UTC-08:00 — Vancouver / LA)</option>
+                  <option value="UTC">UTC (Coordinated Universal Time)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="callout warn">
+              <strong>Day-0 Security Checklist Included Automatically:</strong>
+              <div class="check-grid" style="margin-top:8px;">
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="remindTurnstileRotation" />
+                  <span class="check-text">
+                    <span class="check-title">Rotate exposed Turnstile Secret</span>
+                    <span class="check-desc">Flag plaintext Turnstile key from <code>CLOUDFLARE - THEN.md</code> for immediate rotation.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="enforceWranglerSecrets" />
+                  <span class="check-text">
+                    <span class="check-title">Wrangler Secrets Only</span>
+                    <span class="check-desc">Enforce <code>pnpm dlx wrangler secret put</code>; forbid secrets in Git, HTML, or Obsidian.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 2: SHAREPOINT SITE TEMPLATE & TIER 3 DATA ARCHITECTURE -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">2</span>
+              <div>
+                <span class="section-title">SharePoint Site Template (Tier 3 Schema &amp; Archival Artifacts)</span>
+                <span class="section-sub">Per-teacher SharePoint site with 7 indexed lists, SUBMISSIONS library &amp; Obsidian-ready exports</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_submissionsLib">Submissions Library Name</label>
+                <input type="text" id="m_submissionsLib" class="mono" data-master="submissionsLib" />
+              </div>
+              <div class="field">
+                <label for="m_inboxLib">Activity Publish Inbox Library</label>
+                <input type="text" id="m_inboxLib" class="mono" data-master="inboxLib" />
+              </div>
+              <div class="field">
+                <label for="m_spProvisionMethod">Site Provisioning Method</label>
+                <select id="m_spProvisionMethod" data-master="spProvisionMethod">
+                  <option value="pnp-powershell">PnP PowerShell Template Script (Automated)</option>
+                  <option value="graph-node-script">Node.js / pnpm Microsoft Graph Script</option>
+                  <option value="both-pnp-and-manual">PnP PowerShell + Manual Fallback Guide</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="m_folderTemplate">Student Submission Folder Path Template</label>
+              <input type="text" id="m_folderTemplate" class="mono" data-master="folderTemplate" />
+              <div class="hint">Worker sanitizes Vietnamese diacritics (<code>đ/Đ → d/D</code>), strips illegal SharePoint characters, and writes files before creating the atomic <code>Submissions</code> row.</div>
+            </div>
+
+            <div class="field">
+              <label>Per-Teacher SharePoint Lists &amp; Production Safeguards</label>
+              <div class="check-grid">
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="spSevenLists" />
+                  <span class="check-text">
+                    <span class="check-title">Full Tier 3 Lists (TeacherConfig, Classes, Roster, Activities, Assignments, Submissions, Missing)</span>
+                    <span class="check-desc">Pre-indexed before launch to stay safely clear of the 5,000-item LVT.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="spTextUrlFormatting" />
+                  <span class="check-text">
+                    <span class="check-title">Plain-Text URL Column + JSON Button</span>
+                    <span class="check-desc">Avoids Graph v1.0 Hyperlink write bugs; renders clickable "Open Files" button &amp; status pills.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="spDropReportHtml" />
+                  <span class="check-text">
+                    <span class="check-title">Drop <code>report.html</code> (Strict File Handling)</span>
+                    <span class="check-desc">Use Obsidian <code>.md</code> + Outlook email + SharePoint native preview + Console instead.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="spDualArtifacts" />
+                  <span class="check-text">
+                    <span class="check-title">Save Both Obsidian <code>.md</code> &amp; <code>submission.json</code></span>
+                    <span class="check-desc">Prefixed audio files (<code>{baseName}_p01.m4a</code>), YAML frontmatter, <code>![[...]]</code> embeds, and clean 3-tier JSON.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 3: POWER AUTOMATE (100% STANDARD CONNECTORS) -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">3</span>
+              <div>
+                <span class="section-title">Power Automate Flows (100% Standard Connectors Only)</span>
+                <span class="section-sub">Submission Router, Daily Digest / Missing-Work Sync, and SharePoint-to-GitHub Activity Publisher</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="callout">
+              <strong>Verified Standard-Connector Architecture:</strong> Because Microsoft's official <strong>GitHub</strong> connector in Power Automate is a <strong>Standard</strong> connector (including <code>repository_dispatch</code>), teachers can drop activity files into SharePoint <code>ACTIVITIES-INBOX</code> and trigger GitHub publishing with <strong>zero Premium licenses</strong>.
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_defaultNotifMode">Default Notification Mode</label>
+                <select id="m_defaultNotifMode" data-master="defaultNotifMode">
+                  <option value="Instant">Instant (Email on every submission)</option>
+                  <option value="DailyDigest">DailyDigest (One morning summary)</option>
+                  <option value="LateOnly">LateOnly (Instant alert only if late)</option>
+                  <option value="Off">Off (Dashboard only)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m_digestHour">Flow 2 Daily Run Time (Local)</label>
+                <input type="time" id="m_digestHour" data-master="digestHour" />
+              </div>
+              <div class="field">
+                <label for="m_missingLookbackDays">Missing-Work Lookback (Days)</label>
+                <input type="number" id="m_missingLookbackDays" min="1" max="90" data-master="missingLookbackDays" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_publishMechanism">Flow 3: SharePoint → GitHub Publishing Mechanism</label>
+                <select id="m_publishMechanism" data-master="publishMechanism">
+                  <option value="dispatch-graph-pull">Standard GitHub Connector (repository_dispatch) → GitHub Action pulls files from SharePoint via Graph (Recommended — handles audio/images &amp; ZIPs)</option>
+                  <option value="dispatch-zip-only">Standard GitHub Connector (repository_dispatch) on .zip upload → Action extracts &amp; deploys</option>
+                  <option value="dispatch-hybrid">Support BOTH loose activity folders AND single .zip drops in ACTIVITIES-INBOX</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m_flowPackaging">Flow Template Distribution Format</label>
+                <select id="m_flowPackaging" data-master="flowPackaging">
+                  <option value="export-import-zip">Power Automate Export/Import .zip Package + Step-by-Step Expressions</option>
+                  <option value="solution-unmanaged">Power Platform Unmanaged Solution + Environment Variables</option>
+                  <option value="manual-blueprint">Step-by-Step Build Blueprint with Exact Expressions (Fastest Day-1)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="check-grid">
+              <label class="check-item">
+                <input type="checkbox" data-master-check="flow1SkipClientPractice" />
+                <span class="check-text">
+                  <span class="check-title">Trigger Condition: Skip <code>client</code> Practice</span>
+                  <span class="check-desc">Optional guard so ungraded self-check runs don't consume teacher notification emails.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="flow2AutoCloseLate" />
+                <span class="check-text">
+                  <span class="check-title">Auto-Close Late Arrivals</span>
+                  <span class="check-desc">Flow 2 automatically flips resolved <code>Missing</code> rows to <code>Submitted Late</code>.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 4: CLOUDFLARE WORKER, TURNSTILE & TEACHER CONSOLE -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">4</span>
+              <div>
+                <span class="section-title">Cloudflare Worker, Turnstile &amp; Teacher Console Template</span>
+                <span class="section-sub">Per-teacher Worker on *.workers.dev, multipart Graph upload &amp; Zero Trust Access</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_maxUploadMb">Max Submission Size (MB)</label>
+                <input type="number" id="m_maxUploadMb" min="5" max="50" data-master="maxUploadMb" />
+                <div class="hint">Recommended: 25 MB (safe inside 128 MB isolate RAM).</div>
+              </div>
+              <div class="field">
+                <label for="m_maxFilesPerSubmit">Max Files Per Submit</label>
+                <input type="number" id="m_maxFilesPerSubmit" min="1" max="24" data-master="maxFilesPerSubmit" />
+              </div>
+              <div class="field">
+                <label for="m_turnstileMode">Turnstile Widget Mode</label>
+                <select id="m_turnstileMode" data-master="turnstileMode">
+                  <option value="managed">Managed (Render on Submit — avoids 300s expiry)</option>
+                  <option value="non-interactive">Non-Interactive (Render on Submit)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_consoleHosting">Teacher Console Hosting &amp; Cloudflare Access (No Custom Domain)</label>
+                <select id="m_consoleHosting" data-master="consoleHosting">
+                  <option value="worker-assets-access">Worker Static Assets (&lt;worker&gt;.&lt;sub&gt;.workers.dev/console/) + Cloudflare Access Path Policy (Single Deployment)</option>
+                  <option value="separate-console-worker">Dedicated Console Worker (&lt;teacher&gt;-console.&lt;sub&gt;.workers.dev) fully protected by Cloudflare Access</option>
+                  <option value="cf-pages-access">Cloudflare Pages (&lt;project&gt;.pages.dev) + Cloudflare Access Policy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m_accessIdp">Cloudflare Access Teacher Login Method</label>
+                <select id="m_accessIdp" data-master="accessIdp">
+                  <option value="otp">One-Time PIN (Email code — fastest setup per teacher account)</option>
+                  <option value="entra-sso">Microsoft Entra ID SSO</option>
+                  <option value="both-otp-entra">One-Time PIN initially, Entra ID SSO option documented</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Worker Capabilities &amp; Phase 3 Optional Modules</label>
+              <div class="check-grid">
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfMagicByteSniff" />
+                  <span class="check-text">
+                    <span class="check-title">Magic-Byte File Sniffing &amp; Streaming</span>
+                    <span class="check-desc">Inspect first 16 bytes (MP4/WebM/MP3/JPG/PNG/PDF) and stream straight to Graph PUT.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfOidcSync" />
+                  <span class="check-text">
+                    <span class="check-title">Secretless GitHub OIDC Registry Sync</span>
+                    <span class="check-desc">Verify GitHub JWKS &amp; exact <code>repo:&lt;user&gt;/&lt;repo&gt;:environment:github-pages</code> claim.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfKvCache" />
+                  <span class="check-text">
+                    <span class="check-title">Workers KV Assignment Cache (60s TTL)</span>
+                    <span class="check-desc">Speeds up <code>GET /v1/assignments/:id</code> and saves Graph API calls (Free tier: 100k reads/day).</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfPhase3R2Queues" />
+                  <span class="check-text">
+                    <span class="check-title">Include Phase 3 Blueprint: R2 + Queues Inbox</span>
+                    <span class="check-desc">Document async "Accept Fast, File Reliably" R2 staging + Free-tier Queues retry pattern.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfGradingCockpit" />
+                  <span class="check-text">
+                    <span class="check-title">Include Console Grading Cockpit Spec</span>
+                    <span class="check-desc">Inline audio playback + writing <code>ReviewStatus</code> &amp; <code>TeacherFeedback</code> back via Worker.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="cfServerGrading" />
+                  <span class="check-text">
+                    <span class="check-title">Server-Side Grading Mode (Private Answer Keys)</span>
+                    <span class="check-desc">Worker fetches private SharePoint answer-key JSON so keys stay off public GitHub Pages.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 5: HOMEWORK SKILL (SKILL.MD) & ACTIVITY AUGMENTATION -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">5</span>
+              <div>
+                <span class="section-title">HOMEWORK SKILL (<code>SKILL.md</code>) &amp; Activity Standards</span>
+                <span class="section-sub">Dual-mode Skill (Retrofit Z2V-Khois-Island.html + Create New) for Gemini App &amp; AI Studio</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_skillName">Skill Folder / YAML <code>name</code></label>
+                <input type="text" id="m_skillName" class="mono" data-master="skillName" />
+              </div>
+              <div class="field">
+                <label for="m_contractVer">Runtime Contract Version</label>
+                <input type="text" id="m_contractVer" class="mono" data-master="contractVer" />
+              </div>
+              <div class="field">
+                <label for="m_exemplarFile">Reference Exemplar Activity</label>
+                <input type="text" id="m_exemplarFile" class="mono" data-master="exemplarFile" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Skill Operating Modes &amp; Authoring Targets</label>
+              <div class="check-grid">
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="skillModeAugment" />
+                  <span class="check-text">
+                    <span class="check-title">Mode A: Augment / Retrofit Bespoke HTML</span>
+                    <span class="check-desc">Preserves custom UX (light/dark, A-/A+, 3D EN/VI flip cards, multi-paragraph recorders, Obsidian <code>.md</code>, PKZIP fallback) while injecting <code>hw.js</code> transport &amp; Turnstile.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="skillModeCreate" />
+                  <span class="check-text">
+                    <span class="check-title">Mode B: Create New Single-File HTML</span>
+                    <span class="check-desc">Generates zero-CDN, responsive activities wired cleanly to <code>hw.js</code> and <code>#hw-manifest</code>.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="skillAiStudioVite" />
+                  <span class="check-text">
+                    <span class="check-title">Google AI Studio Static Vite/React Rules</span>
+                    <span class="check-desc"><code>base: './'</code>, <code>HashRouter</code>, <code>public/homework.json</code>, zero Node/Express servers, zero client <code>GEMINI_API_KEY</code>.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="skillDualGrading" />
+                  <span class="check-text">
+                    <span class="check-title">Both Client &amp; Server/Teacher Grading Modes</span>
+                    <span class="check-desc">Supports instant client feedback (practice/Z2V) AND private SharePoint answer keys (<code>server</code>/<code>teacher</code>).</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Mobile, Audio &amp; Offline Defaults (Built Into <code>hw.js</code>)</label>
+              <div class="check-grid">
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="audioM4aFirst" />
+                  <span class="check-text">
+                    <span class="check-title">Prioritize Native <code>audio/mp4</code> (<code>.m4a</code>)</span>
+                    <span class="check-desc">Probes AAC/MP4 first for SharePoint &amp; iOS/Android playback; falls back to <code>.webm</code> + file-upload input.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="webviewEscape" />
+                  <span class="check-text">
+                    <span class="check-title">Bilingual Zalo &amp; Messenger Escape Banner</span>
+                    <span class="check-desc">Detects <code>zalo</code>, <code>FBAN</code>, <code>FBAV</code>, <code>FB_IAB</code>, <code>MESSENGER</code> UAs with Android Chrome intent + Copy Link.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="offlineOutboxZip" />
+                  <span class="check-text">
+                    <span class="check-title">IndexedDB Retry Outbox + Backup ZIP</span>
+                    <span class="check-desc">Retries on reconnect/reopen and retains zero-dependency PKZIP backup download on failure.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-master-check="imageCompressor" />
+                  <span class="check-text">
+                    <span class="check-title">Client-Side Canvas Photo Compressor</span>
+                    <span class="check-desc">Downscales smartphone photos to 1600px max @ 0.8 JPEG before multipart upload.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 6: STUDENT IDENTITY, GATING & BILINGUAL PRIVACY COMPLIANCE -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">6</span>
+              <div>
+                <span class="section-title">Student Identity, Gating &amp; Bilingual Consent (2026 Compliance)</span>
+                <span class="section-sub">Typed name + Class Access Code + Turnstile + Vietnam PDPL 2026 &amp; Canada PIPEDA notice</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_identityMode">Default Student Identity &amp; Gating Tier</label>
+                <select id="m_identityMode" data-master="identityMode">
+                  <option value="name-code-turnstile">Typed Student Name + Shared Class Access Code + Turnstile (Selected Default)</option>
+                  <option value="name-studentcode-roster">Typed Name + Student Code (validated against Roster) + Turnstile</option>
+                  <option value="configurable-per-assignment">Default: Name + Class Access Code + Turnstile (Roster/Strict optional per assignment)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m_studentCodePolicy">Optional Student Code for Flow 2 Missing-Work Matching</label>
+                <select id="m_studentCodePolicy" data-master="studentCodePolicy">
+                  <option value="optional-recommended">Optional input (strongly recommended when Flow 2 Missing-Work is enabled)</option>
+                  <option value="required">Required on all graded assignments</option>
+                  <option value="match-by-name">Match normalized name fallback if Student Code is blank</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="m_dataController">Data Controller / Organization Name</label>
+                <input type="text" id="m_dataController" data-master="dataController" />
+              </div>
+              <div class="field">
+                <label for="m_privacyEmail">Privacy / Deletion Request Email</label>
+                <input type="email" id="m_privacyEmail" class="mono" data-master="privacyEmail" />
+              </div>
+              <div class="field">
+                <label for="m_retentionPolicy">Retention Period</label>
+                <input type="text" id="m_retentionPolicy" data-master="retentionPolicy" />
+              </div>
+            </div>
+
+            <div class="check-grid">
+              <label class="check-item">
+                <input type="checkbox" data-master-check="compVietnamPdpl" />
+                <span class="check-text">
+                  <span class="check-title">Vietnam PDPL 2026 (Law 91/2025 &amp; Decree 356/2025)</span>
+                  <span class="check-desc">Explicit sensitive-data notice, non-pre-ticked checkbox, dual parent+child (7+) consent, 60-day DPIA/CTIA &amp; 72h breach reminders.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="compCanadaPipeda" />
+                <span class="check-text">
+                  <span class="check-title">Canada PIPEDA &amp; OPC Oct 2026 Voice Guidance</span>
+                  <span class="check-desc">Narrow educational purpose, explicit non-extraction of biometric voiceprints, Children's Privacy Code defaults.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="compGeminiAgeBan" />
+                <span class="check-text">
+                  <span class="check-title">Gemini API Under-18 Hard Prohibition</span>
+                  <span class="check-desc">Only adult teachers (18+) use Gemini for authoring; zero student-facing Gemini API routes for minor cohorts.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="compLogConsentVersion" />
+                <span class="check-text">
+                  <span class="check-title">Log Verifiable Consent Version in Submission</span>
+                  <span class="check-desc">Record <code>consent_version</code> &amp; UTC timestamp in <code>submission.json</code> and SharePoint <code>Submissions</code>.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_consentEn">In-App Consent Notice Text (English)</label>
+                <textarea id="m_consentEn" data-master="consentEn"></textarea>
+              </div>
+              <div class="field">
+                <label for="m_consentVi">In-App Consent Notice Text (Tiếng Việt)</label>
+                <textarea id="m_consentVi" data-master="consentVi"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SECTION 7: PROMPT DELIVERABLES & PACING -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">7</span>
+              <div>
+                <span class="section-title">Master Gemini Prompt Output Preferences</span>
+                <span class="section-sub">Control exactly what Gemini generates and how it paces the setup instructions</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="m_deliveryPacing">Gemini Response Pacing</label>
+                <select id="m_deliveryPacing" data-master="deliveryPacing">
+                  <option value="phased-interactive">Phased Interactive Build (Deliver Phase-by-Phase with verification checklists; wait for "continue")</option>
+                  <option value="single-master-pack">Single Comprehensive Master Blueprint (All templates, code &amp; runbook in one response)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m_codeCompleteness">Code &amp; Script Detail Level</label>
+                <select id="m_codeCompleteness" data-master="codeCompleteness">
+                  <option value="full-copy-paste">Full Production Copy-Paste Code (no placeholders or ellipses)</option>
+                  <option value="architecture-plus-key-files">Architecture Spec + Key Configs/Schemas First</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="check-grid">
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivEntraAndSp" />
+                <span class="check-text">
+                  <span class="check-title">1. Entra ID + SharePoint Site Template Script</span>
+                  <span class="check-desc">Shared app setup, <code>Sites.Selected</code> grant, 7 lists + JSON column formatting.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivHwJs" />
+                <span class="check-text">
+                  <span class="check-title">2. Central <code>hw/1/hw.js</code> &amp; <code>hw.css</code> Spec</span>
+                  <span class="check-desc">Multipart submit, Turnstile, audio/photo, WebView escape, bilingual consent, offline outbox.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivSkillBundle" />
+                <span class="check-text">
+                  <span class="check-title">3. Complete <code>SKILL.md</code> Bundle</span>
+                  <span class="check-desc"><code>SKILL.md</code> + <code>augment-bespoke-html.md</code> (Z2V) + <code>single-file-html.md</code> + <code>aistudio-vite-react.md</code>.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivGithubTemplate" />
+                <span class="check-text">
+                  <span class="check-title">4. Teacher GitHub Template Repo &amp; Actions</span>
+                  <span class="check-desc"><code>wire-and-deploy.yml</code>, SharePoint pull workflow, <code>scripts/wire-activities.mjs</code>, OIDC sync.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivWorkerTemplate" />
+                <span class="check-text">
+                  <span class="check-title">5. Teacher Cloudflare Worker &amp; Console Template</span>
+                  <span class="check-desc"><code>wrangler.jsonc</code>, TypeScript Worker, Graph helper, Access-protected Teacher Console.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivPowerAutomate" />
+                <span class="check-text">
+                  <span class="check-title">6. Standard Power Automate Flows (1, 2 &amp; 3)</span>
+                  <span class="check-desc">Exact expressions for Submission Router, Daily Digest/Missing, and SharePoint→GitHub dispatch.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivOnboardingRunbook" />
+                <span class="check-text">
+                  <span class="check-title">7. Repeatable Admin Teacher Onboarding Runbook</span>
+                  <span class="check-desc">15-minute ordered checklist + 6 acceptance tests (Vietnamese name, iOS audio, Zalo WebView, etc.).</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" data-master-check="delivKhoiRetrofit" />
+                <span class="check-text">
+                  <span class="check-title">8. Worked Retrofit Example: <code>Z2V-Khois-Island.html</code></span>
+                  <span class="check-desc">Show exact diff/wiring proving how Mode A augments the attached Khoi's Island activity.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="m_extraNotes">Additional Master Notes / Custom Constraints <span class="label-opt">Optional</span></label>
+              <textarea id="m_extraNotes" data-master="extraNotes" placeholder="Add any custom naming conventions, branding notes, or constraints..."></textarea>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ==================================================================
+           TAB 2: NEW TEACHER PROVISIONING
+           ================================================================== -->
+      <div id="panelTeacher" class="tab-panel">
+
+        <!-- TEACHER PROFILE MANAGER -->
+        <div class="card">
+          <div class="teacher-bar">
+            <div class="teacher-bar-left">
+              <strong style="font-size:0.84rem;">Teacher Profile:</strong>
+              <select id="teacherProfileSelect" aria-label="Select teacher profile"></select>
+              <button type="button" class="btn btn-sm btn-primary" id="btnAddTeacher">+ New Teacher</button>
+              <button type="button" class="btn btn-sm" id="btnCloneTeacher">Clone</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnDeleteTeacher">Delete</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnJumpToMaster">Edit Master Defaults ↗</button>
+          </div>
+          <div class="section-body" style="padding-top:12px;padding-bottom:12px;">
+            <div class="hint" id="inheritedMasterSummary"></div>
+          </div>
+        </div>
+
+        <!-- T1: TEACHER IDENTITY & PREFERENCES -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">A</span>
+              <div>
+                <span class="section-title">Teacher Identity, Learner Cohort &amp; Notifications</span>
+                <span class="section-sub">Core metadata used across SharePoint, GitHub, Cloudflare &amp; Power Automate</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-3">
+              <div class="field">
+                <label for="t_displayName">Teacher Display Name</label>
+                <input type="text" id="t_displayName" data-teacher="displayName" placeholder="e.g. Ms. Linh Nguyen" />
+              </div>
+              <div class="field">
+                <label for="t_slug">Teacher Slug / ID <span class="label-opt">lowercase-kebab</span></label>
+                <input type="text" id="t_slug" class="mono" data-teacher="slug" placeholder="e.g. linh" />
+              </div>
+              <div class="field">
+                <label for="t_email">Teacher M365 / Notification Email</label>
+                <input type="email" id="t_email" class="mono" data-teacher="email" placeholder="linh@anvilnexus.com" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="t_notifMode">Notification Mode</label>
+                <select id="t_notifMode" data-teacher="notifMode">
+                  <option value="Instant">Instant</option>
+                  <option value="DailyDigest">DailyDigest</option>
+                  <option value="LateOnly">LateOnly</option>
+                  <option value="Off">Off</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t_cohortAge">Learner Age Profile (Compliance)</label>
+                <select id="t_cohortAge" data-teacher="cohortAge">
+                  <option value="mixed">Mixed (Minors &amp; Adults — Enforce Dual Consent &amp; Under-18 Guardrails)</option>
+                  <option value="minors">Minors (&lt;18 — Strict Dual Parent/Child 7+ Consent &amp; No AI Runtime)</option>
+                  <option value="adults">Adults Only (18+ — Individual Consent)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t_pilotActivity">First / Pilot Activity to Wire</label>
+                <input type="text" id="t_pilotActivity" class="mono" data-teacher="pilotActivity" placeholder="Z2V-Khois-Island.html" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- T2: TEACHER SHAREPOINT SITE -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">B</span>
+              <div>
+                <span class="section-title">Dedicated SharePoint Site (Inside Single MS 365 Tenant)</span>
+                <span class="section-sub">Site URL, Sites.Selected grant target, and optional existing Graph IDs</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_spSiteSlug">SharePoint Site Path Slug</label>
+                <input type="text" id="t_spSiteSlug" class="mono" data-teacher="spSiteSlug" placeholder="hw-linh" />
+              </div>
+              <div class="field">
+                <label>Computed Dedicated SharePoint Site URL</label>
+                <div id="computedTeacherSpUrl" class="computed-box"></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_spStatus">SharePoint Provisioning Status</label>
+                <select id="t_spStatus" data-teacher="spStatus">
+                  <option value="new">Brand New Site (Include Site Creation, 7 Lists, Libraries &amp; Sites.Selected Grant)</option>
+                  <option value="existing-empty">Site Exists — Empty (Include 7 Lists, Libraries, Indexes &amp; Sites.Selected Grant)</option>
+                  <option value="existing-ids-ready">Site &amp; Libraries Ready (Use IDs below directly)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t_spSiteId">Graph Site ID <span class="label-opt">Optional — leave blank if TBD</span></label>
+                <input type="text" id="t_spSiteId" class="mono" data-teacher="spSiteId" placeholder="tenant.sharepoint.com,SITE_GUID,WEB_GUID" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_subDriveId">SUBMISSIONS Drive ID <span class="label-opt">Optional / TBD</span></label>
+                <input type="text" id="t_subDriveId" class="mono" data-teacher="subDriveId" placeholder="b!..." />
+              </div>
+              <div class="field">
+                <label for="t_inboxDriveId">ACTIVITIES-INBOX Drive ID <span class="label-opt">Optional / TBD</span></label>
+                <input type="text" id="t_inboxDriveId" class="mono" data-teacher="inboxDriveId" placeholder="b!..." />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- T3: TEACHER GITHUB & CLOUDFLARE ACCOUNTS -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">C</span>
+              <div>
+                <span class="section-title">Teacher's Separate GitHub &amp; Cloudflare Accounts</span>
+                <span class="section-sub">Default *.github.io &amp; *.workers.dev endpoints, Turnstile &amp; Access emails</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_ghUser">Teacher GitHub Username</label>
+                <input type="text" id="t_ghUser" class="mono" data-teacher="ghUser" placeholder="e.g. mslinh-efl" />
+              </div>
+              <div class="field">
+                <label for="t_ghRepo">Teacher GitHub Repository Name</label>
+                <input type="text" id="t_ghRepo" class="mono" data-teacher="ghRepo" placeholder="homework-hub" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Computed GitHub Pages Origin &amp; Base URL (for CORS &amp; Turnstile)</label>
+              <div id="computedTeacherGhUrl" class="computed-box"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_cfSubdomain">Teacher Cloudflare <code>*.workers.dev</code> Subdomain</label>
+                <input type="text" id="t_cfSubdomain" class="mono" data-teacher="cfSubdomain" placeholder="e.g. mslinh" />
+              </div>
+              <div class="field">
+                <label for="t_cfWorkerName">Teacher Worker Name</label>
+                <input type="text" id="t_cfWorkerName" class="mono" data-teacher="cfWorkerName" placeholder="hw-gateway-linh" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Computed Worker API &amp; Teacher Console URLs</label>
+              <div id="computedTeacherCfUrl" class="computed-box"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t_turnstileSiteKey">Turnstile Public Site Key <span class="label-opt">Optional / TBD</span></label>
+                <input type="text" id="t_turnstileSiteKey" class="mono" data-teacher="turnstileSiteKey" placeholder="0x4AAAAA... (NEVER paste secret key here)" />
+              </div>
+              <div class="field">
+                <label for="t_accessEmails">Cloudflare Access Allowed Emails (comma-separated)</label>
+                <input type="text" id="t_accessEmails" class="mono" data-teacher="accessEmails" placeholder="linh@anvilnexus.com, robert@anvilnexus.com" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- T4: TEACHER CLASSES & ACCESS CODES -->
+        <details class="card section-card" open>
+          <summary>
+            <div class="section-head-left">
+              <span class="step-badge">D</span>
+              <div>
+                <span class="section-title">Classes, Courses &amp; Shared Class Access Codes</span>
+                <span class="section-sub">Seed rows for the teacher's SharePoint Classes list &amp; Worker access-code validation</span>
+              </div>
+            </div>
+            <span class="chevron">▼</span>
+          </summary>
+          <div class="section-body">
+            <div class="class-table-wrap">
+              <table class="class-table">
+                <thead>
+                  <tr>
+                    <th>Class Code</th>
+                    <th>Course</th>
+                    <th>Term</th>
+                    <th>Class Access Code</th>
+                    <th>Est. Students</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="classTableBody"></tbody>
+              </table>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnAddClassRow">+ Add Class</button>
+              <span class="hint">Access codes are stored in Worker secrets / SharePoint <code>Classes</code> — never hardcoded in public HTML.</span>
+            </div>
+
+            <div class="field">
+              <label for="t_notes">Teacher-Specific Notes / Exceptions <span class="label-opt">Optional</span></label>
+              <textarea id="t_notes" data-teacher="notes" placeholder="e.g., Teacher prefers bilingual Vietnamese onboarding checklist, uses iPad in class, etc."></textarea>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: LIVE ASSEMBLED GEMINI PROMPT -->
+    <aside class="preview-column">
+      <div class="card">
+        <div class="preview-header">
+          <div class="preview-title">
+            <span id="previewModeIcon">⚡</span>
+            <span id="previewModeLabel">Assembled Gemini Prompt — Master Blueprint</span>
+          </div>
+          <span class="brand-tag" id="previewFormatTag">Markdown Prompt</span>
+        </div>
+
+        <div class="stats-row">
+          <span class="stat-chip" id="statChars">0 chars</span>
+          <span class="stat-chip" id="statTokens">~0 tokens</span>
+          <span class="stat-chip" id="statModeChip">Mode 1: Master</span>
+          <span class="stat-chip warn" id="statTbdChip" style="display:none;">0 TBD</span>
+        </div>
+
+        <div class="preview-actions">
+          <button type="button" class="btn btn-primary" id="btnCopyPrompt">Copy Prompt for Gemini</button>
+          <button type="button" class="btn btn-green" id="btnDownloadMd">Download .md</button>
+          <button type="button" class="btn" id="btnDownloadTxt">Download .txt</button>
+        </div>
+
+        <textarea id="promptOutput" class="prompt-output" readonly spellcheck="false" aria-label="Assembled Gemini Prompt"></textarea>
+
+        <div id="tbdBox" class="tbd-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'zero_lms_pipeline_configurator_v1';
+
+      /* =====================================================================
+         1. DEFAULT CONFIGURATION (PRE-FILLED FROM USER'S STACK & REQUIREMENTS)
+         ===================================================================== */
+      function createDefaultState() {
+        return {
+          activeTab: 'master',
+          activeTeacherId: 'teacher_pilot_1',
+          master: {
+            platformName: 'ZERO-LMS Homework Pipeline',
+            tenantDomain: 'anvilnexus.sharepoint.com',
+            adminName: 'Robert Becker',
+            adminEmail: 'robert@anvilnexus.com',
+            entraAppName: 'ZeroLMS-Homework-Gateway',
+            entraTenantId: '',
+            entraClientId: '',
+            centralGhOwner: 'AnvilNEXUS',
+            centralGhRepo: 'zero-lms-runtime',
+            templateGhRepo: 'zero-lms-teacher-template',
+            devToolchain: 'macOS, pnpm, Wrangler CLI, Node 24 (fnm), GitHub CLI',
+            localTimezone: 'SE Asia Standard Time',
+            remindTurnstileRotation: true,
+            enforceWranglerSecrets: true,
+
+            submissionsLib: 'SUBMISSIONS',
+            inboxLib: 'ACTIVITIES-INBOX',
+            spProvisionMethod: 'pnp-powershell',
+            folderTemplate: '/SUBMISSIONS/{ClassCode}/{AssignmentCode}_{ActivitySlug}/{YYYY-MM-DD}_{StudentName}_{ActivitySlug}_{ShortId}/',
+            spSevenLists: true,
+            spTextUrlFormatting: true,
+            spDropReportHtml: true,
+            spDualArtifacts: true,
+
+            defaultNotifMode: 'Instant',
+            digestHour: '08:00',
+            missingLookbackDays: 14,
+            publishMechanism: 'dispatch-hybrid',
+            flowPackaging: 'export-import-zip',
+            flow1SkipClientPractice: true,
+            flow2AutoCloseLate: true,
+
+            maxUploadMb: 25,
+            maxFilesPerSubmit: 12,
+            turnstileMode: 'managed',
+            consoleHosting: 'worker-assets-access',
+            accessIdp: 'otp',
+            cfMagicByteSniff: true,
+            cfOidcSync: true,
+            cfKvCache: true,
+            cfPhase3R2Queues: true,
+            cfGradingCockpit: true,
+            cfServerGrading: true,
+
+            skillName: 'homework-activity-builder',
+            contractVer: 'hw/1',
+            exemplarFile: 'Z2V-Khois-Island.html',
+            skillModeAugment: true,
+            skillModeCreate: true,
+            skillAiStudioVite: true,
+            skillDualGrading: true,
+            audioM4aFirst: true,
+            webviewEscape: true,
+            offlineOutboxZip: true,
+            imageCompressor: true,
+
+            identityMode: 'name-code-turnstile',
+            studentCodePolicy: 'optional-recommended',
+            dataController: 'ANVILOCITY LABS / SOVRAEG LABS',
+            privacyEmail: 'robert@anvilnexus.com',
+            retentionPolicy: '1 academic year (365 days) or upon written deletion request',
+            compVietnamPdpl: true,
+            compCanadaPipeda: true,
+            compGeminiAgeBan: true,
+            compLogConsentVersion: true,
+            consentEn: 'I consent to submitting my name, homework answers, and optional voice recordings/photos for educational assessment and teacher feedback. Voice recordings are NOT used for biometric voiceprint extraction or AI model training. Data is stored privately in Microsoft 365 SharePoint (cross-border processing via Cloudflare/Microsoft) and retained for up to 1 academic year. For students aged 7–17, both student and parent/guardian consent is required. Contact privacy email anytime to access or delete data.',
+            consentVi: 'Tôi đồng ý gửi tên, bài làm và bản ghi âm/hình ảnh (nếu có) nhằm mục đích đánh giá học tập và nhận phản hồi từ giáo viên. Bản ghi âm KHÔNG được dùng để trích xuất sinh trắc học giọng nói hay huấn luyện AI. Dữ liệu được lưu trữ riêng tư trên Microsoft 365 SharePoint (xử lý xuyên biên giới qua Cloudflare/Microsoft) tối đa 1 năm học. Với học sinh từ 7–17 tuổi, cần có sự đồng ý của cả học sinh và phụ huynh/người giám hộ. Liên hệ email bảo mật bất cứ lúc nào để xem hoặc xóa dữ liệu.',
+
+            deliveryPacing: 'phased-interactive',
+            codeCompleteness: 'full-copy-paste',
+            delivEntraAndSp: true,
+            delivHwJs: true,
+            delivSkillBundle: true,
+            delivGithubTemplate: true,
+            delivWorkerTemplate: true,
+            delivPowerAutomate: true,
+            delivOnboardingRunbook: true,
+            delivKhoiRetrofit: true,
+            extraNotes: ''
+          },
+          teachers: [
+            {
+              id: 'teacher_pilot_1',
+              displayName: 'Robert Becker (Z2V Pilot)',
+              slug: 'z2v-pilot',
+              email: 'robert@anvilnexus.com',
+              notifMode: 'Instant',
+              cohortAge: 'mixed',
+              pilotActivity: 'Z2V-Khois-Island.html',
+              spSiteSlug: 'z2v-pilot',
+              spStatus: 'existing-empty',
+              spSiteId: 'anvilnexus.sharepoint.com,f8fb5c9e-58fc-4fef-add1-1025deff9ad4,df34c685-a3fc-41da-b9a6-675b18fd035b',
+              subDriveId: 'b!nlz7-PxY70-t0RAl3v-a1IXGNN_8o9pBuaZnWxj9A1s2UhJz5JA8R4R-uAbWlWkU',
+              inboxDriveId: '',
+              ghUser: 'AnvilNEXUS',
+              ghRepo: 'z2v-homework-hub',
+              cfSubdomain: 'anvilnexus',
+              cfWorkerName: 'z2v-homework-gateway',
+              turnstileSiteKey: '0x4AAAAAAGa558d0IzODubB_',
+              accessEmails: 'robert@anvilnexus.com',
+              classes: [
+                { classCode: 'S7-Adult-A1', courseCode: 'Z2V', term: '2026-T4', accessCode: 'SAIGON26', estStudents: 12 },
+                { classCode: 'A1-PreTeen', courseCode: 'EFL-JR', term: '2026-T4', accessCode: 'ISLAND26', estStudents: 15 }
+              ],
+              notes: 'Pilot teacher stack. Remember to rotate the Turnstile Secret Key exposed in CLOUDFLARE - THEN.md before live student use.'
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const merged = {
+            activeTab: parsed.activeTab === 'teacher' ? 'teacher' : 'master',
+            activeTeacherId: parsed.activeTeacherId || (parsed.teachers?.[0]?.id) || def.activeTeacherId,
+            master: { ...def.master, ...(parsed.master || {}) },
+            teachers: Array.isArray(parsed.teachers) && parsed.teachers.length > 0 ? parsed.teachers : def.teachers
+          };
+          if (!merged.teachers.some(t => t.id === merged.activeTeacherId)) {
+            merged.activeTeacherId = merged.teachers[0].id;
+          }
+          return merged;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let saveTimer = null;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const pill = document.getElementById('saveStatus');
+          pill.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch {}
+      }
+
+      function scheduleSaveAndRender() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveState();
+        }, 180);
+        updateComputedDisplays();
+        renderPrompt();
+      }
+
+      function getActiveTeacher() {
+        return state.teachers.find(t => t.id === state.activeTeacherId) || state.teachers[0];
+      }
+
+      /* =====================================================================
+         2. UI HELPERS & TOAST
+         ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
+      }
+
+      function slugify(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/đ/g, 'd')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      function escAttr(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      /* =====================================================================
+         3. POPULATE FORM FROM STATE
+         ===================================================================== */
+      function hydrateMasterForm() {
+        document.querySelectorAll('[data-master]').forEach(el => {
+          const key = el.dataset.master;
+          if (key in state.master) el.value = state.master[key] ?? '';
+        });
+        document.querySelectorAll('[data-master-check]').forEach(el => {
+          const key = el.dataset.masterCheck;
+          el.checked = Boolean(state.master[key]);
+        });
+      }
+
+      function hydrateTeacherSelector() {
+        const sel = document.getElementById('teacherProfileSelect');
+        sel.innerHTML = '';
+        state.teachers.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.displayName || 'Unnamed Teacher'} (${t.slug || 'no-slug'})`;
+          if (t.id === state.activeTeacherId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        document.getElementById('btnDeleteTeacher').disabled = state.teachers.length <= 1;
+      }
+
+      function hydrateTeacherForm() {
+        const t = getActiveTeacher();
+        hydrateTeacherSelector();
+        document.querySelectorAll('[data-teacher]').forEach(el => {
+          const key = el.dataset.teacher;
+          el.value = t[key] ?? '';
+        });
+        renderClassTable();
+        updateComputedDisplays();
+      }
+
+      function renderClassTable() {
+        const t = getActiveTeacher();
+        if (!Array.isArray(t.classes)) t.classes = [];
+        const tbody = document.getElementById('classTableBody');
+        tbody.innerHTML = '';
+
+        t.classes.forEach((cls, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="text" class="mono" data-cls-idx="${idx}" data-cls-key="classCode" value="${escAttr(cls.classCode)}" placeholder="B1-Tue" /></td>
+            <td><input type="text" class="mono" data-cls-idx="${idx}" data-cls-key="courseCode" value="${escAttr(cls.courseCode)}" placeholder="Z2V" /></td>
+            <td><input type="text" class="mono" data-cls-idx="${idx}" data-cls-key="term" value="${escAttr(cls.term)}" placeholder="2026-T4" /></td>
+            <td><input type="text" class="mono" data-cls-idx="${idx}" data-cls-key="accessCode" value="${escAttr(cls.accessCode)}" placeholder="CLASS26" /></td>
+            <td><input type="number" min="1" max="200" data-cls-idx="${idx}" data-cls-key="estStudents" value="${escAttr(cls.estStudents)}" style="width:78px;" /></td>
+            <td><button type="button" class="btn btn-sm btn-danger" data-del-cls="${idx}" title="Remove class">×</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('input[data-cls-idx]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const idx = Number(e.target.dataset.clsIdx);
+            const key = e.target.dataset.clsKey;
+            const teacher = getActiveTeacher();
+            teacher.classes[idx][key] = key === 'estStudents' ? Number(e.target.value || 0) : e.target.value;
+            scheduleSaveAndRender();
+          });
+        });
+
+        tbody.querySelectorAll('button[data-del-cls]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            const idx = Number(e.target.dataset.delCls);
+            const teacher = getActiveTeacher();
+            teacher.classes.splice(idx, 1);
+            renderClassTable();
+            scheduleSaveAndRender();
+          });
+        });
+      }
+
+      function getCentralHwJsUrl() {
+        const owner = (state.master.centralGhOwner || 'YOUR-ORG').trim();
+        const repo = (state.master.centralGhRepo || 'zero-lms-runtime').trim();
+        const ver = (state.master.contractVer || 'hw/1').replace(/^\/+|\/+$/g, '');
+        return `https://${owner.toLowerCase()}.github.io/${repo}/${ver}/hw.js`;
+      }
+
+      function updateComputedDisplays() {
+        const hwUrl = getCentralHwJsUrl();
+        document.getElementById('computedHwJsUrl').textContent = hwUrl;
+
+        const m = state.master;
+        const t = getActiveTeacher();
+        const tenant = (m.tenantDomain || 'tenant.sharepoint.com').replace(/^https?:\/\/|\/+$/g, '');
+        const spSlug = (t.spSiteSlug || t.slug || 'teacher-site').replace(/^\/+|\/+$/g, '');
+        const spUrl = `https://${tenant}/sites/${spSlug}`;
+        document.getElementById('computedTeacherSpUrl').textContent = spUrl;
+
+        const ghUser = (t.ghUser || '<teacher-gh-user>').trim();
+        const ghRepo = (t.ghRepo || 'homework-hub').trim();
+        const ghOrigin = `https://${ghUser.toLowerCase()}.github.io`;
+        document.getElementById('computedTeacherGhUrl').textContent = `Origin (CORS/Turnstile): ${ghOrigin}  |  Live Hub: ${ghOrigin}/${ghRepo}/`;
+
+        const cfSub = (t.cfSubdomain || '<teacher-cf-sub>').trim().toLowerCase();
+        const cfW = (t.cfWorkerName || `hw-gateway-${t.slug || 'teacher'}`).trim().toLowerCase();
+        const workerBase = `https://${cfW}.${cfSub}.workers.dev`;
+        let consoleUrl = `${workerBase}/console/`;
+        if (m.consoleHosting === 'separate-console-worker') {
+          consoleUrl = `https://${cfW}-console.${cfSub}.workers.dev/`;
+        } else if (m.consoleHosting === 'cf-pages-access') {
+          consoleUrl = `https://${cfW}-console.pages.dev/`;
+        }
+        document.getElementById('computedTeacherCfUrl').textContent = `API Gateway: ${workerBase}  |  Teacher Console: ${consoleUrl}`;
+
+        document.getElementById('inheritedMasterSummary').innerHTML =
+          `<strong>Inherited from Master Blueprint:</strong> Tenant <code>${tenant}</code> • Shared Entra App <code>${m.entraAppName}</code> (<code>Sites.Selected</code>) • Central Runtime <code>${hwUrl}</code> • Tier 3 Schema (7 Lists + <code>${m.submissionsLib}</code> + <code>${m.inboxLib}</code>) • 100% Standard Power Automate Connectors.`;
+      }
+
+      /* =====================================================================
+         4. GEMINI PROMPT GENERATORS (MASTER BLUEPRINT & TEACHER PROVISIONING)
+         ===================================================================== */
+      function buildMasterPrompt() {
+        const m = state.master;
+        const hwJsUrl = getCentralHwJsUrl();
+        const hwCssUrl = hwJsUrl.replace(/\.js$/, '.css');
+        const tenant = (m.tenantDomain || 'YOUR-TENANT.sharepoint.com').replace(/^https?:\/\/|\/+$/g, '');
+        const tbd = [];
+
+        if (!m.entraTenantId.trim()) tbd.push('Azure Tenant ID (Entra ID) — Gemini will include steps to locate/record it');
+        if (!m.entraClientId.trim()) tbd.push('Shared Entra App Client ID — Gemini will include App Registration steps');
+
+        const deliverables = [];
+        if (m.delivEntraAndSp) deliverables.push('1. **Microsoft Entra ID Shared App Registration & SharePoint Site Template Script** (`Sites.Selected` least-privilege workflow, 7 pre-indexed lists, `SUBMISSIONS` + `' + m.inboxLib + '` libraries, and SharePoint JSON column formatting for `SubmissionFolderUrl`, `MediaCount`, `IsLate`, and `ReviewStatus`).');
+        if (m.delivHwJs) deliverables.push('2. **Central Shared Runtime (`' + hwJsUrl + '` & `' + hwCssUrl + '`)** — complete client script owning assignment lookup (`?a=<id>`), bilingual identity + class access code bar, verifiable bilingual consent gate, on-submit Turnstile, cross-browser `audio/mp4`-first recorder + file upload fallback, canvas photo compressor, Zalo/Facebook Messenger WebView escape banner, multipart upload with progress, IndexedDB offline retry outbox, and PKZIP backup fallback.');
+        if (m.delivSkillBundle) deliverables.push('3. **Complete Open `SKILL.md` Bundle (`' + m.skillName + '/`)** — `SKILL.md` plus modular `references/` files (`augment-bespoke-html.md`, `single-file-html.md`, `aistudio-vite-react.md`) supporting BOTH Mode A (Retrofit bespoke activities like `' + m.exemplarFile + '`) and Mode B (Create New HTML or Google AI Studio static Vite/React apps).');
+        if (m.delivGithubTemplate) deliverables.push('4. **Teacher GitHub Template Repository (`' + m.centralGhOwner + '/' + m.templateGhRepo + '`)** — `scripts/wire-activities.mjs`, `.github/workflows/wire-and-deploy.yml` (validate, build Vite/React, inject `hw.js`, deploy GitHub Pages, secretless OIDC sync to the teacher\'s Worker), and `.github/workflows/pull-from-sharepoint.yml` (triggered by `repository_dispatch` from Power Automate Flow 3 to fetch new activities from `' + m.inboxLib + '`).');
+        if (m.delivWorkerTemplate) deliverables.push('5. **Teacher Cloudflare Worker & Console Template (TypeScript + `wrangler.jsonc`)** — single-door gateway (`GET /v1/assignments/:id`, `POST /v1/submit`, `POST /v1/registry/sync`, `GET/POST /v1/teacher/*`, `GET /health`), direct streaming multipart-to-Graph `PUT`, magic-byte sniffing, Vietnamese diacritic sanitization, KV assignment caching, and Cloudflare Access-protected Teacher Console (Link/QR Builder + Assignment Creator' + (m.cfGradingCockpit ? ' + Grading Cockpit' : '') + ').');
+        if (m.delivPowerAutomate) deliverables.push('6. **Three 100% Standard-Connector Power Automate Flows (Per Teacher)** — Flow 1 (Submission Notification Router with `Instant`/`DailyDigest`/`LateOnly`/`Off`), Flow 2 (Daily ' + m.digestHour + ' Digest & ' + m.missingLookbackDays + '-day Missing-Work Reconciliation), and Flow 3 (SharePoint `' + m.inboxLib + '` → Official Standard GitHub Connector `repository_dispatch` publisher).');
+        if (m.delivOnboardingRunbook) deliverables.push('7. **Repeatable Admin Runbook for Onboarding New Teachers** — ordered step-by-step SOP using `' + m.devToolchain + '` plus the 6 mandatory acceptance tests.');
+        if (m.delivKhoiRetrofit) deliverables.push('8. **Worked Mode-A Retrofit Specification for `' + m.exemplarFile + '`** — exact wiring changes preserving its custom warm paper/dark theme, `A-`/`A+` scaling, 3D bilingual flip cards, 8 per-paragraph audio recorders, immediate client grading, Obsidian `.md` report, and PKZIP fallback.');
+
+        const consoleDesc = {
+          'worker-assets-access': 'Serve the Teacher Console via Worker Static Assets at `https://<worker>.<teacher-sub>.workers.dev/console/` (with teacher API routes at `/v1/teacher/*`) and protect ONLY `/console/*` and `/v1/teacher/*` using a Cloudflare Access hostname/path policy on `*.workers.dev` (leaving `/v1/submit`, `/v1/assignments/*`, `/v1/registry/sync`, and `/health` publicly reachable with their own cryptographic/Turnstile verification). Verify `ctx.access` + RS256 `Cf-Access-Jwt-Assertion` inside the Worker.',
+          'separate-console-worker': 'Deploy a dedicated lightweight Console Worker (`https://<worker>-console.<teacher-sub>.workers.dev/`) completely gated behind Cloudflare Access, communicating with the teacher\'s gateway Worker via Access JWT verification.',
+          'cf-pages-access': 'Deploy the Teacher Console to Cloudflare Pages (`https://<worker>-console.pages.dev/`) protected by a Cloudflare Access policy, calling the teacher\'s Worker `/v1/teacher/*` endpoints with Access JWT verification.'
+        }[m.consoleHosting];
+
+        const publishDesc = {
+          'dispatch-graph-pull': 'Teacher drops an activity folder (or files) into their SharePoint `' + m.inboxLib + '` library → Standard-connector Power Automate Flow 3 triggers and calls the **Official GitHub Standard Connector** (`repository_dispatch` with event type `sharepoint-activity-publish` and folder metadata) → GitHub Action in the teacher\'s repo authenticates to Microsoft Graph via the shared Entra ID credentials (stored in that teacher\'s encrypted GitHub Actions Secrets, scoped strictly to that teacher\'s SharePoint site via `Sites.Selected`), downloads the activity files into `activities/<slug>/`, commits to `main`, and chains into `wire-and-deploy.yml`.',
+          'dispatch-zip-only': 'Teacher uploads a single `.zip` activity bundle into SharePoint `' + m.inboxLib + '` → Standard-connector Power Automate Flow 3 triggers on `.zip` arrival and fires `repository_dispatch` via the Official GitHub Standard Connector → GitHub Action pulls the `.zip` from SharePoint via Graph, unzips into `activities/<slug>/`, validates, builds, deploys GitHub Pages, and syncs via OIDC.',
+          'dispatch-hybrid': 'Support BOTH loose activity folders (`index.html` + `resources/` or AI Studio Vite export) AND single `.zip` drops into SharePoint `' + m.inboxLib + '`. Standard-connector Power Automate Flow 3 debounces/triggers and fires `repository_dispatch` via the **Official GitHub Standard Connector** (zero Premium HTTP connector) → GitHub Action pulls the staged files/ZIP from that teacher\'s SharePoint site via Microsoft Graph (`Sites.Selected`), unpacks if zipped, validates, builds, injects `hw.js`, commits to `main`, deploys to GitHub Pages, and syncs to SharePoint `Activities` via secretless GitHub OIDC.'
+        }[m.publishMechanism];
+
+        const lines = [
+          `# MASTER IMPLEMENTATION PROMPT: ${m.platformName.toUpperCase()} (TIER 3 — ISOLATED PER-TEACHER ARCHITECTURE)`,
+          '',
+          `You are a Principal Cloud & EdTech Systems Architect. Using the exact architecture specification and constraints below, assemble a **single, cohesive, production-ready implementation blueprint, reusable templates, and step-by-step setup guide** for me (${m.adminName}, Platform Admin, \`${m.adminEmail}\`) to build and operate the **${m.platformName}**.`,
+          '',
+          `Do NOT offer conflicting architectural alternatives or revert to deprecated V1/Pilot patterns (no Power Automate Premium HTTP trigger, no Base64-in-JSON submission transport, no SharePoint \`report.html\`, no native Graph \`Hyperlink\` column writes, no shared multi-teacher SharePoint lists). Follow every locked decision below strictly.`,
+          '',
+          `## 1. LOCKED TOPOLOGY & ACCOUNT OWNERSHIP`,
+          `- **Microsoft 365 Tenant:** Single tenant (\`${tenant}\`) with **one dedicated SharePoint Site per teacher** (hard RBAC isolation + isolated 5,000-item LVT and storage headroom).`,
+          `- **Microsoft Entra ID:** **One shared Entra ID App Registration** (\`${m.entraAppName}\`) using **\`Sites.Selected\` application permissions ONLY** (never \`Sites.ReadWrite.All\`). As Platform Admin, I grant per-site \`write\` permission to each newly provisioned teacher's SharePoint site.`,
+          `  - Azure Tenant ID: ${m.entraTenantId.trim() ? '`' + m.entraTenantId.trim() + '`' : '`[TBD — include step to retrieve]`'}`,
+          `  - Shared App Client ID: ${m.entraClientId.trim() ? '`' + m.entraClientId.trim() + '`' : '`[TBD — include App Registration step]`'}`,
+          `- **Teacher-Owned External Accounts:** Each teacher holds their **own separate GitHub account** (publishing to default \`https://<teacher-gh-user>.github.io/<repo>/\`) and their **own separate Cloudflare account** (deploying their own Worker to default \`https://<worker-name>.<teacher-cf-sub>.workers.dev\`). No custom domain is required.`,
+          `- **Central Shared Client Runtime:** \`hw.js\` and \`hw.css\` live in ONE central GitHub repository I maintain (\`${m.centralGhOwner}/${m.centralGhRepo}\`), served at:`,
+          `  - \`${hwJsUrl}\``,
+          `  - \`${hwCssUrl}\``,
+          `- **Teacher Template Repository:** \`${m.centralGhOwner}/${m.templateGhRepo}\` (used to stamp out each new teacher's isolated repository).`,
+          `- **Admin Local Toolchain:** ${m.devToolchain}. Always use \`pnpm\` (never \`npm\`) and \`pnpm dlx wrangler\` in CLI instructions.`,
+          `- **Local Timezone:** \`${m.localTimezone}\`.`,
+          m.remindTurnstileRotation ? `- **Day-0 Mandatory Security Action:** Open with an explicit reminder to immediately rotate the exposed Turnstile Secret Key recorded in plaintext in \`CLOUDFLARE - THEN.md\` and purge it from notes/history.` : '',
+          m.enforceWranglerSecrets ? `- **Secret Discipline:** All credentials (\`AZURE_TENANT_ID\`, \`AZURE_CLIENT_ID\`, \`AZURE_CLIENT_SECRET\`, \`TURNSTILE_SECRET_KEY\`, \`SIGNING_HMAC_SECRET\`, \`CLASS_ACCESS_CODES_JSON\`, \`SITE_CONFIG_JSON\`) must be stored exclusively via \`pnpm dlx wrangler secret put\` — never in \`wrangler.jsonc\`, Git, or HTML.` : '',
+          '',
+          `## 2. PER-TEACHER SHAREPOINT SITE TEMPLATE (TIER 3 — FULL SERVER-AUTHORITATIVE)`,
+          `- **Provisioning Method:** \`${m.spProvisionMethod}\` (repeatable script I run as Platform Admin for every new teacher).`,
+          `- **Document Libraries:**`,
+          `  1. \`${m.submissionsLib}\` — deterministic student submission folder path: \`${m.folderTemplate}\``,
+          `  2. \`${m.inboxLib}\` — teacher drop-box for publishing new or updated homework activities to their GitHub repo.`,
+          `- **Seven Pre-Indexed SharePoint Lists (create all columns without spaces; create all \`[IDX]\` indexes before collecting data):**`,
+          `  1. \`TeacherConfig\` (Teacher display name, email, \`NotificationMode\` Choice: \`Instant\` / \`DailyDigest\` / \`LateOnly\` / \`Off\`, active flag)`,
+          `  2. \`Classes\` (\`ClassCode\` [IDX], \`CourseCode\` [IDX], \`Term\` [IDX], \`AccessCode\` or hashed/synced flag, \`Active\`)`,
+          `  3. \`Roster\` (private student directory — never committed to GitHub: \`Title\`, \`ClassCode\` [IDX], \`StudentCode\` [IDX], \`StudentEmail\`, \`ConsentVersion\`, \`Active\`)`,
+          `  4. \`Activities\` (auto-synced via GitHub OIDC: \`ActivityId\` [IDX][UNQ], \`Title\`, \`ActivityType\`, \`GradingMode\`, \`LiveUrl\` [Single line of text], \`SlotsJson\`, \`LastSyncedAt\`)`,
+          `  5. \`Assignments\` (server-authoritative records behind opaque \`?a=<assignmentId>\`: \`AssignmentId\` [IDX][UNQ], \`ClassCode\` [IDX], \`AssignmentCode\` [IDX], \`ActivityId\`, \`DueAt\` [IDX], \`CloseAt\`, \`MaxAttempts\`, \`IdentityTier\`, \`GradingMode\`, \`TrackMissing\` [IDX], \`AnswerKeyFilePath\`)`,
+          `  6. \`Submissions\` (atomic commit ledger written LAST by Worker, triggering Flow 1: \`SubmissionID\` [IDX][UNQ], \`ClassCode\` [IDX], \`AssignmentId\` [IDX], \`AssignmentCode\` [IDX], \`StudentCode\` [IDX], \`StudentName\`, \`GradingMode\`, \`AttemptNumber\`, \`IsLatest\` [IDX], \`SubmittedAt\` [IDX], \`IsLate\` [IDX], \`Score\`, \`MaxScore\`, \`Percent\`, \`DurationSec\`, \`MediaCount\`, \`ConsentVersion\`, \`ConsentAt\`, \`SummaryText\`, \`ItemsJson\` [≤60,000 chars], \`MediaLinksJson\`, \`SubmissionFolderUrl\` [**Single line of text**], \`ReviewStatus\` [IDX], \`TeacherFeedback\`)`,
+          `  7. \`Missing\` (\`MissingKey\` [IDX][UNQ], \`ClassCode\` [IDX], \`AssignmentCode\` [IDX], \`StudentCode\` [IDX], \`StudentName\`, \`DueAt\`, \`DaysOverdue\`, \`Status\` [IDX]: \`Missing\` / \`Submitted Late\` / \`Excused\`)`,
+          m.spTextUrlFormatting ? `- **Graph Hyperlink Bug Mitigation:** Define \`SubmissionFolderUrl\` and \`LiveUrl\` strictly as **Single line of text** and supply SharePoint JSON Column Formatting scripts rendering \`SubmissionFolderUrl\` as a styled "Open Files" button plus pill badges for \`MediaCount\`, \`IsLate\`, and \`ReviewStatus\`.` : '',
+          m.spDropReportHtml ? `- **Strict Browser File Handling Mitigation:** Do NOT generate or upload \`report.html\` to SharePoint Document Libraries.` : '',
+          m.spDualArtifacts ? `- **Mandatory Archival Artifacts Per Student Submission Folder:** Every submission folder must contain: (a) prefixed binary student media files (e.g., \`{baseName}_p01.m4a\`), (b) an **Obsidian-ready Markdown report** (\`{baseName}.md\`) with YAML frontmatter and relative/wikilink audio embeds (\`![[{baseName}_p01.m4a]]\`), and (c) a clean structured **\`submission.json\`** preserving the 3-tier universal contract (\`Fixed Envelope\` + \`items[]\` + \`attachments_meta\` + \`raw_payload\`, Base64 omitted).` : '',
+          '',
+          `## 3. POWER AUTOMATE — 100% STANDARD CONNECTORS ONLY (PER TEACHER)`,
+          `- **Hard Licensing Constraint:** Every flow must use **exclusively Standard connectors** included in Microsoft 365 Business Standard (\`SharePoint\`, \`Control\`, \`Data Operation\`, \`Office 365 Outlook\`, and the official **\`GitHub\`** Standard connector). Zero Premium HTTP triggers or Premium actions.`,
+          `- **Packaging Format:** ${m.flowPackaging}.`,
+          `- **Flow 1 — Submission Notification Router:** Triggers on SharePoint \`When an item is created\` on \`Submissions\` (1 run per complete submission). Reads \`TeacherConfig.NotificationMode\` and routes \`Instant\`, \`DailyDigest\`, \`LateOnly\`, or \`Off\`.${m.flow1SkipClientPractice ? ' Include optional Trigger Condition to skip ungraded `client` practice runs.' : ''} Formats \`ItemsJson\` HTML table, clickable SharePoint media links, pure-URL \`FolderLink\` (strictly in Outlook Code View \`</>\`), and converts timestamps to \`${m.localTimezone}\`.`,
+          `- **Flow 2 — Daily Digest & Missing-Work Sync:** Scheduled daily at **${m.digestHour} (\`${m.localTimezone}\`)**. Sends consolidated 24-hour digest when \`NotificationMode == DailyDigest\`, checks overdue \`Assignments\` within a **${m.missingLookbackDays}-day** lookback window, reconciles \`Roster\` vs \`Submissions\` (\`IsLatest eq 1\`), upserts \`Missing\` rows${m.flow2AutoCloseLate ? ', and auto-closes late arrivals to `Submitted Late`' : ''}.`,
+          `- **Flow 3 — Activity Publisher (SharePoint \`${m.inboxLib}\` → Teacher GitHub Repo):** ${publishDesc}`,
+          '',
+          `## 4. CLOUDFLARE WORKER, TURNSTILE & TEACHER CONSOLE (PER TEACHER)`,
+          `- **Submission Transport:** Bounded binary \`multipart/form-data\` (cap: **${m.maxUploadMb} MB**, max **${m.maxFilesPerSubmit} files**, sequential or concurrency ≤2 Graph uploads) → Worker streams directly to Microsoft Graph \`PUT /drives/{drive-id}/root:/...:/content\` and writes the \`Submissions\` list item strictly **last**.`,
+          m.cfMagicByteSniff ? `- **Validation & Sanitization:** Verify Turnstile (\`${m.turnstileMode}\`, rendered on submit), verify assignment open window + class access code, sniff leading 16 magic bytes of every file (MP4/WebM/MP3/JPEG/PNG/PDF), transliterate Vietnamese \`đ\`/\`Đ\` → \`d\`/\`D\` and strip accents/illegal SharePoint characters, and enforce \`Content-Length\` before parsing \`request.formData()\` to stay well inside the 128 MB isolate RAM cap.` : '',
+          m.cfOidcSync ? `- **Secretless GitHub OIDC Registry Sync:** \`POST /v1/registry/sync\` verifies the GitHub Actions OIDC JWT against \`https://token.actions.githubusercontent.com/.well-known/jwks\`, validating \`iss\`, \`aud\`, and exact \`sub\` (\`repo:<teacher-gh-user>/<teacher-repo>:environment:github-pages\`) before upserting into SharePoint \`Activities\`.` : '',
+          `- **Teacher Console & Cloudflare Access on \`*.workers.dev\`:** ${consoleDesc}`,
+          `- **Cloudflare Access Identity Provider:** \`${m.accessIdp}\` (Free Zero Trust tier covers ≤50 users at $0/month per Cloudflare account).`,
+          m.cfKvCache ? `- **KV Cache:** Bind \`CONFIG_CACHE\` KV namespace (60s TTL) for \`GET /v1/assignments/:id\`.` : '',
+          m.cfServerGrading ? `- **Server-Side Grading:** Support \`grading: "server"\` where Worker loads private answer-key JSON from SharePoint (via \`AnswerKeyFilePath\`), computes scores server-side, and never exposes answers in public HTML.` : '',
+          m.cfGradingCockpit ? `- **Grading Cockpit:** Include an inline Grading Cockpit tab inside the Teacher Console allowing the teacher to stream student audio, review items, and write \`ReviewStatus\` and \`TeacherFeedback\` back to SharePoint via \`/v1/teacher/*\`.` : '',
+          m.cfPhase3R2Queues ? `- **Phase 3 Scale Upgrade Blueprint:** Include a clean, opt-in Phase 3 extension section for **Cloudflare R2 + Queues** ("Accept Fast, File Reliably" async inbox) and R2 CDN offloading via \`HW.asset()\`.` : '',
+          '',
+          `## 5. HOMEWORK SKILL (\`${m.skillName}/SKILL.md\`) & ACTIVITY CONTRACT (\`${m.contractVer}\`)`,
+          `Package the HOMEWORK SKILL in Google's open \`SKILL.md\` standard (YAML frontmatter \`name: ${m.skillName}\`, \`<500\` lines in \`SKILL.md\`, plus focused \`references/\` files). It MUST support **two explicit operating modes**:`,
+          m.skillModeAugment ? `- **Mode A — Augment / Retrofit Existing Bespoke HTML Activities (Exemplar: \`${m.exemplarFile}\`):** Explicitly instruct Gemini to **preserve** bespoke pedagogical UI, theme variables (light/dark), \`A-\`/\`A+\` font scaling, 3D EN/VI flip cards, multi-slot paragraph audio recorders, client-side immediate grading, Obsidian Markdown generation, and client-side PKZIP offline fallback — while cleanly injecting \`#hw-manifest\`, \`ACTIVITY_CONFIG\`, central \`${hwJsUrl}\` transport hook (\`HW.submitPackage(...)\` / \`HW.onSubmit(...)\`), on-submit Turnstile mount, bilingual consent check, and Zalo/Messenger WebView escape banner. Do NOT force bespoke activities into a stripped-down generic 3-zone shell.` : '',
+          m.skillModeCreate ? `- **Mode B — Create New Activities From Scratch:** Generate self-contained, zero-CDN HTML activities (or modular static builds) wired natively to \`${hwJsUrl}\` via \`#hw-manifest\`, \`HW.asset()\`, \`HW.recorder()\`, \`HW.fileInput()\`, and \`HW.onSubmit()\`.` : '',
+          m.skillAiStudioVite ? `- **Google AI Studio Build Mode Support (\`references/aistudio-vite-react.md\`):** Enforce client-only static Vite + React + TypeScript exports (\`base: './'\`, \`HashRouter\`, \`public/homework.json\`, zero Node/Express servers, zero \`GEMINI_API_KEY\` or \`AIza...\` strings). GitHub Action \`scripts/wire-activities.mjs\` must detect and block server code or API keys with plain-English teacher remediation instructions.` : '',
+          m.skillDualGrading ? `- **Dual Grading Support:** Support \`client\` (immediate feedback/practice like \`${m.exemplarFile}\`), \`teacher\` (manual review), and \`server\` (private SharePoint answer key).` : '',
+          `- **Mandatory Mobile, Audio & Offline Defaults in \`hw.js\`:**`,
+          m.audioM4aFirst ? `  - Probe \`audio/mp4\` (AAC / \`.m4a\`) FIRST for reliable playback across iOS Safari, Android Chrome, and SharePoint Online; fall back to \`audio/webm\` plus \`<input type="file" accept="audio/*" capture="microphone">\`.` : '',
+          m.webviewEscape ? `  - Detect Zalo (\`zalo\`) and Facebook/Messenger (\`FBAN\`, \`FBAV\`, \`FB_IAB\`, \`MESSENGER\`) in-app WebViews and display a bilingual EN/VI escape banner with Android Chrome \`intent://\` launch + one-tap Copy Link.` : '',
+          m.offlineOutboxZip ? `  - Maintain an IndexedDB offline retry outbox AND preserve client-side PKZIP Backup ZIP download fallback.` : '',
+          m.imageCompressor ? `  - Include client-side \`<canvas>\` photo compression (1600px max dimension, 0.8 JPEG).` : '',
+          '',
+          `## 6. STUDENT IDENTITY, GATING & 2026 BILINGUAL PRIVACY COMPLIANCE`,
+          `- **Default Identity & Gating:** \`${m.identityMode}\` (Student enters Name + Shared Class Access Code + passes Turnstile; Worker validates Class Access Code against the assignment's class).`,
+          `- **Student Code Policy (for Flow 2 Missing-Work matching):** \`${m.studentCodePolicy}\`.`,
+          `- **Data Controller:** ${m.dataController} | **Privacy Contact:** \`${m.privacyEmail}\` | **Retention:** ${m.retentionPolicy}.`,
+          `- **Regulatory Guardrails Built Into \`hw.js\` & Setup Guide:**`,
+          m.compVietnamPdpl ? `  - **Vietnam PDPL 2026 (Law No. 91/2025/QH15 & Decree 356/2025/ND-CP):** Explicit sensitive-data disclosure (children's data & voice recordings), strictly unchecked verifiable consent checkbox before recording/submitting, dual consent wording for ages 7–17, plus Admin reminders for 60-day DPIA/CTIA filing with MPS (A05) and 72-hour breach reporting.` : '',
+          m.compCanadaPipeda ? `  - **Canada PIPEDA & OPC October 2026 Voice / Children's Privacy Guidance:** Narrow educational purpose, explicit disclaimer of zero biometric voiceprint extraction, default-high child privacy.` : '',
+          m.compGeminiAgeBan ? `  - **Gemini Developer API Under-18 Prohibition:** Adult teachers (18+) author static activities only; strictly zero student-facing Gemini Developer API endpoints for minor cohorts.` : '',
+          m.compLogConsentVersion ? `  - **Verifiable Consent Audit Trail:** Log \`consent_version\` and UTC \`consent_at\` in both \`submission.json\` and SharePoint \`Submissions\`.` : '',
+          `- **In-App Bilingual Consent Copy to Embed in \`hw.js\`:**`,
+          `  - **EN:** "${m.consentEn.trim()}"`,
+          `  - **VI:** "${m.consentVi.trim()}"`,
+          '',
+          `## 7. REQUIRED DELIVERABLES & EXECUTION FORMAT`,
+          `Generate the following deliverables at **${m.codeCompleteness}** detail:`,
+          ...deliverables,
+          '',
+          `- **Delivery Pacing:** ${m.deliveryPacing === 'phased-interactive' ? '**Phased Interactive Mode** — Start by confirming the unified Master Architecture Diagram and Phase 1 deliverables immediately, then pause at the end of each phase with a concise verification checklist and wait for me to say "continue" before outputting the next phase.' : '**Single Master Pack** — Output the complete architecture, templates, code files, schemas, and onboarding runbook in one structured response.'}`,
+          m.extraNotes.trim() ? `\n## 8. ADDITIONAL ADMIN NOTES\n${m.extraNotes.trim()}` : ''
+        ].filter(line => line !== '');
+
+        return { prompt: lines.join('\n'), tbd };
+      }
+
+      function buildTeacherPrompt() {
+        const m = state.master;
+        const t = getActiveTeacher();
+        const hwJsUrl = getCentralHwJsUrl();
+        const tenant = (m.tenantDomain || 'YOUR-TENANT.sharepoint.com').replace(/^https?:\/\/|\/+$/g, '');
+        const spSlug = (t.spSiteSlug || t.slug || 'teacher-site').replace(/^\/+|\/+$/g, '');
+        const spUrl = `https://${tenant}/sites/${spSlug}`;
+        const ghUser = (t.ghUser || '').trim();
+        const ghRepo = (t.ghRepo || '').trim();
+        const ghOrigin = ghUser ? `https://${ghUser.toLowerCase()}.github.io` : '[TBD_GITHUB_ORIGIN]';
+        const ghLiveUrl = ghUser && ghRepo ? `${ghOrigin}/${ghRepo}/` : '[TBD_GITHUB_PAGES_URL]';
+        const cfSub = (t.cfSubdomain || '').trim().toLowerCase();
+        const cfW = (t.cfWorkerName || '').trim().toLowerCase();
+        const workerBase = cfSub && cfW ? `https://${cfW}.${cfSub}.workers.dev` : '[TBD_WORKER_URL]';
+        let consoleUrl = `${workerBase}/console/`;
+        if (m.consoleHosting === 'separate-console-worker') {
+          consoleUrl = cfSub && cfW ? `https://${cfW}-console.${cfSub}.workers.dev/` : '[TBD_CONSOLE_URL]';
+        } else if (m.consoleHosting === 'cf-pages-access') {
+          consoleUrl = cfW ? `https://${cfW}-console.pages.dev/` : '[TBD_CONSOLE_URL]';
+        }
+
+        const tbd = [];
+        if (!t.displayName.trim()) tbd.push('Teacher Display Name');
+        if (!t.slug.trim()) tbd.push('Teacher Slug');
+        if (!t.email.trim()) tbd.push('Teacher Email');
+        if (!ghUser) tbd.push('Teacher GitHub Username');
+        if (!ghRepo) tbd.push('Teacher GitHub Repo Name');
+        if (!cfSub) tbd.push('Teacher Cloudflare Subdomain');
+        if (!cfW) tbd.push('Teacher Cloudflare Worker Name');
+        if (!t.spSiteId.trim()) tbd.push('SharePoint Site ID (will be retrieved during onboarding)');
+        if (!t.subDriveId.trim()) tbd.push('SUBMISSIONS Drive ID (will be retrieved during onboarding)');
+        if (!t.inboxDriveId.trim()) tbd.push('ACTIVITIES-INBOX Drive ID (will be retrieved during onboarding)');
+        if (!t.turnstileSiteKey.trim()) tbd.push('Turnstile Site Key (will be created in teacher Cloudflare account)');
+
+        const classLines = (t.classes || []).length > 0
+          ? t.classes.map(c => `  | \`${c.classCode || 'TBD'}\` | \`${c.courseCode || 'TBD'}\` | \`${c.term || 'TBD'}\` | \`${c.accessCode || 'TBD'}\` | ${c.estStudents || 0} |`)
+          : ['  | `TBD` | `TBD` | `TBD` | `TBD` | 0 |'];
+
+        const lines = [
+          `# NEW TEACHER PROVISIONING PROMPT: ${(t.displayName || 'NEW TEACHER').toUpperCase()} (\`${t.slug || 'TBD'}\`)`,
+          '',
+          `You are my **ZERO-LMS Homework Pipeline Provisioning Assistant**. Generate a **ready-to-execute, copy-paste Admin Onboarding Runbook** for me (${m.adminName}, \`${m.adminEmail}\`) to provision a fully isolated **Tier 3 ZERO-LMS Homework Stack** for the teacher below, pre-filling every URL, Graph API call, PnP PowerShell command, \`wrangler.jsonc\`, Wrangler secret command, GitHub Actions workflow variable, Cloudflare Access policy, and Power Automate connection binding.`,
+          '',
+          `## 1. INHERITED MASTER PLATFORM CONSTANTS`,
+          `- **Platform:** ${m.platformName} (Tier 3 — Full Server-Authoritative, 100% Standard Power Automate Connectors)`,
+          `- **MS 365 Tenant:** \`${tenant}\``,
+          `- **Shared Entra ID App:** \`${m.entraAppName}\` (Application Permission: \`Sites.Selected\` ONLY)`,
+          `  - Tenant ID: ${m.entraTenantId.trim() ? '`' + m.entraTenantId.trim() + '`' : '`[INSERT_AZURE_TENANT_ID]`'}`,
+          `  - Shared Client ID: ${m.entraClientId.trim() ? '`' + m.entraClientId.trim() + '`' : '`[INSERT_SHARED_APP_CLIENT_ID]`'}`,
+          `- **Central Shared Runtime:** \`${hwJsUrl}\``,
+          `- **GitHub Template Repository:** \`${m.centralGhOwner}/${m.templateGhRepo}\``,
+          `- **Local Toolchain:** ${m.devToolchain} (always use \`pnpm\` & \`pnpm dlx wrangler\`)`,
+          `- **Timezone:** \`${m.localTimezone}\` | **Daily Flow 2 Time:** \`${m.digestHour}\` | **Lookback:** ${m.missingLookbackDays} days`,
+          `- **Compliance:** ${[m.compVietnamPdpl ? 'Vietnam PDPL 2026' : '', m.compCanadaPipeda ? 'Canada PIPEDA (Oct 2026)' : '', m.compGeminiAgeBan ? 'Gemini API 18+ Author-Only Rule' : ''].filter(Boolean).join(' + ')}`,
+          '',
+          `## 2. TEACHER PROFILE & ISOLATED ENDPOINTS`,
+          `- **Teacher Display Name:** ${t.displayName || '[TBD]'}`,
+          `- **Teacher Slug / ID:** \`${t.slug || '[TBD]'}\``,
+          `- **Teacher M365 / Notification Email:** \`${t.email || '[TBD]'}\``,
+          `- **Default Notification Mode:** \`${t.notifMode}\``,
+          `- **Learner Age Cohort:** \`${t.cohortAge}\``,
+          `- **First / Pilot Activity to Wire & Test:** \`${t.pilotActivity || 'Z2V-Khois-Island.html'}\``,
+          '',
+          `### Dedicated SharePoint Site`,
+          `- **Site URL:** \`${spUrl}\``,
+          `- **Provisioning Status:** \`${t.spStatus}\``,
+          `- **Libraries:** \`${m.submissionsLib}\` & \`${m.inboxLib}\``,
+          `- **Site ID:** ${t.spSiteId.trim() ? '`' + t.spSiteId.trim() + '`' : '`[TBD — include exact Graph Explorer GET query]`'}`,
+          `- **${m.submissionsLib} Drive ID:** ${t.subDriveId.trim() ? '`' + t.subDriveId.trim() + '`' : '`[TBD — include exact Graph Explorer GET query]`'}`,
+          `- **${m.inboxLib} Drive ID:** ${t.inboxDriveId.trim() ? '`' + t.inboxDriveId.trim() + '`' : '`[TBD — include exact Graph Explorer GET query]`'}`,
+          '',
+          `### Teacher's Separate GitHub Account & Repository`,
+          `- **GitHub Username:** \`${ghUser || '[TBD]'}\``,
+          `- **Repository Name:** \`${ghRepo || '[TBD]'}\``,
+          `- **GitHub Pages Origin (CORS & Turnstile):** \`${ghOrigin}\``,
+          `- **GitHub Pages Live URL:** \`${ghLiveUrl}\``,
+          `- **OIDC \`sub\` Claim Lock:** \`repo:${ghUser || '<user>'}/${ghRepo || '<repo>'}:environment:github-pages\``,
+          '',
+          `### Teacher's Separate Cloudflare Account & Worker`,
+          `- **Cloudflare Subdomain:** \`${cfSub || '[TBD]'}.workers.dev\``,
+          `- **Worker Name:** \`${cfW || '[TBD]'}\``,
+          `- **Worker API Base URL:** \`${workerBase}\``,
+          `- **Teacher Console URL:** \`${consoleUrl}\` (Hosting mode: \`${m.consoleHosting}\`, IDP: \`${m.accessIdp}\`)`,
+          `- **Cloudflare Access Allowed Emails:** \`${t.accessEmails || t.email || '[TBD]'}\``,
+          `- **Turnstile Public Site Key:** ${t.turnstileSiteKey.trim() ? '`' + t.turnstileSiteKey.trim() + '`' : '`[TBD — include Turnstile widget setup steps for ' + ghOrigin + ']`'}`,
+          '',
+          `## 3. INITIAL CLASSES & SHARED CLASS ACCESS CODES`,
+          `Seed the teacher's SharePoint \`Classes\` list and Worker \`CLASS_ACCESS_CODES_JSON\` secret with these cohorts:`,
+          '',
+          `  | ClassCode | CourseCode | Term | Class Access Code | Est. Students |`,
+          `  | :--- | :--- | :--- | :--- | :--- |`,
+          ...classLines,
+          '',
+          `## 4. REQUIRED OUTPUT FROM GEMINI (EXACT ORDERED PROVISIONING PACK)`,
+          `Output a clean, sequential **Admin Provisioning Runbook** specifically pre-filled for **${t.displayName || 'this teacher'}** containing:`,
+          `1. **Step 1 — SharePoint Site & \`Sites.Selected\` Grant:** Exact Graph Explorer / PnP PowerShell commands to create/verify \`${spUrl}\`, provision the 7 pre-indexed lists + \`${m.submissionsLib}\` + \`${m.inboxLib}\`, apply JSON column formatting, seed \`TeacherConfig\` + \`Classes\`, and grant \`write\` permission to \`${m.entraAppName}\` (noting 15–30 min cache propagation).`,
+          `2. **Step 2 — Teacher GitHub Repo Setup:** Exact steps to instantiate \`${ghUser || '<user>'}/${ghRepo || '<repo>'}\` from \`${m.centralGhOwner}/${m.templateGhRepo}\`, enable GitHub Pages (Actions source), configure \`github-pages\` environment on \`main\`, set encrypted repo secrets for SharePoint pull, and verify OIDC sync URL \`${workerBase}/v1/registry/sync\`.`,
+          `3. **Step 3 — Teacher Cloudflare Worker, Turnstile & Access Setup:** Complete pre-filled \`wrangler.jsonc\`, exact \`pnpm dlx wrangler secret put\` command sequence (reminding me to login under this teacher's Cloudflare account or scoped API token, and rotate any exposed Turnstile secret), Turnstile widget hostnames (\`${ghOrigin.replace(/^https?:\/\//, '')}\`, \`localhost\`), and Cloudflare Access policy for \`${consoleUrl}\` allowing \`${t.accessEmails || t.email || '[TBD]'}\`.`,
+          `4. **Step 4 — Power Automate Standard-Connector Flows (Flows 1, 2 & 3):** Exact import/rebind table mapping \`${spUrl}\`, \`${m.submissionsLib}\`, \`${m.inboxLib}\`, \`${t.email || '[teacher-email]'}\`, and \`${ghUser || '<user>'}/${ghRepo || '<repo>'}\` (Official GitHub Standard Connector).`,
+          `5. **Step 5 — Pilot Activity Wiring & 6-Point Acceptance Test:** Exact test plan wiring \`${t.pilotActivity || 'Z2V-Khois-Island.html'}\` (verifying Mode A augmentation, Vietnamese diacritic sanitization \`Đặng Minh Đức\`, iOS/SharePoint \`.m4a\` playback, Zalo/Messenger WebView escape banner, bilingual consent logging, Obsidian \`.md\` + \`submission.json\` archival, and Flow 1/2/3 execution).`,
+          `6. **Step 6 — 1-Page Teacher Handoff Card:** A plain-English quick-start card I can hand to ${t.displayName || 'the teacher'} explaining how to drop activities into \`${m.inboxLib}\`, create assignments in \`${consoleUrl}\`, and review submissions in SharePoint.`,
+          t.notes && t.notes.trim() ? `\n## 5. TEACHER-SPECIFIC NOTES\n${t.notes.trim()}` : ''
+        ].filter(line => line !== '');
+
+        return { prompt: lines.join('\n'), tbd };
+      }
+
+      function renderPrompt() {
+        const isMaster = state.activeTab === 'master';
+        const { prompt, tbd } = isMaster ? buildMasterPrompt() : buildTeacherPrompt();
+
+        const out = document.getElementById('promptOutput');
+        out.value = prompt;
+
+        const chars = prompt.length;
+        const approxTokens = Math.ceil(chars / 4);
+        document.getElementById('statChars').textContent = `${chars.toLocaleString()} chars`;
+        document.getElementById('statTokens').textContent = `~${approxTokens.toLocaleString()} tokens`;
+        document.getElementById('statModeChip').textContent = isMaster
+          ? 'Mode 1: Master Blueprint'
+          : `Mode 2: Teacher (${getActiveTeacher().slug || 'unnamed'})`;
+        document.getElementById('previewModeLabel').textContent = isMaster
+          ? 'Assembled Gemini Prompt — Master Blueprint'
+          : `Assembled Gemini Prompt — Onboard ${getActiveTeacher().displayName || 'Teacher'}`;
+
+        const tbdChip = document.getElementById('statTbdChip');
+        const tbdBox = document.getElementById('tbdBox');
+        if (tbd.length > 0) {
+          tbdChip.style.display = 'inline-block';
+          tbdChip.textContent = `${tbd.length} TBD field${tbd.length === 1 ? '' : 's'}`;
+          tbdBox.classList.add('visible');
+          tbdBox.innerHTML = `<strong>Optional / TBD fields (Gemini will include discovery steps):</strong> ${tbd.map(x => `• ${x}`).join(' ')}`;
+        } else {
+          tbdChip.style.display = 'none';
+          tbdBox.classList.remove('visible');
+        }
+      }
+
+      /* =====================================================================
+         5. TAB SWITCHING & EVENT BINDING
+         ===================================================================== */
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const isMaster = tab === 'master';
+        document.getElementById('tabBtnMaster').classList.toggle('active', isMaster);
+        document.getElementById('tabBtnTeacher').classList.toggle('active', !isMaster);
+        document.getElementById('tabBtnMaster').setAttribute('aria-selected', String(isMaster));
+        document.getElementById('tabBtnTeacher').setAttribute('aria-selected', String(!isMaster));
+        document.getElementById('panelMaster').classList.toggle('active', isMaster);
+        document.getElementById('panelTeacher').classList.toggle('active', !isMaster);
+        saveState();
+        renderPrompt();
+      }
+
+      document.getElementById('tabBtnMaster').addEventListener('click', () => setActiveTab('master'));
+      document.getElementById('tabBtnTeacher').addEventListener('click', () => setActiveTab('teacher'));
+      document.getElementById('btnJumpToMaster').addEventListener('click', () => setActiveTab('master'));
+
+      // Bind Master inputs
+      document.querySelectorAll('[data-master]').forEach(el => {
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, e => {
+          const key = e.target.dataset.master;
+          state.master[key] = e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value;
+          scheduleSaveAndRender();
+        });
+      });
+
+      document.querySelectorAll('[data-master-check]').forEach(el => {
+        el.addEventListener('change', e => {
+          state.master[e.target.dataset.masterCheck] = e.target.checked;
+          scheduleSaveAndRender();
+        });
+      });
+
+      // Bind Teacher inputs
+      document.querySelectorAll('[data-teacher]').forEach(el => {
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, e => {
+          const key = e.target.dataset.teacher;
+          const t = getActiveTeacher();
+          t[key] = e.target.value;
+          if (key === 'displayName' || key === 'slug') {
+            hydrateTeacherSelector();
+          }
+          scheduleSaveAndRender();
+        });
+      });
+
+      // Teacher profile management
+      document.getElementById('teacherProfileSelect').addEventListener('change', e => {
+        state.activeTeacherId = e.target.value;
+        hydrateTeacherForm();
+        scheduleSaveAndRender();
+      });
+
+      document.getElementById('btnAddTeacher').addEventListener('click', () => {
+        const num = state.teachers.length + 1;
+        const newSlug = `teacher-${num}`;
+        const newTeacher = {
+          id: 'teacher_' + Date.now(),
+          displayName: `Teacher ${num}`,
+          slug: newSlug,
+          email: '',
+          notifMode: state.master.defaultNotifMode || 'Instant',
+          cohortAge: 'mixed',
+          pilotActivity: state.master.exemplarFile || 'Z2V-Khois-Island.html',
+          spSiteSlug: `hw-${newSlug}`,
+          spStatus: 'new',
+          spSiteId: '',
+          subDriveId: '',
+          inboxDriveId: '',
+          ghUser: '',
+          ghRepo: 'homework-hub',
+          cfSubdomain: '',
+          cfWorkerName: `hw-gateway-${newSlug}`,
+          turnstileSiteKey: '',
+          accessEmails: state.master.adminEmail || '',
+          classes: [
+            { classCode: 'A2-Mon', courseCode: 'EFL', term: '2026-T4', accessCode: `CLASS${num}26`, estStudents: 20 }
+          ],
+          notes: ''
+        };
+        state.teachers.push(newTeacher);
+        state.activeTeacherId = newTeacher.id;
+        hydrateTeacherForm();
+        saveState();
+        renderPrompt();
+        showToast('Added new teacher profile');
+      });
+
+      document.getElementById('btnCloneTeacher').addEventListener('click', () => {
+        const src = getActiveTeacher();
+        const clone = JSON.parse(JSON.stringify(src));
+        clone.id = 'teacher_' + Date.now();
+        clone.displayName = `${src.displayName} (Copy)`;
+        clone.slug = `${slugify(src.slug || 'teacher')}-copy`;
+        clone.spSiteSlug = `hw-${clone.slug}`;
+        clone.spSiteId = '';
+        clone.subDriveId = '';
+        clone.inboxDriveId = '';
+        clone.turnstileSiteKey = '';
+        state.teachers.push(clone);
+        state.activeTeacherId = clone.id;
+        hydrateTeacherForm();
+        saveState();
+        renderPrompt();
+        showToast('Cloned teacher profile (cleared site/drive IDs)');
+      });
+
+      document.getElementById('btnDeleteTeacher').addEventListener('click', () => {
+        if (state.teachers.length <= 1) return;
+        const t = getActiveTeacher();
+        if (!confirm(`Delete teacher profile "${t.displayName}"?`)) return;
+        state.teachers = state.teachers.filter(x => x.id !== t.id);
+        state.activeTeacherId = state.teachers[0].id;
+        hydrateTeacherForm();
+        saveState();
+        renderPrompt();
+        showToast('Deleted teacher profile');
+      });
+
+      document.getElementById('btnAddClassRow').addEventListener('click', () => {
+        const t = getActiveTeacher();
+        if (!Array.isArray(t.classes)) t.classes = [];
+        t.classes.push({ classCode: '', courseCode: '', term: '2026-T4', accessCode: '', estStudents: 20 });
+        renderClassTable();
+        scheduleSaveAndRender();
+      });
+
+      /* =====================================================================
+         6. COPY, DOWNLOAD (.MD / .TXT) & CONFIG JSON EXPORT/IMPORT
+         ===================================================================== */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function getPromptFilename(ext) {
+        const date = new Date().toISOString().slice(0, 10);
+        if (state.activeTab === 'master') {
+          return `zero-lms-master-blueprint-prompt_${date}.${ext}`;
+        }
+        const slug = slugify(getActiveTeacher().slug || 'teacher');
+        return `zero-lms-onboard-${slug}-prompt_${date}.${ext}`;
+      }
+
+      document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
+        const text = document.getElementById('promptOutput').value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Prompt copied to clipboard — ready to paste into Gemini!');
+        } catch {
+          const ta = document.getElementById('promptOutput');
+          ta.select();
+          document.execCommand('copy');
+          showToast('Prompt copied to clipboard!');
+        }
+      });
+
+      document.getElementById('btnDownloadMd').addEventListener('click', () => {
+        const fname = getPromptFilename('md');
+        downloadFile(fname, document.getElementById('promptOutput').value, 'text/markdown;charset=utf-8');
+        showToast(`Downloaded ${fname}`);
+      });
+
+      document.getElementById('btnDownloadTxt').addEventListener('click', () => {
+        const fname = getPromptFilename('txt');
+        downloadFile(fname, document.getElementById('promptOutput').value, 'text/plain;charset=utf-8');
+        showToast(`Downloaded ${fname}`);
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const date = new Date().toISOString().slice(0, 10);
+        const fname = `zero-lms-pipeline-config_${date}.json`;
+        downloadFile(fname, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        showToast(`Exported ${fname}`);
+      });
+
+      document.getElementById('btnImportJson').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '{}'));
+            const def = createDefaultState();
+            state = {
+              activeTab: imported.activeTab === 'teacher' ? 'teacher' : 'master',
+              activeTeacherId: imported.activeTeacherId || imported.teachers?.[0]?.id || def.activeTeacherId,
+              master: { ...def.master, ...(imported.master || {}) },
+              teachers: Array.isArray(imported.teachers) && imported.teachers.length > 0 ? imported.teachers : def.teachers
+            };
+            if (!state.teachers.some(t => t.id === state.activeTeacherId)) {
+              state.activeTeacherId = state.teachers[0].id;
+            }
+            hydrateMasterForm();
+            hydrateTeacherForm();
+            setActiveTab(state.activeTab);
+            saveState();
+            showToast('Configuration imported successfully!');
+          } catch {
+            alert('Invalid JSON configuration file.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnResetDefaults').addEventListener('click', () => {
+        if (!confirm('Reset all Master Blueprint fields and Teacher Profiles back to defaults?')) return;
+        state = createDefaultState();
+        hydrateMasterForm();
+        hydrateTeacherForm();
+        setActiveTab('master');
+        saveState();
+        showToast('Reset to stack defaults');
+      });
+
+      /* =====================================================================
+         7. THEME TOGGLE
+         ===================================================================== */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem('zero_lms_cfg_theme', theme); } catch {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem('zero_lms_cfg_theme'); } catch {}
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          applyTheme(prefersDark ? 'dark' : 'light');
+        }
+      }
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      /* =====================================================================
+         8. INITIALIZE
+         ===================================================================== */
+      initTheme();
+      hydrateMasterForm();
+      hydrateTeacherForm();
+      setActiveTab(state.activeTab);
+    })();
+  </script>
+</body>
+</html>
