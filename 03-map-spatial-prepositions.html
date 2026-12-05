@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial Prepositions and Compass Boundaries for Task 1 Maps — IELTS Task 1</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --accent-text: #1d4ed8;
+
+      --up: #059669;
+      --up-soft: #ecfdf5;
+      --up-border: #a7f3d0;
+      --down: #dc2626;
+      --down-soft: #fef2f2;
+      --down-border: #fecaca;
+      --neutral: #0284c7;
+      --neutral-soft: #f0f9ff;
+      --neutral-border: #bae6fd;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --map-land: #f8fafc;
+      --map-outside: #f1f5f9;
+      --map-water: #bae6fd;
+      --map-water-stroke: #0284c7;
+      --map-park: #bbf7d0;
+      --map-park-stroke: #16a34a;
+      --map-road: #cbd5e1;
+      --map-road-line: #ffffff;
+      --map-bldg: #e2e8f0;
+      --map-bldg-stroke: #64748b;
+
+      --b6-bg: #f1f5f9;
+      --b6-text: #334155;
+      --b6-border: #cbd5e1;
+      --b7-bg: #eff6ff;
+      --b7-text: #1e40af;
+      --b7-border: #93c5fd;
+      --b8-bg: #ecfdf5;
+      --b8-text: #065f46;
+      --b8-border: #6ee7b7;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --accent-text: #93c5fd;
+
+      --up: #34d399;
+      --up-soft: rgba(16, 185, 129, 0.14);
+      --up-border: rgba(16, 185, 129, 0.35);
+      --down: #f87171;
+      --down-soft: rgba(239, 68, 68, 0.14);
+      --down-border: rgba(239, 68, 68, 0.35);
+      --neutral: #38bdf8;
+      --neutral-soft: rgba(56, 189, 248, 0.14);
+      --neutral-border: rgba(56, 189, 248, 0.35);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.13);
+      --warn-border: rgba(245, 158, 11, 0.32);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --purple-border: rgba(139, 92, 246, 0.35);
+
+      --map-land: #131c2e;
+      --map-outside: #0c1322;
+      --map-water: rgba(56, 189, 248, 0.25);
+      --map-water-stroke: #38bdf8;
+      --map-park: rgba(52, 211, 153, 0.2);
+      --map-park-stroke: #34d399;
+      --map-road: #334155;
+      --map-road-line: #64748b;
+      --map-bldg: #1e293b;
+      --map-bldg-stroke: #94a3b8;
+
+      --b6-bg: rgba(148, 163, 184, 0.12);
+      --b6-text: #cbd5e1;
+      --b6-border: #334155;
+      --b7-bg: rgba(59, 130, 246, 0.14);
+      --b7-text: #93c5fd;
+      --b7-border: rgba(59, 130, 246, 0.38);
+      --b8-bg: rgba(16, 185, 129, 0.14);
+      --b8-text: #6ee7b7;
+      --b8-border: rgba(16, 185, 129, 0.38);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.embed-mode {
+      padding: 8px;
+      background: transparent;
+    }
+
+    .widget {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-meta { flex: 1 1 540px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .caption {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      max-width: 82ch;
+    }
+
+    .caption strong { color: var(--text); font-weight: 650; }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+
+    /* Mode Tabs */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 24px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 650;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab:hover { color: var(--text); background: var(--surface); }
+
+    .mode-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel { display: none; padding: 20px 24px 24px; }
+    .panel.active { display: block; }
+
+    /* Shared Layout & Cards */
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .svg-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      position: relative;
+    }
+
+    svg.map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .hotspot {
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .hotspot:hover { opacity: 0.88; }
+
+    .map-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Inspector Styling */
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      line-height: 1.55;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .nuance-text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .nuance-text strong { color: var(--text); }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .pair-grid { grid-template-columns: 1fr; }
+    }
+
+    .syntax-card {
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.81rem;
+      border: 1px solid var(--border);
+    }
+
+    .syntax-card.valid { background: var(--up-soft); border-color: var(--up-border); }
+    .syntax-card.invalid { background: var(--down-soft); border-color: var(--down-border); }
+
+    .syntax-head {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .valid .syntax-head { color: var(--up); }
+    .invalid .syntax-head { color: var(--down); }
+
+    .band-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .band-row {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .band-row.b6 { background: var(--b6-bg); border-color: var(--b6-border); }
+    .band-row.b7 { background: var(--b7-bg); border-color: var(--b7-border); }
+    .band-row.b8 { background: var(--b8-bg); border-color: var(--b8-border); }
+
+    .band-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .b6 .band-tag { color: var(--b6-text); }
+    .b7 .band-tag { color: var(--b7-text); }
+    .b8 .band-tag { color: var(--b8-text); }
+
+    /* Mode 2: Redevelopment & Tense Simulator */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .lex-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .lex-pill {
+      font-size: 0.8rem;
+      font-weight: 650;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .trap-alert {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      font-size: 0.81rem;
+      color: var(--text);
+    }
+    .trap-alert strong { color: var(--warn); }
+
+    /* Mode 3: Quiz */
+    .quiz-wrap { max-width: 800px; margin: 0 auto; }
+
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 650;
+      color: var(--text-secondary);
+    }
+
+    .quiz-q {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 14px 0 12px;
+      color: var(--text);
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt.correct { background: var(--up-soft); border-color: var(--up); }
+    .quiz-opt.wrong { background: var(--down-soft); border-color: var(--down); }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.85rem;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 650;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    /* Footer */
+    .footer {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+    .pulse { animation: pulseRing 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <main class="widget" role="application" aria-label="IELTS Task 1 Map Spatial Prepositions and Compass Boundaries">
+    <header class="header">
+      <div class="header-meta">
+        <span class="eyebrow">Volume 1 · Section 1.9 &amp; Volume 2 · Part 2A.6 · Maps</span>
+        <h1>Spatial Prepositions and Compass Boundaries for Task 1 Maps</h1>
+        <p class="caption">
+          Distinguish strictly between internal positioning (<strong>in the north of</strong> the town boundary) and external positioning (<strong>to the north of</strong> the boundary), and use <strong>opposite</strong>—never <em>in front of</em>—for buildings facing each other across a road or river.
+        </p>
+      </div>
+      <div>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mode-bar" role="tablist" aria-label="Interactive modes">
+      <button class="mode-tab" role="tab" aria-selected="true" data-mode="blueprint">
+        <span>🧭</span> Spatial Blueprint &amp; Prepositions (6 Rules)
+      </button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="redev">
+        <span>🏗️</span> Redevelopment Actions &amp; Tense Lab
+      </button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="quiz">
+        <span>🎯</span> Examiner Map Precision Check (7 Traps)
+      </button>
+    </nav>
+
+    <!-- MODE 1: INTERACTIVE SPATIAL BLUEPRINT -->
+    <section id="panel-blueprint" class="panel active" role="tabpanel">
+      <div id="spatialChips" class="chip-strip" role="listbox" aria-label="Select spatial preposition rule"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="box-label">Interactive Architectural Plan (Click any highlighted zone or pill above)</div>
+          <div class="svg-wrap">
+            <svg id="spatialSvg" class="map-svg" viewBox="0 0 520 355" role="img" aria-label="Interactive Task 1 map demonstrating spatial prepositions and compass boundaries"></svg>
+          </div>
+          <div class="map-hint">
+            <span>Dashed border = <strong>Town Boundary</strong> (controls <code>IN</code> vs. <code>TO</code>)</span>
+            <span>Compass Rose: N ↑ · E → · S ↓ · W ←</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div class="box-label">Preposition Pattern &amp; Spatial Distinction</div>
+            <div id="spatialFormula" class="formula-box"></div>
+            <p id="spatialNuance" class="nuance-text"></p>
+            <div id="spatialPairs" class="pair-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="box-label">Verbatim Multi-Band Progression (Same Spatial Feature)</div>
+            <div id="spatialBands" class="band-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: REDEVELOPMENT ACTIONS & TENSE SIMULATOR -->
+    <section id="panel-redev" class="panel" role="tabpanel">
+      <div class="control-bar">
+        <div>
+          <div class="box-label" style="margin-bottom:4px;">1. Map Timeframe → Auto-Matches Required Verb Tense</div>
+          <div class="seg-group" id="tenseSeg">
+            <button type="button" class="seg-btn" data-tense="past">1990 → 2010 (Past Simple)</button>
+            <button type="button" class="seg-btn" data-tense="present">1995 → Present (Present Perfect)</button>
+            <button type="button" class="seg-btn active" data-tense="future">Present → 2035 Plan (Future Passive)</button>
+          </div>
+        </div>
+        <div>
+          <div class="box-label" style="margin-bottom:4px;">2. Map View</div>
+          <div class="seg-group" id="stageSeg">
+            <button type="button" class="seg-btn" data-stage="before">Original Layout</button>
+            <button type="button" class="seg-btn active" data-stage="after">Redeveloped Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="actionChips" class="chip-strip" role="listbox" aria-label="Select redevelopment action category"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="box-label" id="redevMapLabel">Redeveloped Plan (Norbiton-Style Transformation)</div>
+          <div class="svg-wrap">
+            <svg id="redevSvg" class="map-svg" viewBox="0 0 500 320" role="img" aria-label="Interactive before and after town redevelopment map"></svg>
+          </div>
+          <div class="map-hint">
+            <span id="redevTenseHint"></span>
+            <span>Toggle <strong>Original Layout / Redeveloped Plan</strong> to compare spatial shifts</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div class="box-label">Calibrated Action Verbs &amp; Exact Collocations</div>
+            <div id="actionPills" class="lex-pills"></div>
+            <div id="actionPattern" class="formula-box"></div>
+            <p id="actionNuance" class="nuance-text"></p>
+            <div id="actionTrap" class="trap-alert"></div>
+          </div>
+
+          <div class="card">
+            <div class="box-label">Tense-Matched Multi-Band Progression</div>
+            <div id="actionBands" class="band-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: EXAMINER MAP PRECISION CHECK -->
+    <section id="panel-quiz" class="panel" role="tabpanel">
+      <div class="quiz-wrap">
+        <div class="quiz-progress">
+          <span id="quizCounter">Trap 1 of 7</span>
+          <span id="quizScore">Score: 0 / 0</span>
+        </div>
+        <div class="card">
+          <div class="svg-wrap">
+            <svg id="quizSvg" class="map-svg" viewBox="0 0 480 185" role="img" aria-label="Quiz map diagram"></svg>
+          </div>
+          <div id="quizQ" class="quiz-q"></div>
+          <div id="quizOpts" class="quiz-options"></div>
+          <div id="quizFb" class="quiz-feedback"></div>
+          <div class="quiz-actions">
+            <button id="quizNext" class="btn-primary" type="button" style="display:none;">Next Trap →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Grounded in Official IELTS Academic Writing Task 1 Band Descriptors &amp; Cambridge Map Conventions</span>
+      <span>Tip: Append <code>?theme=dark&amp;embed=1</code> for Obsidian dark-mode embeds</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      /* === THEME & EMBED === */
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("embed") === "1" || params.get("embed") === "true") {
+        document.body.classList.add("embed-mode");
+      }
+
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      const paramTheme = params.get("theme");
+      const storedTheme = (() => { try { return localStorage.getItem("ielts_t1_theme"); } catch { return null; } })();
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(paramTheme === "dark" || paramTheme === "light" ? paramTheme : (storedTheme || (prefersDark ? "dark" : "light")));
+
+      themeToggle.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("ielts_t1_theme", next); } catch {}
+      });
+
+      /* === MODE 1 DATA: 6 SPATIAL RULES (SECTION 1.9 VERBATIM) === */
+      const SPATIAL_RULES = [
+        {
+          id: "in-vs-to",
+          label: "IN the north of vs. TO the north of",
+          color: "var(--accent)",
+          formula: "INTERNAL (inside boundary):  in the [north/east/south/west] of [enclosed area]\nEXTERNAL (outside landmark): to the [north/east/south/west] of [boundary/landmark]",
+          nuance: "Use <strong>in</strong> when a feature sits <em>inside</em> the northern/eastern sector of an enclosed town, island, or park. Use <strong>to</strong> when a feature lies <em>outside</em> a boundary or landmark in a given compass direction.",
+          valid: "A new school sits <strong>in the east of</strong> the town, <strong>to the north of</strong> the main road.<br>Farmland lies <strong>to the north of</strong> the river.",
+          invalid: "Farmland lies <strong>in the north of</strong> the river (cannot be inside a river).<br>The town's school is <strong>to the east of</strong> the town (implies outside).",
+          b6: "A new school will be built <strong>in the east of</strong> the town, north of the main road.",
+          b7: "A new school will be constructed <strong>in the east of</strong> the site, <strong>to the north of</strong> the main road.",
+          b8: "Plans allocate the <strong>eastern periphery</strong> to a new school, situated immediately <strong>north of</strong> the arterial road."
+        },
+        {
+          id: "opposite-vs-infront",
+          label: "OPPOSITE vs. IN FRONT OF",
+          color: "var(--purple)",
+          formula: "ACROSS ROAD / RIVER: opposite [X]   (NEVER 'opposite to [X]' for physical place)\nSAME SIDE AHEAD:     in front of [X]",
+          nuance: "<strong>Opposite the park</strong> means directly facing across an intervening street or river. <strong>In front of the park</strong> means directly before its entrance on the <em>same</em> side of the street.",
+          valid: "A row of shops was built <strong>opposite</strong> the park, across the main road.<br>A bus stop sits <strong>in front of</strong> the park gate.",
+          invalid: "New shops were built <strong>in front of</strong> the park across the road.<br>Shops sit <strong>opposite to</strong> the park.",
+          b6: "New shops were built <strong>on the other side of the road from</strong> the park.",
+          b7: "A row of shops was built <strong>opposite</strong> the park, across the main road.",
+          b8: "Directly <strong>opposite</strong> the parkland on the southern side of the boulevard, a retail terrace has replaced former cottages."
+        },
+        {
+          id: "adjacent",
+          label: "ADJACENT TO & Immediate Vicinity",
+          color: "var(--up)",
+          formula: "SHARING A SIDE: adjacent to [X]  (never omit 'to')\nCLOSE NEARBY:   in the immediate vicinity of [X]",
+          nuance: "<strong>Adjacent to</strong> describes two structures touching or immediately beside each other without a major divider between them; <strong>in the immediate vicinity of</strong> describes close surrounding features.",
+          valid: "A café has been added <strong>adjacent to</strong> the library.<br><strong>In the immediate vicinity of</strong> the foyer, seating was added.",
+          invalid: "A café has been added <strong>adjacent</strong> the library.<br>The shops across the highway are <strong>adjacent to</strong> the park.",
+          b6: "A café has been built <strong>next to</strong> the library entrance.",
+          b7: "A café has been added <strong>adjacent to</strong> the main entrance.",
+          b8: "<strong>In the immediate vicinity of</strong> the foyer, a café now sits <strong>directly adjacent to</strong> the children's play area."
+        },
+        {
+          id: "flanked-bordered",
+          label: "FLANKED BY vs. BORDERED BY",
+          color: "var(--neutral)",
+          formula: "BOTH SIDES:  flanked (on either side) by [X and Y]\nSINGLE EDGE: bordered to the [compass] by [X]  |  bordered along its [compass] edge by [X]",
+          nuance: "Reserve <strong>flanked by</strong> strictly for features standing on <em>both sides</em> of a central path, road, or building. Use <strong>bordered to the north by</strong> when a river, railway, or forest forms one outer edge.",
+          valid: "The site is <strong>bordered to the north by</strong> a river, while the walkway is <strong>flanked by</strong> trees.",
+          invalid: "The site is <strong>flanked to the north by</strong> a river (one edge only = bordered).",
+          b6: "There is a river on the north side of the area, and there are trees on both sides of the path.",
+          b7: "The site is <strong>bordered to the north by</strong> a river, while the walkway is <strong>flanked by</strong> trees.",
+          b8: "<strong>Bordered along its northern edge by</strong> a river, the central avenue is <strong>flanked on either side by</strong> terraced housing."
+        },
+        {
+          id: "bisected",
+          label: "BISECTED BY (Linear Divider)",
+          color: "var(--warn)",
+          formula: "PASSIVE: [Area] is bisected (horizontally / east–west) by [road / river / railway]\nACTIVE:  [road / railway] running east–west through [Area]",
+          nuance: "<strong>Bisected by</strong> means cut cleanly into two halves by a linear corridor (arterial road, railway track, or river). Avoid using it for a road running along an outer perimeter.",
+          valid: "The town is <strong>bisected by</strong> a main road running from west to east.",
+          invalid: "The town is <strong>bisected by</strong> a river along its northern edge (use <em>bordered</em>).",
+          b6: "A main road <strong>goes through the middle of</strong> the village from west to east.",
+          b7: "The village is <strong>bisected by</strong> a main road running from west to east.",
+          b8: "<strong>Bisected horizontally by</strong> an east–west arterial road, the town separates cleanly into northern residential and southern commercial halves."
+        },
+        {
+          id: "corners",
+          label: "Compound Corners & Perimeters",
+          color: "var(--down)",
+          formula: "CORNER:    in the [northwestern / southwestern / northeastern / southeastern] corner of [Area]\nEDGE:      along the [southern / eastern] edge / perimeter",
+          nuance: "Compound compass adjectives (<strong>northwestern, southwestern</strong>) pinpoint map corners far more cleanly than vague labels like <em>top-left</em> or <em>bottom-right</em> (never use screen directions in IELTS maps!).",
+          valid: "The entrance has been relocated to <strong>the southwestern corner</strong> of the park.",
+          invalid: "The entrance was moved to <strong>the bottom-left side</strong> of the picture.",
+          b6: "The entrance was moved to <strong>the southwest corner</strong> of the park.",
+          b7: "The entrance has been relocated to <strong>the southwestern corner</strong> of the park.",
+          b8: "Access has been shifted to <strong>the southwestern perimeter</strong>, directly <strong>adjacent to</strong> the newly built reception hall."
+        }
+      ];
+
+      const spatialChips = document.getElementById("spatialChips");
+      const spatialSvg = document.getElementById("spatialSvg");
+      const spatialFormula = document.getElementById("spatialFormula");
+      const spatialNuance = document.getElementById("spatialNuance");
+      const spatialPairs = document.getElementById("spatialPairs");
+      const spatialBands = document.getElementById("spatialBands");
+
+      let activeSpatial = SPATIAL_RULES[0];
+
+      function drawSpatialSVG(ruleId) {
+        const hi = (id) => ruleId === id;
+        const dim = (id) => (ruleId === id ? 1 : 0.42);
+
+        spatialSvg.innerHTML = `
+          <!-- Outer background (External Area) -->
+          <rect x="0" y="0" width="520" height="355" rx="8" fill="var(--map-outside)" />
+
+          <!-- Northern River (Bordering the site to the north) -->
+          <g class="hotspot" data-rule="flanked-bordered" opacity="${hi("flanked-bordered") || hi("in-vs-to") ? 1 : 0.55}">
+            <path d="M 0 64 Q 130 50, 260 64 T 520 60 L 520 84 Q 390 88, 260 84 T 0 84 Z" fill="var(--map-water)" stroke="${hi("flanked-bordered") ? "var(--neutral)" : "var(--map-water-stroke)"}" stroke-width="${hi("flanked-bordered") ? 2.6 : 1.3}" />
+            <text x="195" y="76" fill="var(--text)" font-size="10.5" font-weight="750" font-family="var(--font-sans)">RIVER (borders northern edge)</text>
+          </g>
+
+          <!-- External Northern Farmland (TO the north of the town boundary / river) -->
+          <g class="hotspot" data-rule="in-vs-to" opacity="${dim("in-vs-to")}">
+            <rect x="34" y="12" width="198" height="36" rx="6" fill="${hi("in-vs-to") ? "var(--accent-soft)" : "var(--map-park)"}" stroke="${hi("in-vs-to") ? "var(--accent)" : "var(--map-park-stroke)"}" stroke-width="${hi("in-vs-to") ? 2.4 : 1.2}" />
+            <text x="133" y="29" text-anchor="middle" fill="${hi("in-vs-to") ? "var(--accent-text)" : "var(--text)"}" font-size="10.5" font-weight="800">FARMLAND (OUTSIDE)</text>
+            <text x="133" y="42" text-anchor="middle" fill="var(--text-secondary)" font-size="9.2" font-family="var(--font-mono)">TO the north of the town/river</text>
+          </g>
+
+          <!-- Compass Rose -->
+          <g transform="translate(474, 34)">
+            <circle cx="0" cy="0" r="22" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <polygon points="0,-16 -4,-4 4,-4" fill="var(--accent)" />
+            <polygon points="0,16 -4,4 4,4" fill="var(--text-muted)" />
+            <line x1="-12" y1="0" x2="12" y2="0" stroke="var(--text-muted)" stroke-width="1.2" />
+            <text x="0" y="-18" text-anchor="middle" fill="var(--accent-text)" font-size="9" font-weight="800">N</text>
+            <text x="16" y="3" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="700">E</text>
+            <text x="-16" y="3" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="700">W</text>
+            <text x="0" y="25" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="700">S</text>
+          </g>
+
+          <!-- Town Boundary Box (Dashed) -->
+          <rect x="32" y="92" width="442" height="246" rx="10" fill="var(--map-land)" stroke="${hi("in-vs-to") || hi("corners") ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${hi("in-vs-to") ? 2.5 : 1.8}" stroke-dasharray="7 5" />
+          <text x="44" y="108" fill="var(--text-muted)" font-size="9.8" font-weight="750" font-family="var(--font-mono)">TOWN BOUNDARY (Internal = IN)</text>
+
+          <!-- Arterial Road (Bisecting East-West) -->
+          <g class="hotspot" data-rule="bisected" opacity="${hi("bisected") || hi("opposite-vs-infront") ? 1 : 0.68}">
+            <rect x="12" y="198" width="496" height="32" fill="var(--map-road)" stroke="${hi("bisected") ? "var(--warn)" : "none"}" stroke-width="${hi("bisected") ? 2.4 : 0}" />
+            <line x1="16" y1="214" x2="504" y2="214" stroke="var(--map-road-line)" stroke-width="1.8" stroke-dasharray="10 8" />
+            <text x="255" y="218" text-anchor="middle" fill="var(--text)" font-size="10.2" font-weight="800" font-family="var(--font-sans)">EAST–WEST ARTERIAL ROAD (bisects town)</text>
+          </g>
+
+          <!-- Eastern School (IN the east of town, TO the north of main road) -->
+          <g class="hotspot" data-rule="in-vs-to" opacity="${dim("in-vs-to")}">
+            <rect x="352" y="114" width="108" height="62" rx="7" fill="${hi("in-vs-to") ? "var(--accent-soft)" : "var(--map-bldg)"}" stroke="${hi("in-vs-to") ? "var(--accent)" : "var(--map-bldg-stroke)"}" stroke-width="${hi("in-vs-to") ? 2.4 : 1.4}" />
+            <text x="406" y="138" text-anchor="middle" fill="${hi("in-vs-to") ? "var(--accent-text)" : "var(--text)"}" font-size="11" font-weight="800">NEW SCHOOL</text>
+            <text x="406" y="153" text-anchor="middle" fill="var(--text-secondary)" font-size="9.2" font-family="var(--font-mono)">IN east of town</text>
+            <text x="406" y="166" text-anchor="middle" fill="var(--text-secondary)" font-size="9.2" font-family="var(--font-mono)">TO north of road</text>
+          </g>
+
+          <!-- Park (North of road, center-west) + Bus stop IN FRONT OF gate -->
+          <g class="hotspot" data-rule="opposite-vs-infront" opacity="${hi("opposite-vs-infront") ? 1 : 0.52}">
+            <rect x="52" y="118" width="118" height="64" rx="7" fill="var(--map-park)" stroke="${hi("opposite-vs-infront") ? "var(--purple)" : "var(--map-park-stroke)"}" stroke-width="${hi("opposite-vs-infront") ? 2.4 : 1.4}" />
+            <text x="111" y="147" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">PUBLIC PARK</text>
+            <text x="111" y="163" text-anchor="middle" fill="var(--text-secondary)" font-size="9">North side of road</text>
+            <!-- Same-side bus stop -->
+            <rect x="84" y="185" width="54" height="11" rx="3" fill="${hi("opposite-vs-infront") ? "var(--purple)" : "var(--text-muted)"}" />
+            <text x="111" y="193.5" text-anchor="middle" fill="#ffffff" font-size="7.6" font-weight="800">BUS STOP</text>
+          </g>
+
+          <!-- Shops OPPOSITE the Park (South side of road) -->
+          <g class="hotspot" data-rule="opposite-vs-infront" opacity="${hi("opposite-vs-infront") ? 1 : 0.52}">
+            <rect x="52" y="242" width="118" height="52" rx="7" fill="${hi("opposite-vs-infront") ? "var(--purple-soft)" : "var(--map-bldg)"}" stroke="${hi("opposite-vs-infront") ? "var(--purple)" : "var(--map-bldg-stroke)"}" stroke-width="${hi("opposite-vs-infront") ? 2.4 : 1.4}" />
+            <text x="111" y="264" text-anchor="middle" fill="${hi("opposite-vs-infront") ? "var(--purple)" : "var(--text)"}" font-size="11" font-weight="800">RETAIL SHOPS</text>
+            <text x="111" y="279" text-anchor="middle" fill="var(--text-secondary)" font-size="9.2" font-family="var(--font-mono)">OPPOSITE park</text>
+            ${hi("opposite-vs-infront") ? `
+              <line x1="111" y1="196" x2="111" y2="240" stroke="var(--purple)" stroke-width="2.4" stroke-dasharray="4 3" />
+              <text x="176" y="192" fill="var(--purple)" font-size="9.2" font-weight="800">← IN FRONT OF gate (same side)</text>
+              <text x="176" y="238" fill="var(--purple)" font-size="9.2" font-weight="800">← OPPOSITE (across road)</text>
+            ` : ""}
+          </g>
+
+          <!-- Walkway Flanked by Trees (Center North) -->
+          <g class="hotspot" data-rule="flanked-bordered" opacity="${dim("flanked-bordered")}">
+            <rect x="242" y="102" width="24" height="90" rx="4" fill="var(--surface-alt)" stroke="${hi("flanked-bordered") ? "var(--neutral)" : "var(--border-strong)"}" stroke-width="${hi("flanked-bordered") ? 2.2 : 1.2}" />
+            <circle cx="228" cy="122" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <circle cx="228" cy="148" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <circle cx="228" cy="174" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <circle cx="280" cy="122" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <circle cx="280" cy="148" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <circle cx="280" cy="174" r="9" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.4" />
+            <text x="254" y="191" text-anchor="middle" fill="${hi("flanked-bordered") ? "var(--neutral)" : "var(--text-secondary)"}" font-size="8.8" font-weight="800">FLANKED BY TREES</text>
+          </g>
+
+          <!-- Library + Adjacent Café (South-East) -->
+          <g class="hotspot" data-rule="adjacent" opacity="${dim("adjacent")}">
+            <rect x="278" y="246" width="84" height="58" rx="6" fill="${hi("adjacent") ? "var(--up-soft)" : "var(--map-bldg)"}" stroke="${hi("adjacent") ? "var(--up)" : "var(--map-bldg-stroke)"}" stroke-width="${hi("adjacent") ? 2.2 : 1.4}" />
+            <text x="320" y="272" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">LIBRARY</text>
+            <text x="320" y="287" text-anchor="middle" fill="var(--text-secondary)" font-size="9">Main foyer</text>
+
+            <rect x="364" y="246" width="76" height="58" rx="6" fill="${hi("adjacent") ? "var(--up-soft)" : "var(--map-bldg)"}" stroke="${hi("adjacent") ? "var(--up)" : "var(--map-bldg-stroke)"}" stroke-width="${hi("adjacent") ? 2.4 : 1.4}" />
+            <text x="402" y="272" text-anchor="middle" fill="${hi("adjacent") ? "var(--up)" : "var(--text)"}" font-size="11" font-weight="800">CAFÉ</text>
+            <text x="402" y="287" text-anchor="middle" fill="var(--text-secondary)" font-size="8.8" font-family="var(--font-mono)">ADJACENT TO</text>
+            ${hi("adjacent") ? `<rect x="272" y="240" width="174" height="70" rx="10" fill="none" stroke="var(--up)" stroke-width="1.6" stroke-dasharray="4 3" class="pulse" />` : ""}
+          </g>
+
+          <!-- Southwestern Corner Entrance -->
+          <g class="hotspot" data-rule="corners" opacity="${dim("corners")}">
+            <rect x="40" y="303" width="136" height="28" rx="6" fill="${hi("corners") ? "var(--down-soft)" : "var(--surface-alt)"}" stroke="${hi("corners") ? "var(--down)" : "var(--border-strong)"}" stroke-width="${hi("corners") ? 2.2 : 1.2}" />
+            <text x="108" y="320" text-anchor="middle" fill="${hi("corners") ? "var(--down)" : "var(--text)"}" font-size="9.5" font-weight="800">SW CORNER ENTRANCE</text>
+          </g>
+        `;
+
+        spatialSvg.querySelectorAll(".hotspot").forEach((el) => {
+          el.addEventListener("click", () => {
+            const match = SPATIAL_RULES.find((r) => r.id === el.dataset.rule);
+            if (match) renderSpatial(match);
+          });
+        });
+      }
+
+      function renderSpatial(rule) {
+        activeSpatial = rule;
+        spatialChips.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.id === rule.id);
+          c.setAttribute("aria-selected", c.dataset.id === rule.id ? "true" : "false");
+        });
+
+        drawSpatialSVG(rule.id);
+        spatialFormula.textContent = rule.formula;
+        spatialNuance.innerHTML = rule.nuance;
+        spatialPairs.innerHTML = `
+          <div class="syntax-card valid"><div class="syntax-head">✓ Accurate Spatial Usage</div><div>${rule.valid}</div></div>
+          <div class="syntax-card invalid"><div class="syntax-head">✗ Band-Capping Error</div><div>${rule.invalid}</div></div>
+        `;
+        spatialBands.innerHTML = `
+          <div class="band-row b6"><span class="band-tag">Band 6 · Functional</span><div>${rule.b6}</div></div>
+          <div class="band-row b7"><span class="band-tag">Band 7 · Flexible</span><div>${rule.b7}</div></div>
+          <div class="band-row b8"><span class="band-tag">Band 8–9 · Precise Academic</span><div>${rule.b8}</div></div>
+        `;
+      }
+
+      SPATIAL_RULES.forEach((r) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.dataset.id = r.id;
+        btn.setAttribute("role", "option");
+        btn.innerHTML = `<span class="dot" style="background:${r.color}"></span>${r.label}`;
+        btn.addEventListener("click", () => renderSpatial(r));
+        spatialChips.appendChild(btn);
+      });
+      renderSpatial(SPATIAL_RULES[0]);
+
+      /* === MODE 2 DATA: 7 REDEVELOPMENT ACTIONS + TENSE ENGINE === */
+      const ACTIONS = [
+        {
+          id: "addition",
+          label: "Addition",
+          color: "var(--up)",
+          verbs: ["be constructed", "be erected", "be installed", "be introduced"],
+          pattern: "[New Feature] + [TENSE AUX] + constructed / installed / introduced + in/on [location]",
+          nuance: "<strong>Constructed / erected</strong> fit buildings and bridges; <strong>installed</strong> fits equipment, seating, or roundabouts; <strong>introduced</strong> fits amenities, bus routes, or pedestrian zones.",
+          trap: "<strong>Verb-Noun Collocation:</strong> Never write <em>built a pedestrian zone</em> or <em>erected a bus route</em>—use <strong>introduced</strong> for services/zones and <strong>constructed</strong> for physical structures.",
+          tenseExamples: {
+            past: {
+              b6: "Planners <strong>built</strong> a new bridge over the river and <strong>added</strong> a roundabout.",
+              b7: "A new bridge <strong>was constructed</strong> over the river, and a secondary roundabout <strong>was installed</strong>.",
+              b8: "Connectivity <strong>was enhanced</strong> through the <strong>construction of</strong> a northern river bridge and the <strong>installation of</strong> a secondary roundabout."
+            },
+            present: {
+              b6: "Planners <strong>have built</strong> a new bridge over the river and <strong>added</strong> a roundabout.",
+              b7: "A new bridge <strong>has been constructed</strong> over the river, and a secondary roundabout <strong>has been installed</strong>.",
+              b8: "Connectivity <strong>has been enhanced</strong> through the <strong>construction of</strong> a northern river bridge and the <strong>installation of</strong> a secondary roundabout."
+            },
+            future: {
+              b6: "Planners <strong>will build</strong> a new bridge and <strong>add</strong> a roundabout.",
+              b7: "A new bridge <strong>will be constructed</strong> over the river, and a roundabout <strong>will be added</strong>.",
+              b8: "Connectivity <strong>will be enhanced</strong> through the <strong>construction of</strong> a northern river bridge and the <strong>installation of</strong> a secondary roundabout."
+            }
+          }
+        },
+        {
+          id: "demolition",
+          label: "Demolition",
+          color: "var(--down)",
+          verbs: ["be demolished", "be knocked down", "be cleared", "be felled"],
+          pattern: "[Buildings] + [TENSE AUX] + demolished  |  [Trees/Woodland] + [TENSE AUX] + cleared / felled",
+          nuance: "<strong>Demolished / knocked down</strong> apply strictly to <em>buildings</em>; <strong>cleared / felled</strong> apply strictly to <em>trees, woodland, or orchards</em>.",
+          trap: "<strong>Band-Capping Trap:</strong> Never write <em>the trees were demolished</em> or <em>the factories were felled</em>—mismatching demolition verbs caps Lexical Resource.",
+          tenseExamples: {
+            past: {
+              b6: "All the factories <strong>were removed</strong>, and the northern trees <strong>were cut down</strong>.",
+              b7: "The factories <strong>were demolished</strong>, while the northern woodland <strong>was cleared</strong>.",
+              b8: "Existing industrial units <strong>underwent demolition</strong>, accompanied by the <strong>clearance of</strong> adjacent woodland."
+            },
+            present: {
+              b6: "All the factories <strong>have been removed</strong>, and the northern trees <strong>have been cut down</strong>.",
+              b7: "The factories <strong>have been demolished</strong>, while the northern woodland <strong>has been cleared</strong>.",
+              b8: "Former industrial units <strong>have been demolished</strong>, accompanied by the <strong>clearance of</strong> adjacent woodland."
+            },
+            future: {
+              b6: "All the factories <strong>will be removed</strong>, and the trees <strong>will be cut down</strong>.",
+              b7: "The factories <strong>will be demolished</strong>, while the northern woodland <strong>will be cleared</strong>.",
+              b8: "Existing industrial units <strong>are slated for demolition</strong>, accompanied by the <strong>clearance of</strong> adjacent woodland."
+            }
+          }
+        },
+        {
+          id: "replacement",
+          label: "Replacement",
+          color: "var(--warn)",
+          verbs: ["be replaced by", "give way to", "be torn down to make way for"],
+          pattern: "[OLD] + [TENSE AUX] + replaced by [NEW]  |  [OLD] + give way to + [NEW]",
+          nuance: "Maintain exact directionality: <strong>Old</strong> gives way to <strong>New</strong>; <strong>Old</strong> is demolished to make way for <strong>New</strong>. Never reverse the subject and object.",
+          trap: "<strong>Directionality Trap:</strong> Writing <em>a hotel gave way to the old warehouse</em> reverses chronology completely and damages Task Achievement accuracy.",
+          tenseExamples: {
+            past: {
+              b6: "The old warehouse <strong>was knocked down</strong>, and a hotel <strong>was built</strong> in its place.",
+              b7: "The former warehouse <strong>was demolished to make way for</strong> a multi-story hotel.",
+              b8: "On the waterfront, derelict warehouses <strong>gave way to</strong> a boutique hotel and pedestrian promenade."
+            },
+            present: {
+              b6: "The old warehouse <strong>has been knocked down</strong>, and a hotel <strong>has been built</strong> in its place.",
+              b7: "The former warehouse <strong>has been demolished to make way for</strong> a multi-story hotel.",
+              b8: "On the waterfront, derelict warehouses <strong>have given way to</strong> a boutique hotel and pedestrian promenade."
+            },
+            future: {
+              b6: "The factories around the roundabout <strong>will be knocked down</strong>, and houses <strong>will be built</strong> there.",
+              b7: "Existing factories around the roundabout <strong>will be demolished to make way for</strong> residential housing.",
+              b8: "Industrial units encircling the central roundabout <strong>are slated to give way to</strong> residential estates."
+            }
+          }
+        },
+        {
+          id: "conversion",
+          label: "Conversion",
+          color: "var(--purple)",
+          verbs: ["be converted into", "be transformed into", "be repurposed as", "be pedestrianized"],
+          pattern: "[Existing Structure] + [TENSE AUX] + converted into [New Use] / repurposed as [New Use]",
+          nuance: "Use conversion verbs <strong>only</strong> when the original building footprint or street remains intact while changing function (castle → museum; road → pedestrian zone).",
+          trap: "<strong>Accuracy Trap:</strong> If the map shows a building completely erased and a different shape built over it, use <em>replaced by</em>—not <em>converted into</em>.",
+          tenseExamples: {
+            past: {
+              b6: "The old castle <strong>was changed into</strong> a museum.",
+              b7: "The historic castle <strong>was converted into</strong> a public museum.",
+              b8: "Rather than being demolished, the disused castle <strong>was repurposed as</strong> a heritage museum, while the main street <strong>was pedestrianized</strong>."
+            },
+            present: {
+              b6: "The old castle <strong>has been changed into</strong> a museum.",
+              b7: "The historic castle <strong>has been converted into</strong> a public museum.",
+              b8: "Rather than being demolished, the disused castle <strong>has been repurposed as</strong> a heritage museum, while the main street <strong>has been pedestrianized</strong>."
+            },
+            future: {
+              b6: "The old castle <strong>will be changed into</strong> a museum.",
+              b7: "The historic castle <strong>is set to be converted into</strong> a public museum.",
+              b8: "Rather than facing demolition, the disused castle <strong>is slated to be repurposed as</strong> a heritage museum alongside the pedestrianization of the main street."
+            }
+          }
+        },
+        {
+          id: "expansion",
+          label: "Expansion",
+          color: "var(--accent)",
+          verbs: ["be expanded", "be extended", "be enlarged", "be widened", "be lengthened"],
+          pattern: "[Area/Facility] + [TENSE AUX] + expanded / extended (westward)  |  [Road] + widened / lengthened",
+          nuance: "<strong>Expanded / enlarged</strong> fit capacity or total area (car park, school); <strong>extended</strong> fits wings, piers, or rail lines; <strong>widened</strong> (width) vs. <strong>lengthened</strong> (length) fit roads and runways.",
+          trap: "<strong>Uncountable Subject Trap:</strong> <em>Housing</em> is uncountable—write <strong>housing has been expanded</strong> (singular), never <em>housings have been expanded</em>.",
+          tenseExamples: {
+            past: {
+              b6: "The school <strong>was made bigger</strong>, and the road <strong>was made wider</strong>.",
+              b7: "The school <strong>was extended</strong> eastward, and the main road <strong>was widened</strong>.",
+              b8: "Redevelopment incorporated <strong>a westward expansion</strong> of residential zoning alongside the <strong>extension of</strong> the harbor's southern pier."
+            },
+            present: {
+              b6: "The school <strong>has been made bigger</strong>, and the road <strong>has been made wider</strong>.",
+              b7: "The school <strong>has been extended</strong> eastward, and the main road <strong>has been widened</strong>.",
+              b8: "Recent upgrades have delivered <strong>a westward expansion</strong> of residential zoning alongside the <strong>extension of</strong> the harbor's southern pier."
+            },
+            future: {
+              b6: "The school <strong>will be made bigger</strong>, and the road <strong>will be made longer</strong>.",
+              b7: "The school <strong>will be extended</strong> eastward, and the main road <strong>will be widened</strong>.",
+              b8: "Plans incorporate <strong>a westward expansion</strong> of residential zoning alongside the <strong>extension of</strong> the harbor's southern pier."
+            }
+          }
+        },
+        {
+          id: "shrinkage",
+          label: "Shrinkage",
+          color: "var(--warn)",
+          verbs: ["be reduced in size", "be scaled back", "be narrowed", "be shortened"],
+          pattern: "[Park / Farmland] + [TENSE AUX] + reduced in size / scaled back + to accommodate [New Feature]",
+          nuance: "Accurate academic vocabulary when parkland, farmland, or parking areas shrink visibly without disappearing altogether.",
+          trap: "<strong>Overstatement Trap:</strong> Do not write <em>the park was removed</em> if a smaller portion of green space still remains on the second map.",
+          tenseExamples: {
+            past: {
+              b6: "The park <strong>became smaller</strong> to leave room for new houses.",
+              b7: "The public park <strong>was reduced in size</strong> to accommodate new housing.",
+              b8: "Public green space <strong>was scaled back</strong> along its western edge to free land for residential plots."
+            },
+            present: {
+              b6: "The park <strong>has become smaller</strong> to leave room for new houses.",
+              b7: "The public park <strong>has been reduced in size</strong> to accommodate new housing.",
+              b8: "Public green space <strong>has been scaled back</strong> along its western edge to free land for residential plots."
+            },
+            future: {
+              b6: "The park <strong>will become smaller</strong> to leave room for new houses.",
+              b7: "The public park <strong>will be reduced in size</strong> to accommodate new housing.",
+              b8: "Public green space <strong>will be scaled back</strong> along its western edge to free land for residential plots."
+            }
+          }
+        },
+        {
+          id: "preservation",
+          label: "Preservation & Relocation",
+          color: "var(--neutral)",
+          verbs: ["remain intact", "remain untouched", "be retained", "be relocated to", "be realigned"],
+          pattern: "[Landmark] + remain intact / be retained  |  [Facility] + be relocated from [A] to [B]",
+          nuance: "Examiners explicitly reward noting <strong>unchanged</strong> landmarks as comparative anchors. Use <strong>relocated</strong> for intact buildings/depots moved elsewhere and <strong>realigned</strong> for shifted road/track routes.",
+          trap: "<strong>Tense Trap:</strong> <em>Remain intact</em> is active/intransitive—never write <em>was remained intact</em> or <em>has been remained unchanged</em>.",
+          tenseExamples: {
+            past: {
+              b6: "The shops in the south <strong>did not change</strong>, and the bus depot <strong>was moved</strong> east.",
+              b7: "The southern retail strip <strong>remained unchanged</strong>, while the bus depot <strong>was relocated to</strong> the eastern ring road.",
+              b8: "Amid sweeping northern modernization, the southern retail parade <strong>was retained intact</strong>, whereas the bus depot <strong>was relocated</strong> to the eastern perimeter."
+            },
+            present: {
+              b6: "The shops in the south <strong>have not changed</strong>, and the bus depot <strong>has been moved</strong> east.",
+              b7: "The southern retail strip <strong>has remained unchanged</strong>, while the bus depot <strong>has been relocated to</strong> the eastern ring road.",
+              b8: "Amid sweeping northern modernization, the southern retail parade <strong>has been retained intact</strong>, whereas the bus depot <strong>has been relocated</strong> from the square to the eastern ring road."
+            },
+            future: {
+              b6: "The shops in the south <strong>will not change</strong>, and existing housing <strong>will be moved</strong> south.",
+              b7: "The southern retail strip <strong>will remain unchanged</strong>, while existing housing <strong>will be relocated to</strong> the southern side of the road.",
+              b8: "Amid sweeping northern modernization, the southern retail parade <strong>will be retained intact</strong>, while existing housing <strong>is set to be relocated</strong> south of the dual carriageway."
+            }
+          }
+        }
+      ];
+
+      const tenseSeg = document.getElementById("tenseSeg");
+      const stageSeg = document.getElementById("stageSeg");
+      const actionChips = document.getElementById("actionChips");
+      const redevSvg = document.getElementById("redevSvg");
+      const redevMapLabel = document.getElementById("redevMapLabel");
+      const redevTenseHint = document.getElementById("redevTenseHint");
+      const actionPills = document.getElementById("actionPills");
+      const actionPattern = document.getElementById("actionPattern");
+      const actionNuance = document.getElementById("actionNuance");
+      const actionTrap = document.getElementById("actionTrap");
+      const actionBands = document.getElementById("actionBands");
+
+      let curTense = "future";
+      let curStage = "after";
+      let curAction = ACTIONS[0];
+
+      function drawRedevSVG() {
+        const isAfter = curStage === "after";
+        const aId = curAction.id;
+        const ring = (id) => (aId === id ? 2.6 : 1.3);
+        const op = (id) => (aId === id ? 1 : 0.45);
+
+        const dateTag = curTense === "past" ? (isAfter ? "2010" : "1990")
+          : curTense === "present" ? (isAfter ? "Present" : "1995")
+          : (isAfter ? "2035 Proposed Plan" : "Present Layout");
+
+        redevMapLabel.textContent = `${isAfter ? "Redeveloped Plan" : "Original Layout"} (${dateTag}) — Highlighting: ${curAction.label}`;
+        redevTenseHint.innerHTML = curTense === "past"
+          ? "Required Tense: <strong>Past Simple Passive / Active</strong>"
+          : curTense === "present"
+          ? "Required Tense: <strong>Present Perfect Passive / Active</strong>"
+          : "Required Tense: <strong>Future / Predictive Passive</strong> (<em>will be / is slated to</em>)";
+
+        redevSvg.innerHTML = `
+          <rect x="0" y="0" width="500" height="320" rx="8" fill="var(--map-land)" />
+
+          <!-- Northern River -->
+          <path d="M 0 68 Q 140 56, 250 68 T 500 64 L 500 84 Q 360 88, 250 84 T 0 84 Z" fill="var(--map-water)" stroke="var(--map-water-stroke)" stroke-width="1.3" />
+          <text x="115" y="77" fill="var(--text)" font-size="9.5" font-weight="750">NORTHERN RIVER</text>
+
+          <!-- North of River: Farmland -> Bridge + New Housing (Addition) -->
+          <g opacity="${op("addition")}">
+            ${!isAfter ? `
+              <rect x="28" y="14" width="444" height="40" rx="6" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="${ring("addition")}" />
+              <text x="250" y="38" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="750">OPEN FARMLAND (To the north of the river)</text>
+            ` : `
+              <rect x="28" y="14" width="170" height="40" rx="6" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.2" />
+              <text x="113" y="38" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="700">Farmland</text>
+              <rect x="215" y="14" width="256" height="40" rx="6" fill="var(--up-soft)" stroke="var(--up)" stroke-width="${ring("addition")}" />
+              <text x="343" y="38" text-anchor="middle" fill="var(--up)" font-size="10.5" font-weight="800">+ NEW NORTHERN HOUSING</text>
+              <!-- Bridge -->
+              <rect x="256" y="54" width="26" height="42" rx="3" fill="var(--up-soft)" stroke="var(--up)" stroke-width="${ring("addition")}" />
+              <text x="269" y="79" text-anchor="middle" fill="var(--up)" font-size="8.2" font-weight="800">BRIDGE</text>
+            `}
+          </g>
+
+          <!-- Main East-West Road + Roundabout -->
+          <rect x="0" y="166" width="500" height="22" fill="var(--map-road)" />
+          <circle cx="269" cy="177" r="18" fill="var(--map-road)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <circle cx="269" cy="177" r="7" fill="var(--map-land)" />
+
+          <!-- Woodland (Northwest inside) -> Cleared (Demolition) -->
+          <g opacity="${op("demolition")}">
+            ${!isAfter ? `
+              <rect x="24" y="96" width="106" height="58" rx="6" fill="var(--map-park)" stroke="${aId === "demolition" ? "var(--down)" : "var(--map-park-stroke)"}" stroke-width="${ring("demolition")}" />
+              <text x="77" y="122" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="800">WOODLAND</text>
+              <text x="77" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.6">(to be cleared)</text>
+            ` : `
+              <rect x="24" y="96" width="106" height="58" rx="6" fill="var(--down-soft)" stroke="var(--down)" stroke-width="${ring("demolition")}" stroke-dasharray="5 3" />
+              <text x="77" y="122" text-anchor="middle" fill="var(--down)" font-size="10" font-weight="800">CLEARED SITE</text>
+              <text x="77" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.6">(woodland felled)</text>
+            `}
+          </g>
+
+          <!-- Central Factories -> Residential Estates (Replacement) -->
+          <g opacity="${op("replacement")}">
+            ${!isAfter ? `
+              <rect x="148" y="96" width="110" height="58" rx="6" fill="var(--map-bldg)" stroke="${aId === "replacement" ? "var(--warn)" : "var(--map-bldg-stroke)"}" stroke-width="${ring("replacement")}" />
+              <text x="203" y="122" text-anchor="middle" fill="var(--text)" font-size="10.2" font-weight="800">FACTORIES</text>
+              <text x="203" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.6">(industrial units)</text>
+            ` : `
+              <rect x="148" y="96" width="110" height="58" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="${ring("replacement")}" />
+              <text x="203" y="122" text-anchor="middle" fill="var(--warn)" font-size="10.2" font-weight="800">HOUSING ESTATE</text>
+              <text x="203" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.6">(replaced factories)</text>
+            `}
+          </g>
+
+          <!-- Castle -> Heritage Museum (Conversion) -->
+          <g opacity="${op("conversion")}">
+            <rect x="306" y="96" width="84" height="58" rx="6" fill="${isAfter ? "var(--purple-soft)" : "var(--map-bldg)"}" stroke="${aId === "conversion" ? "var(--purple)" : "var(--map-bldg-stroke)"}" stroke-width="${ring("conversion")}" />
+            <text x="348" y="122" text-anchor="middle" fill="${isAfter && aId === "conversion" ? "var(--purple)" : "var(--text)"}" font-size="10" font-weight="800">${isAfter ? "MUSEUM" : "OLD CASTLE"}</text>
+            <text x="348" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.5">${isAfter ? "(converted)" : "(intact shell)"}</text>
+          </g>
+
+          <!-- Eastern School (Expansion) -->
+          <g opacity="${op("expansion")}">
+            <rect x="404" y="96" width="${isAfter ? 82 : 52}" height="58" rx="6" fill="${isAfter ? "var(--accent-soft)" : "var(--map-bldg)"}" stroke="${aId === "expansion" ? "var(--accent)" : "var(--map-bldg-stroke)"}" stroke-width="${ring("expansion")}" />
+            <text x="${isAfter ? 445 : 430}" y="122" text-anchor="middle" fill="${isAfter && aId === "expansion" ? "var(--accent-text)" : "var(--text)"}" font-size="9.8" font-weight="800">SCHOOL</text>
+            <text x="${isAfter ? 445 : 430}" y="136" text-anchor="middle" fill="var(--text-secondary)" font-size="8.4">${isAfter ? "(extended →)" : "(original)"}</text>
+          </g>
+
+          <!-- South-West Park (Shrinkage) -->
+          <g opacity="${op("shrinkage")}">
+            <rect x="24" y="206" width="${isAfter ? 96 : 162}" height="88" rx="6" fill="var(--map-park)" stroke="${aId === "shrinkage" ? "var(--warn)" : "var(--map-park-stroke)"}" stroke-width="${ring("shrinkage")}" />
+            <text x="${isAfter ? 72 : 105}" y="248" text-anchor="middle" fill="var(--text)" font-size="10.2" font-weight="800">PARK</text>
+            <text x="${isAfter ? 72 : 105}" y="262" text-anchor="middle" fill="var(--text-secondary)" font-size="8.6">${isAfter ? "(scaled back)" : "(full area)"}</text>
+            ${isAfter ? `
+              <rect x="124" y="206" width="62" height="88" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.3" />
+              <text x="155" y="254" text-anchor="middle" fill="var(--warn)" font-size="8.8" font-weight="800">HOUSES</text>
+            ` : ""}
+          </g>
+
+          <!-- South-Center Retail Strip (Preserved) + Bus Depot (Relocated) -->
+          <g opacity="${op("preservation")}">
+            <rect x="210" y="216" width="124" height="70" rx="6" fill="${aId === "preservation" ? "var(--neutral-soft)" : "var(--map-bldg)"}" stroke="${aId === "preservation" ? "var(--neutral)" : "var(--map-bldg-stroke)"}" stroke-width="${ring("preservation")}" />
+            <text x="272" y="246" text-anchor="middle" fill="${aId === "preservation" ? "var(--neutral)" : "var(--text)"}" font-size="10.2" font-weight="800">RETAIL STRIP</text>
+            <text x="272" y="262" text-anchor="middle" fill="var(--text-secondary)" font-size="8.8">(retained intact)</text>
+
+            <rect x="${isAfter ? 396 : 344}" y="${isAfter ? 216 : 216}" width="84" height="70" rx="6" fill="${aId === "preservation" ? "var(--neutral-soft)" : "var(--surface-alt)"}" stroke="${aId === "preservation" ? "var(--neutral)" : "var(--border-strong)"}" stroke-width="${ring("preservation")}" stroke-dasharray="${isAfter ? "none" : "4 3"}" />
+            <text x="${isAfter ? 438 : 386}" y="246" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="800">BUS DEPOT</text>
+            <text x="${isAfter ? 438 : 386}" y="261" text-anchor="middle" fill="var(--text-secondary)" font-size="8.4">${isAfter ? "(relocated E →)" : "(old spot)"}</text>
+          </g>
+        `;
+      }
+
+      function renderAction() {
+        actionChips.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.id === curAction.id);
+          c.setAttribute("aria-selected", c.dataset.id === curAction.id ? "true" : "false");
+        });
+
+        drawRedevSVG();
+        actionPills.innerHTML = curAction.verbs.map((v) => `<span class="lex-pill">${v}</span>`).join("");
+        actionPattern.textContent = curAction.pattern;
+        actionNuance.innerHTML = curAction.nuance;
+        actionTrap.innerHTML = curAction.trap;
+
+        const ex = curAction.tenseExamples[curTense];
+        actionBands.innerHTML = `
+          <div class="band-row b6"><span class="band-tag">Band 6</span><div>${ex.b6}</div></div>
+          <div class="band-row b7"><span class="band-tag">Band 7</span><div>${ex.b7}</div></div>
+          <div class="band-row b8"><span class="band-tag">Band 8–9</span><div>${ex.b8}</div></div>
+        `;
+      }
+
+      ACTIONS.forEach((a) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.dataset.id = a.id;
+        btn.setAttribute("role", "option");
+        btn.innerHTML = `<span class="dot" style="background:${a.color}"></span>${a.label}`;
+        btn.addEventListener("click", () => {
+          curAction = a;
+          renderAction();
+        });
+        actionChips.appendChild(btn);
+      });
+
+      tenseSeg.querySelectorAll(".seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          tenseSeg.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          curTense = b.dataset.tense;
+          renderAction();
+        });
+      });
+
+      stageSeg.querySelectorAll(".seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          stageSeg.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          curStage = b.dataset.stage;
+          drawRedevSVG();
+        });
+      });
+      renderAction();
+
+      /* === MODE 3: EXAMINER MAP PRECISION CHECK (7 TRAPS) === */
+      const MAP_QUIZ = [
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-outside)" />
+            <rect x="90" y="72" width="300" height="96" rx="8" fill="var(--map-land)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="240" y="126" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">TOWN BOUNDARY</text>
+            <rect x="175" y="16" width="130" height="38" rx="6" fill="var(--map-park)" stroke="var(--up)" stroke-width="2" />
+            <text x="240" y="39" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">WOODLAND (OUTSIDE)</text>
+          `,
+          q: "The woodland lies OUTSIDE the dashed town boundary on its northern side. Which preposition is accurate?",
+          opts: [
+            "Woodland lies in the north of the town.",
+            "Woodland lies to the north of the town.",
+            "Woodland lies on the inside north of the town."
+          ],
+          correct: 1,
+          fb: "<strong>Boundary Rule (GRA &amp; LR):</strong> Use <strong>to the north of</strong> for external locations outside a boundary or landmark; reserve <strong>in the north of</strong> strictly for internal zones inside the boundary."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <rect x="155" y="18" width="170" height="44" rx="6" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.6" />
+            <text x="240" y="44" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">PUBLIC PARK</text>
+            <rect x="20" y="78" width="440" height="28" fill="var(--map-road)" />
+            <line x1="25" y1="92" x2="455" y2="92" stroke="var(--map-road-line)" stroke-width="1.6" stroke-dasharray="8 6" />
+            <text x="240" y="96" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="750">MAIN ROAD</text>
+            <rect x="155" y="122" width="170" height="44" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="2" />
+            <text x="240" y="148" text-anchor="middle" fill="var(--purple)" font-size="11.5" font-weight="800">NEW RETAIL SHOPS</text>
+          `,
+          q: "The new retail shops face the public park across the main road. Which sentence is grammatically error-free?",
+          opts: [
+            "A row of shops was built in front of the park across the road.",
+            "A row of shops was built opposite to the park.",
+            "A row of shops was built opposite the park, across the main road."
+          ],
+          correct: 2,
+          fb: "<strong>Spatial Preposition Rule:</strong> Use <strong>opposite [X]</strong> (with NO 'to') for facing across a road or river; <em>in front of</em> means directly ahead on the same side."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <rect x="44" y="52" width="145" height="80" rx="6" fill="var(--map-park)" stroke="var(--down)" stroke-width="2" stroke-dasharray="5 3" />
+            <text x="116" y="88" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">NORTHERN TREES</text>
+            <text x="116" y="106" text-anchor="middle" fill="var(--down)" font-size="9.5" font-weight="700">(removed in 2015)</text>
+            <rect x="290" y="52" width="145" height="80" rx="6" fill="var(--map-bldg)" stroke="var(--down)" stroke-width="2" stroke-dasharray="5 3" />
+            <text x="362" y="88" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">OLD FACTORIES</text>
+            <text x="362" y="106" text-anchor="middle" fill="var(--down)" font-size="9.5" font-weight="700">(removed in 2015)</text>
+          `,
+          q: "Both the northern woodland and the old factories were completely removed in 2015. Which collocation pair hits Band 8–9?",
+          opts: [
+            "The northern woodland was demolished, while the factories were felled.",
+            "The factories were demolished, while the northern woodland was cleared.",
+            "Both the factories and trees were knocked down to clear the land."
+          ],
+          correct: 1,
+          fb: "<strong>Collocation Rule (LR):</strong> Buildings are <strong>demolished / knocked down</strong>; trees, woodland, and orchards are <strong>cleared / felled</strong>."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <path d="M 20 26 L 460 26 L 460 48 L 20 48 Z" fill="var(--map-water)" stroke="var(--neutral)" stroke-width="2" />
+            <text x="240" y="41" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="800">RIVER (NORTHERN EDGE ONLY)</text>
+            <rect x="220" y="72" width="40" height="92" rx="4" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="240" y="122" text-anchor="middle" fill="var(--text)" font-size="9" font-weight="800">PATH</text>
+            <circle cx="196" cy="94" r="11" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.5" />
+            <circle cx="196" cy="140" r="11" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.5" />
+            <circle cx="284" cy="94" r="11" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.5" />
+            <circle cx="284" cy="140" r="11" fill="var(--map-park)" stroke="var(--map-park-stroke)" stroke-width="1.5" />
+          `,
+          q: "A river runs along the northern outer edge, while trees stand on BOTH sides of the central walkway. Which sentence is exact?",
+          opts: [
+            "The site is flanked to the north by a river, while the walkway is bordered by trees.",
+            "The site is bordered to the north by a river, while the walkway is flanked on either side by trees.",
+            "The site is bisected along its northern edge by a river."
+          ],
+          correct: 1,
+          fb: "<strong>Spatial Precision (LR):</strong> Use <strong>bordered to the [compass] by</strong> for one outer edge, <strong>flanked by</strong> for features on both sides, and <strong>bisected by</strong> only when a feature cuts through the interior."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <rect x="65" y="48" width="130" height="86" rx="8" fill="var(--map-bldg)" stroke="var(--purple)" stroke-width="2" />
+            <text x="130" y="86" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">1995: CASTLE</text>
+            <text x="130" y="104" text-anchor="middle" fill="var(--text-secondary)" font-size="9">(same walls kept)</text>
+            <text x="240" y="96" text-anchor="middle" fill="var(--purple)" font-size="20" font-weight="800">→</text>
+            <rect x="285" y="48" width="130" height="86" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="2" />
+            <text x="350" y="86" text-anchor="middle" fill="var(--purple)" font-size="11" font-weight="800">NOW: MUSEUM</text>
+            <text x="350" y="104" text-anchor="middle" fill="var(--text-secondary)" font-size="9">(new interior use)</text>
+          `,
+          q: "Two maps show 1995 vs. Present: the stone castle remains structurally intact but now operates as a public museum. Choose the best Band 8–9 sentence.",
+          opts: [
+            "The old castle was demolished to make way for a museum.",
+            "Rather than being demolished, the historic castle has been repurposed as a public museum.",
+            "The historic castle is converted into a museum since 1995."
+          ],
+          correct: 1,
+          fb: "<strong>Conversion + Tense Rule:</strong> Past-to-Present maps require <strong>Present Perfect Passive</strong> (<em>has been repurposed / converted into</em>). Keep conversion strictly for intact footprints changing function."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <rect x="60" y="34" width="360" height="118" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.6" />
+            <rect x="40" y="82" width="400" height="24" fill="var(--map-road)" stroke="var(--warn)" stroke-width="2" />
+            <text x="240" y="98" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="800">EAST–WEST ARTERIAL ROAD</text>
+            <text x="240" y="62" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="700">Northern Residential Half</text>
+            <text x="240" y="132" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="700">Southern Commercial Half</text>
+          `,
+          q: "An east–west arterial road cuts directly through the middle of the town, separating northern and southern halves. Which sentence expresses this most concisely?",
+          opts: [
+            "Bisected horizontally by an east–west arterial road, the town separates cleanly into northern residential and southern commercial halves.",
+            "The town has a road in the middle from the left side to the right side.",
+            "The town is adjacent to an east–west arterial road."
+          ],
+          correct: 0,
+          fb: "<strong>Band 8–9 Syntax (LR &amp; GRA):</strong> A fronted passive participle with <strong>bisected by</strong> avoids informal screen directions (<em>left/right</em>) and compresses spatial layout smoothly."
+        },
+        {
+          svg: `
+            <rect x="0" y="0" width="480" height="185" rx="6" fill="var(--map-land)" />
+            <rect x="130" y="48" width="220" height="86" rx="8" fill="var(--neutral-soft)" stroke="var(--neutral)" stroke-width="2" />
+            <text x="240" y="85" text-anchor="middle" fill="var(--neutral)" font-size="11.5" font-weight="800">SOUTHERN RETAIL STRIP</text>
+            <text x="240" y="106" text-anchor="middle" fill="var(--text-secondary)" font-size="10">1995 Layout = Identical in 2015 Layout</text>
+          `,
+          q: "In a Past-to-Past map pair (1995 → 2015), the southern retail strip shows zero alteration. Which phrasing avoids passive/tense errors?",
+          opts: [
+            "The southern retail strip was remained untouched between 1995 and 2015.",
+            "The southern retail strip has been retained intact between 1995 and 2015.",
+            "Amid sweeping northern modernization, the southern retail strip remained intact throughout the period."
+          ],
+          correct: 2,
+          fb: "<strong>Intransitive + Tense Rule (GRA):</strong> <em>Remain</em> is intransitive (never <em>was remained</em>), and a closed past period (1995–2015) requires <strong>Past Simple</strong> (<em>remained intact / was retained intact</em>), not Present Perfect."
+        }
+      ];
+
+      let qIdx = 0, qScore = 0, qAns = 0;
+      const quizCounter = document.getElementById("quizCounter");
+      const quizScore = document.getElementById("quizScore");
+      const quizSvg = document.getElementById("quizSvg");
+      const quizQ = document.getElementById("quizQ");
+      const quizOpts = document.getElementById("quizOpts");
+      const quizFb = document.getElementById("quizFb");
+      const quizNext = document.getElementById("quizNext");
+
+      function renderQuiz() {
+        const item = MAP_QUIZ[qIdx];
+        quizCounter.textContent = `Trap ${qIdx + 1} of ${MAP_QUIZ.length}`;
+        quizScore.textContent = `Score: ${qScore} / ${qAns}`;
+        quizSvg.innerHTML = item.svg;
+        quizQ.textContent = item.q;
+        quizFb.className = "quiz-feedback";
+        quizFb.innerHTML = "";
+        quizNext.style.display = "none";
+        quizNext.textContent = qIdx === MAP_QUIZ.length - 1 ? "Restart Check ↻" : "Next Trap →";
+
+        quizOpts.innerHTML = "";
+        item.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            qAns++;
+            const ok = i === item.correct;
+            if (ok) qScore++;
+            quizScore.textContent = `Score: ${qScore} / ${qAns}`;
+            quizOpts.querySelectorAll(".quiz-opt").forEach((b, bi) => {
+              b.disabled = true;
+              if (bi === item.correct) b.classList.add("correct");
+              else if (bi === i && !ok) b.classList.add("wrong");
+            });
+            quizFb.innerHTML = (ok ? "✅ " : "❌ ") + item.fb;
+            quizFb.classList.add("show");
+            quizNext.style.display = "inline-block";
+          });
+          quizOpts.appendChild(btn);
+        });
+      }
+
+      quizNext.addEventListener("click", () => {
+        if (qIdx === MAP_QUIZ.length - 1) { qIdx = 0; qScore = 0; qAns = 0; }
+        else { qIdx++; }
+        renderQuiz();
+      });
+      renderQuiz();
+
+      /* === MODE TABS === */
+      const tabs = document.querySelectorAll(".mode-tab");
+      const panels = {
+        blueprint: document.getElementById("panel-blueprint"),
+        redev: document.getElementById("panel-redev"),
+        quiz: document.getElementById("panel-quiz")
+      };
+
+      tabs.forEach((t) => {
+        t.addEventListener("click", () => {
+          const mode = t.dataset.mode;
+          tabs.forEach((x) => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+          Object.keys(panels).forEach((k) => panels[k].classList.toggle("active", k === mode));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
