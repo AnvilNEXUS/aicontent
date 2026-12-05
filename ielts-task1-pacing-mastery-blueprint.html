@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20-Minute 4-Paragraph Blueprint &amp; 17-Point IELTS Learning Studio Mastery Track</title>
+  <style>
+    :root {
+      --bg-page: #f4f2ec;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8f7f3;
+      --bg-inset: #f1efe8;
+      --border-card: #e2dfd5;
+      --border-strong: #c9c4b5;
+      --text-primary: #181e26;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --grid-line: #e5e7eb;
+      --axis-line: #64748b;
+      --accent-primary: #0f172a;
+      --accent-contrast: #ffffff;
+
+      /* Phase & Studio semantic palette (Light) */
+      --c-intro: #2563eb;
+      --c-overview: #0d9488;
+      --c-body1: #7c3aed;
+      --c-body2: #b45309;
+      --c-audit: #be123c;
+
+      --c-tab1: #2E83A6;
+      --c-tab2: #059669;
+      --c-tab3: #6366f1;
+      --c-tab4: #e11d48;
+      --c-tab5: #0f172a;
+
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --emerald-text: #065f46;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --rose-text: #9f1239;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --indigo-text: #3730a3;
+
+      --shadow-card: 0 4px 20px -6px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --ring-focus: rgba(46, 131, 166, 0.32);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0c1017;
+      --bg-card: #131924;
+      --bg-subtle: #192231;
+      --bg-inset: #1e293b;
+      --border-card: #263244;
+      --border-strong: #3b4b63;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --grid-line: #233044;
+      --axis-line: #64748b;
+      --accent-primary: #e2b857;
+      --accent-contrast: #0c1017;
+
+      /* Phase & Studio semantic palette (Dark) */
+      --c-intro: #60a5fa;
+      --c-overview: #2dd4bf;
+      --c-body1: #a78bfa;
+      --c-body2: #fbbf24;
+      --c-audit: #fb7185;
+
+      --c-tab1: #38bdf8;
+      --c-tab2: #34d399;
+      --c-tab3: #818cf8;
+      --c-tab4: #fb7185;
+      --c-tab5: #e2b857;
+
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(52, 211, 153, 0.38);
+      --emerald-text: #6ee7b7;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --amber-text: #fcd34d;
+      --rose-bg: rgba(244, 63, 94, 0.13);
+      --rose-border: rgba(251, 113, 133, 0.38);
+      --rose-text: #fda4af;
+      --indigo-bg: rgba(99, 102, 241, 0.15);
+      --indigo-border: rgba(129, 140, 248, 0.38);
+      --indigo-text: #c7d2fe;
+
+      --shadow-card: 0 8px 30px -8px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+      --ring-focus: rgba(226, 184, 87, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 20px 16px 32px;
+      transition: background-color 0.22s ease, color 0.22s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.embed-mode {
+      padding: 6px;
+      background-color: transparent;
+    }
+
+    .blueprint-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    /* Header */
+    .bp-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-meta { flex: 1 1 560px; }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+    }
+
+    .eyebrow-badge.mastery-pill {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .eyebrow-badge.mastery-pill.complete {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .bp-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.22rem, 2.2vw, 1.56rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .bp-caption {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 830px;
+    }
+
+    .bp-caption b, .bp-caption strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+      border-color: var(--accent-primary);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Live Pacing Simulator Bar */
+    .sim-bar {
+      padding: 13px 24px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sim-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      min-width: 118px;
+      text-align: center;
+    }
+
+    .sim-scrubber {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+
+    .sim-scrubber input[type="range"] {
+      width: 100%;
+      accent-color: var(--c-overview);
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-status-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .stat-chip.sweet-spot {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .stat-chip.below-floor {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Main Dual-Track Visualization Stage */
+    .visual-stage {
+      padding: 20px 24px 14px;
+    }
+
+    .stage-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 18px 14px;
+    }
+
+    .stage-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stage-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stage-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .svg-container {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .svg-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .phase-block, .studio-block {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .phase-block:hover, .studio-block:hover {
+      filter: brightness(1.07);
+    }
+
+    /* Inspector Card: Synchronized Phase + Studio Details */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      padding: 6px 24px 20px;
+    }
+
+    @media (max-width: 840px) {
+      .inspector-grid { grid-template-columns: 1fr; }
+    }
+
+    .inspector-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .formula-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .formula-box .label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .formula-box code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-inset);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rule-list li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.48;
+    }
+
+    .rule-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .rule-list li strong {
+      color: var(--text-primary);
+    }
+
+    /* Interactive 17-Point Mastery Tracker */
+    .mastery-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mastery-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 11px;
+      padding: 10px 12px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mastery-row.highlighted {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--ring-focus);
+    }
+
+    .mastery-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mastery-row-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .tab-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mastery-row-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .round-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .round-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .round-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .round-btn.solved {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .mastery-subnote {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .mastery-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { border-color: var(--text-primary); }
+
+    /* Format-by-Format Switcher & Final 2-Minute Audit Tabs */
+    .lower-section {
+      border-top: 1px solid var(--border-card);
+      padding: 18px 24px 22px;
+      background: var(--bg-subtle);
+    }
+
+    .lower-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .lower-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .format-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .format-pill {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .format-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .format-pill.active {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+      border-color: var(--accent-primary);
+    }
+
+    .format-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .format-cards { grid-template-columns: 1fr; }
+    }
+
+    .format-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .format-card.formula {
+      background: var(--indigo-bg);
+      border-color: var(--indigo-border);
+    }
+
+    .format-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .format-card.formula .format-kicker {
+      color: var(--indigo-text);
+    }
+
+    .format-text {
+      font-size: 0.855rem;
+      color: var(--text-primary);
+      line-height: 1.52;
+    }
+
+    .format-text.serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.92rem;
+    }
+
+    .copy-mini-btn {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--indigo-border);
+      background: var(--bg-card);
+      color: var(--indigo-text);
+      cursor: pointer;
+    }
+
+    /* Final 2-Minute Audit Checklist Grid */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .audit-grid { grid-template-columns: 1fr; }
+    }
+
+    .audit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .audit-item:hover { border-color: var(--border-strong); }
+
+    .audit-item.checked {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .audit-item input {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: #059669;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .audit-item-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .audit-item-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .bp-footer {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .blueprint-shell { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .header-actions, .sim-bar, .mastery-actions, .copy-mini-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <article class="blueprint-shell" aria-label="20-Minute 4-Paragraph Blueprint and 17-Point IELTS Learning Studio Mastery Track">
+    <!-- HEADER -->
+    <header class="bp-header">
+      <div class="header-meta">
+        <div class="eyebrow-row">
+          <span class="eyebrow-badge">IELTS Academic Writing Task 1</span>
+          <span class="eyebrow-badge">20-Minute Operational Pacing</span>
+          <span id="header-mastery-pill" class="eyebrow-badge mastery-pill">Studio Mastery: 0/17</span>
+        </div>
+        <h1 class="bp-title">The 20-Minute 4-Paragraph Blueprint Aligns Directly With the 17-Point Studio Mastery Track</h1>
+        <p class="bp-caption">
+          Operational pacing blueprint for Academic Task 1 (top) paired with the Learning Studio mastery architecture (bottom). Allocating <b>2, 4, 6, 6, and 2 minutes</b> across the four paragraphs and final accuracy audit naturally yields <b>170–190 words</b>—safely above the 150-word floor without encroaching on Task 2.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Toggle light and dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE 20-MINUTE PACING SIMULATOR BAR -->
+    <section class="sim-bar" aria-label="Interactive 20-minute exam pacing simulator">
+      <div class="sim-left">
+        <span id="timer-display" class="timer-readout">00:00 / 20:00</span>
+        <button id="sim-play-btn" class="icon-btn primary" type="button">
+          <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span id="sim-play-label">Simulate Pacing</span>
+        </button>
+        <button id="sim-reset-btn" class="icon-btn" type="button">Reset</button>
+        <div class="segmented" role="group" aria-label="Simulation speed">
+          <button type="button" class="seg-btn" data-speed="1">1&times; Real</button>
+          <button type="button" class="seg-btn active" data-speed="60">60&times; Demo</button>
+          <button type="button" class="seg-btn" data-speed="120">120&times;</button>
+        </div>
+      </div>
+
+      <div class="sim-scrubber">
+        <input id="time-scrubber" type="range" min="0" max="1200" step="1" value="0" aria-label="Scrub through the 20-minute exam timeline" />
+      </div>
+
+      <div class="sim-status-chips">
+        <span id="sim-phase-chip" class="stat-chip">Phase 1: Introduction</span>
+        <span id="sim-words-chip" class="stat-chip below-floor">Target: 0 words</span>
+      </div>
+    </section>
+
+    <!-- DUAL-TRACK SYNCHRONIZED SVG DIAGRAM -->
+    <section class="visual-stage" aria-label="Synchronized 20-minute timeline and 17-point Studio mastery architecture">
+      <div class="stage-panel">
+        <div class="stage-label-row">
+          <span class="stage-kicker">Interactive Alignment Map — Top: 20-Minute 4-Paragraph Blueprint &amp; Word Trajectory · Bottom: 17-Point Learning Studio Track</span>
+          <span class="stage-hint">Click any phase or Studio tab to inspect alignment ribbons</span>
+        </div>
+        <div class="svg-container" id="dual-track-svg"></div>
+      </div>
+    </section>
+
+    <!-- SYNCHRONIZED INSPECTOR: ACTIVE PHASE PLAYBOOK + INTERACTIVE 17-POINT TRACKER -->
+    <section class="inspector-grid">
+      <!-- Left: Selected Exam Phase / Studio Tab Playbook -->
+      <div class="inspector-card" id="phase-inspector"></div>
+
+      <!-- Right: Interactive 17-Point Studio Mastery Tracker -->
+      <div class="inspector-card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">17-Point Studio Mastery Architecture</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Click numbered rounds to simulate live progress toward emerald 17/17 mastery</div>
+          </div>
+          <span id="tracker-score-badge" class="eyebrow-badge mastery-pill">0 / 17</span>
+        </div>
+        <div class="mastery-rows" id="mastery-rows"></div>
+        <div class="mastery-actions">
+          <button id="complete-all-btn" class="mini-btn" type="button">Simulate 17/17 Mastery</button>
+          <button id="clear-mastery-btn" class="mini-btn" type="button">Reset Rounds</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOWER EXPLORER: 7-FORMAT STRATEGY MATRIX OR FINAL 2-MINUTE ACCURACY AUDIT -->
+    <section class="lower-section" aria-label="Format strategies and final 2-minute accuracy audit">
+      <div class="lower-header">
+        <div class="lower-title" id="lower-section-title">Format-by-Format Overview &amp; Body-Grouping Strategy (All 7 Official Formats)</div>
+        <div class="segmented" role="group" aria-label="Lower reference switcher">
+          <button type="button" class="seg-btn active" data-lower-view="formats">7-Format Strategy</button>
+          <button type="button" class="seg-btn" data-lower-view="audit">Final 2-Min Accuracy Audit (<span id="audit-count">0/6</span>)</button>
+        </div>
+      </div>
+
+      <div id="lower-formats-pane">
+        <div class="format-pills" id="format-pills"></div>
+        <div class="format-cards" id="format-cards"></div>
+      </div>
+
+      <div id="lower-audit-pane" style="display:none;">
+        <div class="audit-grid" id="audit-grid"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bp-footer">
+      <span>Universal 4-Paragraph Structure: Intro (25–35w) + Overview (35–45w) + Body 1 (55–65w) + Body 2 (55–65w) = 170–190 words (Floor: 150 words; Zero Conclusion)</span>
+      <span>Self-contained · Zero external dependencies · GitHub Pages &amp; Obsidian ready</span>
+    </footer>
+  </article>
+
+  <script>
+    (() => {
+      const PHASES = [
+        {
+          id: "intro",
+          num: 1,
+          short: "1. Introduction",
+          title: "1. Paraphrase the Prompt (Introduction)",
+          startMin: 0,
+          endMin: 2,
+          mins: 2,
+          wordRange: "25–35 words",
+          cumMin: 25,
+          cumMax: 35,
+          cumMid: 30,
+          colorVar: "--c-intro",
+          linkedTabs: ["tab3", "tab4", "tab5"],
+          summary: "Rewrite the question statement in your own words across 1 to 2 sentences without copying phrases verbatim.",
+          formulaLabel: "Introduction Paraphrase Formula",
+          formulaHtml: "<code>[Visual type]</code> + <code>[reporting verb]</code> + <code>[paraphrased topic]</code> + <code>[groups or location]</code> + <code>[time span or unit]</code>",
+          example: "The [chart / diagram / maps] [verb] [what is measured] in [location/categories] from [start year] to [end year].",
+          bullets: [
+            "<strong>Reporting verbs:</strong> <em>illustrates, compares, outlines, depicts, provides data on, breaks down</em>.",
+            "<strong>Retain exact nouns:</strong> Keep proper nouns, core technical terms, and units accurate—never swap for imprecise synonyms.",
+            "<strong>Studio Alignment:</strong> Practiced in <strong>Tab 3A (Section 1: Band 6 → 7 → 8–9)</strong> and protected by <strong>Tab 4 (Trap #5: Copied Rubric)</strong>."
+          ]
+        },
+        {
+          id: "overview",
+          num: 2,
+          short: "2. Overview",
+          title: "2. Write the Figure-Free Overview",
+          startMin: 2,
+          endMin: 6,
+          mins: 4,
+          wordRange: "35–45 words",
+          cumMin: 60,
+          cumMax: 80,
+          cumMid: 70,
+          colorVar: "--c-overview",
+          linkedTabs: ["tab1", "tab3", "tab4", "tab5"],
+          summary: "Summarize the 2 to 3 most striking big-picture takeaways in 2 sentences. This is the highest-impact paragraph for your Task Achievement score.",
+          formulaLabel: "The Universal Overview-Writing Formula",
+          formulaHtml: "<code>Signpost</code> (<em>Overall, … / In general, … / Taken as a whole, …</em>) + <code>Main Big-Picture Pattern</code> + <code>Secondary or Contrasting Pattern</code>",
+          example: "Contrast / addition links: whereas … | while … | In contrast, … | Additionally, … | Meanwhile, …",
+          bullets: [
+            "<strong>Zero specific data:</strong> Exclude exact figures, percentages, and minor details (the sole acceptable number is the total count of stages in a process diagram, e.g., <em>seven stages</em>).",
+            "<strong>Placement &amp; coverage:</strong> Always place second so the examiner verifies your overview immediately; cover every visual in mixed charts with zero speculation.",
+            "<strong>Studio Alignment:</strong> Reinforced by <strong>Tab 1 (Big-Picture Spotlight)</strong>, <strong>Tab 3A (Section 2)</strong>, and <strong>Tab 4 (Overview Data Dump &amp; Speculation Traps)</strong>."
+          ]
+        },
+        {
+          id: "body1",
+          num: 3,
+          short: "3. Body 1",
+          title: "3. Report Logical Group 1 (Body Paragraph 1)",
+          startMin: 6,
+          endMin: 12,
+          mins: 6,
+          wordRange: "55–65 words",
+          cumMin: 115,
+          cumMax: 145,
+          cumMid: 130,
+          colorVar: "--c-body1",
+          linkedTabs: ["tab1", "tab2", "tab3", "tab5"],
+          summary: "Present the first coherent half of the visual using exact data, labels, and direct comparisons.",
+          formulaLabel: "Paragraph Architecture & Grouping Rule",
+          formulaHtml: "<code>Clear Topic Sentence</code> (introducing Logical Group 1) + <code>Exact Figures, Units, or Stages</code> + <code>Direct Comparisons / Multipliers</code>",
+          example: "Use syntactic compression—participle clauses, nominalization, and calibrated modifiers—rather than choppy sentence-by-sentence listing.",
+          bullets: [
+            "<strong>Logical grouping:</strong> Group rising lines, top-tier categories, early process stages, or Visual 1 in mixed tasks.",
+            "<strong>Avoid mechanical listing:</strong> Never march left-to-right reciting numbers without comparing margins, peaks, or crossovers.",
+            "<strong>Studio Alignment:</strong> Powered directly by <strong>Tab 1 (Spotlight Match, 6 rounds)</strong>, <strong>Tab 2 (Chart Hunt, 6 rounds)</strong>, and <strong>Tab 3A/3B (Body 1 + 8 Grammar Slots)</strong>."
+          ]
+        },
+        {
+          id: "body2",
+          num: 4,
+          short: "4. Body 2",
+          title: "4. Report Logical Group 2 (Body Paragraph 2)",
+          startMin: 12,
+          endMin: 18,
+          mins: 6,
+          wordRange: "55–65 words",
+          cumMin: 170,
+          cumMax: 190,
+          cumMid: 180,
+          colorVar: "--c-body2",
+          linkedTabs: ["tab1", "tab2", "tab3", "tab5"],
+          summary: "Cover the remaining half of the visual, highlighting contrasts, exceptions, or final transformations—then finish clean.",
+          formulaLabel: "Clean Finish & Zero-Conclusion Rule",
+          formulaHtml: "<code>Contrasting Transition</code> (<em>Meanwhile / Conversely / At the opposite end</em>) + <code>Remaining Data &amp; Outliers</code> → <code>Stop Cleanly (No Conclusion)</code>",
+          example: "Academic Task 1 is a factual data summary, not an essay—never write 'In conclusion' or repeat your overview.",
+          bullets: [
+            "<strong>Target landing zone:</strong> Completing Body 2 naturally brings you to <strong>170–190 words</strong>, comfortably above the 150-word floor.",
+            "<strong>Cross-referencing:</strong> Connect back to Body 1 using <em>respectively</em>, <em>the former / the latter</em>, <em>with</em>-absolutes, and <em>that of / those of</em>.",
+            "<strong>Studio Alignment:</strong> Drilled via <strong>Tab 1</strong>, <strong>Tab 2</strong>, <strong>Tab 3A (Body 2)</strong>, and <strong>Tab 3B (Sentence Frame Lab)</strong> before timed drafting in <strong>Tab 5</strong>."
+          ]
+        },
+        {
+          id: "audit",
+          num: 5,
+          short: "5. Audit",
+          title: "5. Final Accuracy Audit (Last 2 Minutes)",
+          startMin: 18,
+          endMin: 20,
+          mins: 2,
+          wordRange: "170–190w verified",
+          cumMin: 170,
+          cumMax: 190,
+          cumMid: 180,
+          colorVar: "--c-audit",
+          linkedTabs: ["tab4", "tab5"],
+          summary: "Dedicate your final 2 minutes exclusively to catching Band-capping slips in prepositions, tenses, units, plural agreements, and objectivity.",
+          formulaLabel: "Pre-Submission Band 7+ Verification Pass",
+          formulaHtml: "Verify <code>by / to / of / at</code> · Check <code>% vs. percentage points</code> · Audit <code>SVA &amp; Passive/Active Voice</code> · Confirm <code>150+ words</code>",
+          example: "Click Copy Essay in Tab 5 to preserve your draft externally before closing the browser tab.",
+          bullets: [
+            "<strong>Eliminate silent caps:</strong> Catch speculative causes, copied rubric words, and intransitive passive errors (<em>was increased</em>).",
+            "<strong>Preserve Task 2 time:</strong> Stopping strictly at 20:00 protects the 40 minutes needed for Task 2 (which carries double Writing weight).",
+            "<strong>Studio Alignment:</strong> Directly operationalizes <strong>Tab 4 (Examiner's Trap Detector, 5 flaws)</strong> and <strong>Tab 5 (Band 7+ Self-Check Checklist)</strong>."
+          ]
+        }
+      ];
+
+      const STUDIO_TABS = [
+        {
+          id: "tab1",
+          short: "Tab 1: Spotlight Match",
+          direction: "Visual → Language",
+          points: 6,
+          countLabel: "6 pts",
+          colorVar: "--c-tab1",
+          linkedPhases: ["overview", "body1", "body2"],
+          detail: "6 interactive rounds auto-spotlighting target visual features (dimming non-targets to 15%) to match Band 8–9 phrasing against 3 diagnostic distractors."
+        },
+        {
+          id: "tab2",
+          short: "Tab 2: Chart Hunt",
+          direction: "Language → Visual",
+          points: 6,
+          countLabel: "6 pts",
+          colorVar: "--c-tab2",
+          linkedPhases: ["body1", "body2"],
+          detail: "6 reverse-mapping rounds using direct click selection on bars, slices, cells, or SVG nodes with selectionHaloPlugin checkmarks and removable chips."
+        },
+        {
+          id: "tab3",
+          short: "Tab 3: Band 6→9 Lab",
+          direction: "4 Models + 8 Slots",
+          points: 0,
+          countLabel: "Scaffold",
+          colorVar: "--c-tab3",
+          linkedPhases: ["intro", "overview", "body1", "body2"],
+          detail: "Part A compares identical factual content across Band 6, 7, and 8–9 for all 4 paragraphs; Part B grades 8 inline <select> grammar/preposition slots."
+        },
+        {
+          id: "tab4",
+          short: "Tab 4: Trap Detector",
+          direction: "5 Examiner Flaws",
+          points: 5,
+          countLabel: "5 pts",
+          colorVar: "--c-tab4",
+          linkedPhases: ["intro", "overview", "audit"],
+          detail: "5 realistic candidate sentences testing Speculation, Overview Data Dump, Miscalibrated Intensity, Faulty Preposition/Grammar, and Copied Rubric + Band 8.5 rewrites."
+        },
+        {
+          id: "tab5",
+          short: "Tab 5: Writing Studio",
+          direction: "20m Timed Capstone",
+          points: 0,
+          countLabel: "Draft",
+          colorVar: "--c-tab5",
+          linkedPhases: ["intro", "overview", "body1", "body2", "audit"],
+          detail: "20-minute countdown timer, live 150+ word counter (Target: 170–190 words), click-to-insert Saved Phrase Bank, Band 7+ checklist, and Copy Essay."
+        }
+      ];
+
+      const FORMATS = [
+        {
+          id: "line",
+          name: "1. Line Graph",
+          overview: "Overall direction of trends (upward, downward, fluctuating) + consistently highest and lowest lines.",
+          grouping: "Group by trend (rising lines in Body 1, falling/stable lines in Body 2) OR split chronologically (pre- vs. post-crossover).",
+          formula: "Overall, while [Category A] and [Category B] experienced upward trends over the period, [Category C] declined steadily. Notably, [Category X] remained the highest figure throughout most of the timeframe."
+        },
+        {
+          id: "bar",
+          name: "2. Bar Chart",
+          overview: "Static: Highest vs. lowest categories and biggest gap. Dynamic: Dominant categories + biggest changes over time.",
+          grouping: "Static: Top-performing categories in Body 1, mid/low categories in Body 2. Dynamic: Group by category cluster (e.g., market leaders vs. remaining) or by time period.",
+          formula: "In general, [Category A] recorded the highest figures across the board, whereas [Category B] consistently ranked lowest. Over the period, the gap between the top and bottom groups widened/narrowed considerably."
+        },
+        {
+          id: "pie",
+          name: "3. Pie Chart",
+          overview: "Largest and smallest proportions + which segments expanded or shrank at the expense of others across charts.",
+          grouping: "Single chart: Major shares in Body 1, minor shares in Body 2. Multiple charts: Chart 1 / Year 1 vs. Chart 2 / Year 2, or growing shares vs. shrinking shares.",
+          formula: "Overall, [Segment A] accounted for the largest proportion in both [years/groups], while [Segment B] made up the smallest share. The most noticeable shift was the marked increase in [Segment C] at the expense of [Segment D]."
+        },
+        {
+          id: "table",
+          name: "4. Table",
+          overview: "Highest and lowest overall totals, dominant rows/columns, and standout outliers.",
+          grouping: "Group by high vs. low performers, by logical column pairs (e.g., two columns in Body 1, two in Body 2), or by chronological time shift—never list every cell mechanically.",
+          formula: "Overall, [Country/Category A] led in nearly every metric, while [Country/Category B] posted the lowest figures. Despite its large total, [Category C] showed the smallest percentage in [Metric X]."
+        },
+        {
+          id: "process",
+          name: "5. Process Diagram",
+          overview: "Total number of stages (sole acceptable number in an overview), type of process (linear vs. cyclical), grouped phases, and starting input to final output.",
+          grouping: "Divide the sequence at its logical midpoint: early stages (raw material preparation / initial biological phase) in Body 1; final stages (processing, packaging, or cycle completion) in Body 2.",
+          formula: "Man-made: Overall, the linear process consists of [number] main stages, beginning with [initial raw material/action] and culminating in [final product/delivery]. (Cyclical: …progressing through [middle stage] before returning to [initial state].)"
+        },
+        {
+          id: "map",
+          name: "6. Map",
+          overview: "Overall degree of modernization/urbanization + most dramatic land-use shift (plus preserved landmarks or Site A vs. Site B trade-offs).",
+          grouping: "Time comparison: Divide by compass zone (north vs. south) or major changes vs. unchanged features. Site A vs. B: Dedicate Body 1 to Site A and Body 2 to Site B.",
+          formula: "Redevelopment: Overall, [Place] underwent extensive modernization between [Year 1] and [Year 2], transforming from a largely [rural/industrial] area into a more [commercial/residential] hub, with the loss of [key old feature]."
+        },
+        {
+          id: "mixed",
+          name: "7. Mixed Charts",
+          overview: "One core headline trend or ranking from Visual 1 + one core headline from Visual 2 (plus any direct objective correlation).",
+          grouping: "One visual per paragraph: Visual 1 in full detail in Body 1; Visual 2 in full detail in Body 2, weaving in at least two objective cross-chart comparisons (coincided with, mirrored).",
+          formula: "Overall, [Visual 1 headline—e.g., total demand rose sharply over the decade], while [Visual 2 headline—e.g., Category A consistently represented the dominant share]. Together, the charts highlight that [brief visible link]."
+        }
+      ];
+
+      const AUDIT_ITEMS = [
+        {
+          id: "prep",
+          title: "Preposition Precision (by vs. to vs. of vs. at)",
+          desc: "Use verb + by or noun + of for the amount of change (surged by 235,000; an increase of 65,000), to for the final endpoint (rose to 330,000), and at for peaks/static levels (peaked at 350,000)."
+        },
+        {
+          id: "pct",
+          title: "Percentage Points vs. Percent",
+          desc: "Moving from 10% to 24% is an arithmetic gain of 14 percentage points (a 140% relative rise), never “an increase of 14%”; doubling from 100 to 200 is a 100% increase, never “a 200% increase”."
+        },
+        {
+          id: "voice",
+          title: "Active Intransitive Trend Verbs vs. Process/Map Passive",
+          desc: "Quantitative movement verbs (rise, fall, grow, decline, peak, fluctuate) take active voice (sales increased, never sales were increased); reserve passive for man-made processes and map redevelopments."
+        },
+        {
+          id: "sva",
+          title: "Quantifier Subject–Verb Agreement",
+          desc: "The number of [plural] and The percentage/proportion of [noun] always take a singular verb (The number of vehicles has doubled; The proportion of commuters is low)."
+        },
+        {
+          id: "spatial",
+          title: "Spatial Preposition Boundaries (Maps)",
+          desc: "Use in the north of [Area] for zones inside an enclosed boundary, to the north of [Landmark] for external positioning, and opposite [X] (never opposite to) for facing across a road or river."
+        },
+        {
+          id: "obj",
+          title: "Strict Academic Objectivity & Zero Conclusion",
+          desc: "Delete invented causal explanations (“because of tax breaks”), personal pronouns (“we can see”), chart-mechanics narration (“the blue bar on the x-axis”), and clichés (“at a glance”, “In conclusion”)."
+        }
+      ];
+
+      const state = {
+        theme: "light",
+        selectedMode: "phase", // "phase" | "tab"
+        selectedPhaseId: "overview",
+        selectedTabId: null,
+        simSeconds: 0,
+        simRunning: false,
+        simSpeed: 60,
+        simInterval: null,
+        solvedRounds: {
+          tab1: new Set(), // 1..6
+          tab2: new Set(), // 1..6
+          tab4: new Set()  // 1..5
+        },
+        lowerView: "formats", // "formats" | "audit"
+        selectedFormatId: "bar",
+        auditChecks: new Set()
+      };
+
+      const getVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+      function totalMastery() {
+        return state.solvedRounds.tab1.size + state.solvedRounds.tab2.size + state.solvedRounds.tab4.size;
+      }
+
+      function phaseAtMinute(mins) {
+        for (const p of PHASES) {
+          if (mins >= p.startMin && mins < p.endMin) return p;
+        }
+        return PHASES[PHASES.length - 1];
+      }
+
+      function estimatedWordsAtSeconds(sec) {
+        const m = sec / 60;
+        if (m <= 2) return Math.round((m / 2) * 30);
+        if (m <= 6) return Math.round(30 + ((m - 2) / 4) * 40);
+        if (m <= 12) return Math.round(70 + ((m - 6) / 6) * 60);
+        if (m <= 18) return Math.round(130 + ((m - 12) / 6) * 50);
+        return 180;
+      }
+
+      function fmtMMSS(sec) {
+        const clamped = Math.max(0, Math.min(1200, Math.floor(sec)));
+        const mm = String(Math.floor(clamped / 60)).padStart(2, "0");
+        const ss = String(clamped % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function initThemeAndEmbed() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("embed") === "1" || params.get("embed") === "true") {
+          document.body.classList.add("embed-mode");
+        }
+        let saved = null;
+        try { saved = localStorage.getItem("ielts_blueprint_theme"); } catch (_) {}
+        const urlTheme = params.get("theme");
+        if (urlTheme === "dark" || urlTheme === "light") state.theme = urlTheme;
+        else if (saved === "dark" || saved === "light") state.theme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) state.theme = "dark";
+        applyTheme(false);
+      }
+
+      function applyTheme(save = true) {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        const isDark = state.theme === "dark";
+        document.getElementById("theme-icon-sun").style.display = isDark ? "block" : "none";
+        document.getElementById("theme-icon-moon").style.display = isDark ? "none" : "block";
+        document.getElementById("theme-label").textContent = isDark ? "Light" : "Dark";
+        if (save) {
+          try { localStorage.setItem("ielts_blueprint_theme", state.theme); } catch (_) {}
+        }
+        renderAll();
+      }
+
+      function getActiveConnections() {
+        if (state.selectedMode === "tab" && state.selectedTabId) {
+          const tab = STUDIO_TABS.find((t) => t.id === state.selectedTabId);
+          return {
+            activePhases: new Set(tab ? tab.linkedPhases : []),
+            activeTabs: new Set([state.selectedTabId])
+          };
+        }
+        const phase = PHASES.find((p) => p.id === state.selectedPhaseId) || PHASES[0];
+        return {
+          activePhases: new Set([phase.id]),
+          activeTabs: new Set(phase.linkedTabs)
+        };
+      }
+
+      // Render Dual-Track Synchronized SVG (Word Curve + 20m Bar + Alignment Ribbons + 17-Point Studio Bar)
+      function renderDualTrackSvg() {
+        const wrap = document.getElementById("dual-track-svg");
+        const W = 980, H = 376;
+        const padL = 58, padR = 24;
+        const trackW = W - padL - padR;
+
+        // Vertical zones
+        const curveTop = 20, curveH = 104, curveBottom = curveTop + curveH; // 20..124
+        const topBarY = 148, topBarH = 54;                                 // 148..202
+        const ribbonTop = topBarY + topBarH;                               // 202
+        const botBarY = 278, botBarH = 62;                                 // 278..340
+        const ribbonBot = botBarY;                                         // 278
+
+        const xMin = (m) => padL + (m / 20) * trackW;
+        const yWords = (w) => curveBottom - (w / 210) * curveH;
+
+        const gridColor = getVar("--grid-line");
+        const axisColor = getVar("--axis-line");
+        const textMuted = getVar("--text-muted");
+        const textPrimary = getVar("--text-primary");
+        const cardBg = getVar("--bg-card");
+        const emeraldText = getVar("--emerald-text");
+        const emeraldBg = getVar("--emerald-bg");
+        const emeraldBorder = getVar("--emerald-border");
+
+        const { activePhases, activeTabs } = getActiveConnections();
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="20-minute 4-paragraph pacing chart aligned to the 17-point Learning Studio mastery track">`;
+
+        // --- ZONE 1: CUMULATIVE WORD COUNT TRAJECTORY ---
+        // Sweet spot shaded band (170-190 words)
+        const y190 = yWords(190), y170 = yWords(170), y150 = yWords(150);
+        svg += `<rect x="${padL}" y="${y190.toFixed(1)}" width="${trackW}" height="${(y170 - y190).toFixed(1)}" fill="${emeraldText}" opacity="0.14" />`;
+        svg += `<text x="${W - padR - 4}" y="${(y190 + 11).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${emeraldText}">Sweet Spot: 170–190 words</text>`;
+
+        // Gridlines (0, 50, 100, 150, 200)
+        [0, 50, 100, 150, 200].forEach((w) => {
+          const y = yWords(w);
+          const isFloor = w === 150;
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${isFloor ? getVar('--c-body2') : gridColor}" stroke-width="${isFloor ? 1.5 : 1}" ${isFloor ? 'stroke-dasharray="5 4"' : ""} />`;
+          svg += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="${isFloor ? 700 : 500}" fill="${isFloor ? getVar('--c-body2') : textMuted}">${w}w</text>`;
+        });
+        svg += `<text x="${padL + 6}" y="${(y150 - 5).toFixed(1)}" font-size="9.5" font-weight="700" fill="${getVar('--c-body2')}">150-word mandatory floor</text>`;
+
+        // Cumulative curve path (0m:0w -> 2m:30w -> 6m:70w -> 12m:130w -> 18m:180w -> 20m:180w)
+        const curvePts = [
+          { m: 0, w: 0 },
+          { m: 2, w: 30 },
+          { m: 6, w: 70 },
+          { m: 12, w: 130 },
+          { m: 18, w: 180 },
+          { m: 20, w: 180 }
+        ];
+        const areaD = `M${xMin(0).toFixed(1)},${yWords(0).toFixed(1)} ` +
+          curvePts.map((p) => `L${xMin(p.m).toFixed(1)},${yWords(p.w).toFixed(1)}`).join(" ") +
+          ` L${xMin(20).toFixed(1)},${yWords(0).toFixed(1)} Z`;
+        const lineD = curvePts.map((p, i) => `${i === 0 ? "M" : "L"}${xMin(p.m).toFixed(1)},${yWords(p.w).toFixed(1)}`).join(" ");
+
+        svg += `<path d="${areaD}" fill="${getVar('--c-overview')}" opacity="0.10" />`;
+        svg += `<path d="${lineD}" fill="none" stroke="${getVar('--c-overview')}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        curvePts.slice(1).forEach((p) => {
+          const cx = xMin(p.m), cy = yWords(p.w);
+          svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="${cardBg}" stroke="${getVar('--c-overview')}" stroke-width="2.2" />`;
+          const label = p.m === 20 ? "Audit (180w)" : `~${p.w}w`;
+          const dx = p.m === 20 ? -24 : 0;
+          svg += `<text x="${(cx + dx).toFixed(1)}" y="${(cy - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${textPrimary}">${label}</text>`;
+        });
+
+        // Minute ticks along top of 20-min bar
+        [0, 2, 6, 12, 18, 20].forEach((m) => {
+          const x = xMin(m);
+          svg += `<line x1="${x.toFixed(1)}" y1="${curveBottom}" x2="${x.toFixed(1)}" y2="${topBarY - 3}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
+          svg += `<text x="${x.toFixed(1)}" y="${topBarY - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="${textMuted}">${m}m</text>`;
+        });
+
+        // Compute Studio tab geometry (5 proportional slots across bottom track)
+        const tabWeights = [2.2, 2.2, 2.0, 1.9, 1.7];
+        const weightSum = tabWeights.reduce((a, b) => a + b, 0);
+        const tabGap = 8;
+        const usableBotW = trackW - tabGap * (STUDIO_TABS.length - 1);
+        let curX = padL;
+        const tabRects = {};
+        STUDIO_TABS.forEach((t, idx) => {
+          const w = (tabWeights[idx] / weightSum) * usableBotW;
+          tabRects[t.id] = { x: curX, w, cx: curX + w / 2 };
+          curX += w + tabGap;
+        });
+
+        // Compute Phase geometry
+        const phaseGap = 5;
+        const phaseRects = {};
+        PHASES.forEach((p, idx) => {
+          const x1 = xMin(p.startMin) + (idx === 0 ? 0 : phaseGap / 2);
+          const x2 = xMin(p.endMin) - (idx === PHASES.length - 1 ? 0 : phaseGap / 2);
+          phaseRects[p.id] = { x: x1, w: x2 - x1, cx: (x1 + x2) / 2 };
+        });
+
+        // --- ZONE 2: ALIGNMENT RIBBONS (CONNECTING PHASES <-> STUDIO TABS) ---
+        PHASES.forEach((p) => {
+          const pRect = phaseRects[p.id];
+          p.linkedTabs.forEach((tId) => {
+            const tRect = tabRects[tId];
+            const isActive = activePhases.has(p.id) && activeTabs.has(tId);
+            const x1 = pRect.cx, y1 = ribbonTop + 2;
+            const x2 = tRect.cx, y2 = ribbonBot - 2;
+            const cy1 = y1 + 36, cy2 = y2 - 36;
+            const strokeColor = isActive ? getVar(p.colorVar) : axisColor;
+            const strokeW = isActive ? 2.6 : 1.1;
+            const opacity = isActive ? 0.85 : 0.14;
+            svg += `<path d="M${x1.toFixed(1)},${y1} C${x1.toFixed(1)},${cy1} ${x2.toFixed(1)},${cy2} ${x2.toFixed(1)},${y2}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" opacity="${opacity}" stroke-linecap="round" />`;
+          });
+        });
+
+        // Middle alignment caption
+        svg += `<text x="${padL}" y="${((ribbonTop + ribbonBot) / 2 + 3).toFixed(1)}" font-size="9.5" font-weight="700" fill="${textMuted}" letter-spacing="0.04em">BIDIRECTIONAL ALIGNMENT</text>`;
+
+        // --- ZONE 3: TOP TRACK — 20-MINUTE 4-PARAGRAPH BLOCKS ---
+        PHASES.forEach((p) => {
+          const r = phaseRects[p.id];
+          const color = getVar(p.colorVar);
+          const active = activePhases.has(p.id);
+          const textOnBar = (p.id === "body2" && state.theme === "dark") ? "#0c1017" : "#ffffff";
+
+          svg += `
+            <g class="phase-block" data-phase-id="${p.id}" opacity="${active ? 1 : 0.36}">
+              <rect x="${r.x.toFixed(1)}" y="${topBarY}" width="${r.w.toFixed(1)}" height="${topBarH}" rx="10" fill="${color}" stroke="${active ? textPrimary : "none"}" stroke-width="${active ? 2 : 0}" />
+              <text x="${r.cx.toFixed(1)}" y="${topBarY + 21}" text-anchor="middle" font-size="${r.w < 100 ? 10.5 : 12}" font-weight="800" fill="${textOnBar}">${p.short}</text>
+              <text x="${r.cx.toFixed(1)}" y="${topBarY + 37}" text-anchor="middle" font-size="10" font-weight="600" fill="${textOnBar}" opacity="0.92">${p.mins}m · ${p.wordRange}</text>
+            </g>
+          `;
+        });
+
+        // --- ZONE 4: BOTTOM TRACK — 17-POINT STUDIO MASTERY BLOCKS ---
+        STUDIO_TABS.forEach((t) => {
+          const r = tabRects[t.id];
+          const color = getVar(t.colorVar);
+          const active = activeTabs.has(t.id);
+          const solvedCount = state.solvedRounds[t.id] ? state.solvedRounds[t.id].size : null;
+          const badgeText = solvedCount !== null ? `${solvedCount}/${t.points} pts` : t.countLabel;
+          const isComplete = solvedCount !== null && solvedCount === t.points;
+
+          svg += `
+            <g class="studio-block" data-tab-id="${t.id}" opacity="${active ? 1 : 0.40}">
+              <rect x="${r.x.toFixed(1)}" y="${botBarY}" width="${r.w.toFixed(1)}" height="${botBarH}" rx="11" fill="${cardBg}" stroke="${active ? color : getVar('--border-strong')}" stroke-width="${active ? 2.4 : 1.3}" />
+              <rect x="${r.x.toFixed(1)}" y="${botBarY}" width="${r.w.toFixed(1)}" height="6" rx="3" fill="${color}" />
+              <text x="${r.cx.toFixed(1)}" y="${botBarY + 25}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textPrimary}">${t.short}</text>
+              <text x="${r.cx.toFixed(1)}" y="${botBarY + 41}" text-anchor="middle" font-size="10" font-weight="600" fill="${textMuted}">${t.direction}</text>
+              <rect x="${(r.cx - 32).toFixed(1)}" y="${botBarY + 46}" width="64" height="13" rx="6.5" fill="${isComplete ? emeraldBg : getVar('--bg-inset')}" stroke="${isComplete ? emeraldBorder : 'none'}" />
+              <text x="${r.cx.toFixed(1)}" y="${botBarY + 55.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${isComplete ? emeraldText : color}">${badgeText}</text>
+            </g>
+          `;
+        });
+
+        // Bottom track mastery summary bar
+        const mastery = totalMastery();
+        const barW = trackW;
+        const fillW = (mastery / 17) * barW;
+        svg += `<rect x="${padL}" y="352" width="${barW}" height="8" rx="4" fill="${getVar('--bg-inset')}" />`;
+        svg += `<rect x="${padL}" y="352" width="${fillW.toFixed(1)}" height="8" rx="4" fill="${mastery === 17 ? emeraldText : getVar('--c-tab2')}" />`;
+        svg += `<text x="${padL}" y="373" font-size="10" font-weight="700" fill="${textMuted}">17-Point Tracked Mastery: Tab 1 (6) + Tab 2 (6) + Tab 4 (5) = ${mastery}/17 ${mastery === 17 ? "✓ Complete" : ""}</text>`;
+        svg += `<text x="${W - padR}" y="373" text-anchor="end" font-size="10" font-weight="700" fill="${textMuted}">+ Tab 3 (4 Models &amp; 8 Slots) → Tab 5 (Timed 20m Draft)</text>`;
+
+        // --- LIVE PLAYHEAD LINE ---
+        if (state.simSeconds > 0 || state.simRunning) {
+          const px = xMin(state.simSeconds / 60);
+          const pw = estimatedWordsAtSeconds(state.simSeconds);
+          const py = yWords(pw);
+          svg += `<line x1="${px.toFixed(1)}" y1="${curveTop}" x2="${px.toFixed(1)}" y2="${topBarY + topBarH + 6}" stroke="${getVar('--c-audit')}" stroke-width="2" stroke-dasharray="4 3" />`;
+          svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${getVar('--c-audit')}" stroke="${cardBg}" stroke-width="2" />`;
+        }
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        wrap.querySelectorAll(".phase-block").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedMode = "phase";
+            state.selectedPhaseId = el.getAttribute("data-phase-id");
+            state.selectedTabId = null;
+            renderAll();
+          });
+        });
+
+        wrap.querySelectorAll(".studio-block").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedMode = "tab";
+            state.selectedTabId = el.getAttribute("data-tab-id");
+            renderAll();
+          });
+        });
+      }
+
+      // Render Left Inspector Card
+      function renderInspector() {
+        const el = document.getElementById("phase-inspector");
+
+        if (state.selectedMode === "tab" && state.selectedTabId) {
+          const tab = STUDIO_TABS.find((t) => t.id === state.selectedTabId);
+          const linkedNames = tab.linkedPhases.map((id) => PHASES.find((p) => p.id === id)?.short).filter(Boolean).join(" · ");
+          const bg = getVar(tab.colorVar);
+          const txtColor = (tab.id === "tab5" && state.theme === "dark") ? "#0c1017" : "#ffffff";
+
+          el.innerHTML = `
+            <div class="card-top">
+              <span class="card-badge" style="background:${bg};color:${txtColor};">${tab.direction}</span>
+              <span class="eyebrow-badge">${tab.points > 0 ? `${tab.points} Mastery Points` : tab.countLabel}</span>
+            </div>
+            <div class="card-title">${tab.short}</div>
+            <p class="card-desc">${tab.detail}</p>
+            <div class="formula-box" style="border-left-color:${bg};">
+              <span class="label">Directly Trains These 20-Minute Blueprint Phases</span>
+              <strong>${linkedNames}</strong>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+              ${tab.linkedPhases.map((pid) => {
+                const p = PHASES.find((x) => x.id === pid);
+                return `<button type="button" class="mini-btn" data-jump-phase="${p.id}">Inspect ${p.short} →</button>`;
+              }).join("")}
+            </div>
+          `;
+
+          el.querySelectorAll("[data-jump-phase]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.selectedMode = "phase";
+              state.selectedPhaseId = btn.getAttribute("data-jump-phase");
+              state.selectedTabId = null;
+              renderAll();
+            });
+          });
+          return;
+        }
+
+        const p = PHASES.find((x) => x.id === state.selectedPhaseId) || PHASES[0];
+        const bg = getVar(p.colorVar);
+        const txtColor = (p.id === "body2" && state.theme === "dark") ? "#0c1017" : "#ffffff";
+
+        el.innerHTML = `
+          <div class="card-top">
+            <span class="card-badge" style="background:${bg};color:${txtColor};">Min ${p.startMin}–${p.endMin} (${p.mins} min)</span>
+            <span class="eyebrow-badge">${p.wordRange}</span>
+          </div>
+          <div class="card-title">${p.title}</div>
+          <p class="card-desc">${p.summary}</p>
+          <div class="formula-box" style="border-left-color:${bg};">
+            <span class="label">${p.formulaLabel}</span>
+            <div>${p.formulaHtml}</div>
+            <div style="margin-top:6px;font-family:var(--font-serif);font-style:italic;color:var(--text-secondary);">${p.example}</div>
+          </div>
+          <ul class="rule-list">
+            ${p.bullets.map((b) => `<li>${b}</li>`).join("")}
+          </ul>
+        `;
+      }
+
+      // Render Right Interactive 17-Point Mastery Tracker
+      function renderMasteryTracker() {
+        const rowsEl = document.getElementById("mastery-rows");
+        const { activeTabs } = getActiveConnections();
+        const done = totalMastery();
+
+        const headerPill = document.getElementById("header-mastery-pill");
+        const badgeEl = document.getElementById("tracker-score-badge");
+        headerPill.textContent = `Studio Mastery: ${done}/17`;
+        badgeEl.textContent = `${done} / 17`;
+        headerPill.classList.toggle("complete", done === 17);
+        badgeEl.classList.toggle("complete", done === 17);
+
+        rowsEl.innerHTML = STUDIO_TABS.map((t) => {
+          const isHl = activeTabs.has(t.id);
+          const color = getVar(t.colorVar);
+          const hasRounds = t.points > 0;
+          const set = state.solvedRounds[t.id];
+
+          return `
+            <div class="mastery-row ${isHl ? "highlighted" : ""}">
+              <div class="mastery-row-head">
+                <div class="mastery-row-title" data-select-tab="${t.id}">
+                  <span class="tab-dot" style="background:${color}"></span>
+                  <span>${t.short}</span>
+                </div>
+                <span class="mastery-row-meta">${hasRounds ? `${set.size}/${t.points} solved` : t.direction}</span>
+              </div>
+              ${hasRounds ? `
+                <div class="round-dots">
+                  ${Array.from({ length: t.points }, (_, i) => {
+                    const n = i + 1;
+                    const solved = set.has(n);
+                    return `<button type="button" class="round-btn ${solved ? "solved" : ""}" data-round-tab="${t.id}" data-round-num="${n}" title="Toggle Round ${n}">${solved ? "✓" : n}</button>`;
+                  }).join("")}
+                </div>
+              ` : `
+                <div class="mastery-subnote">${t.id === "tab3" ? "4 Universal Structure models (Band 6/7/8–9) + 8 inline grammar slots." : "20-minute timer, 150+ word counter, click-to-insert Phrase Bank & Band 7+ checklist."}</div>
+              `}
+            </div>
+          `;
+        }).join("");
+
+        rowsEl.querySelectorAll("[data-select-tab]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedMode = "tab";
+            state.selectedTabId = el.getAttribute("data-select-tab");
+            renderAll();
+          });
+        });
+
+        rowsEl.querySelectorAll(".round-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tId = btn.getAttribute("data-round-tab");
+            const num = Number(btn.getAttribute("data-round-num"));
+            const set = state.solvedRounds[tId];
+            if (set.has(num)) set.delete(num);
+            else set.add(num);
+            renderAll();
+          });
+        });
+      }
+
+      // Render Lower Reference Section (7 Formats & 2-Min Audit)
+      function renderLowerSection() {
+        const isFormats = state.lowerView === "formats";
+        document.getElementById("lower-formats-pane").style.display = isFormats ? "block" : "none";
+        document.getElementById("lower-audit-pane").style.display = isFormats ? "none" : "block";
+        document.getElementById("lower-section-title").textContent = isFormats
+          ? "Format-by-Format Overview & Body-Grouping Strategy (All 7 Official Formats)"
+          : "Final 2-Minute Accuracy Audit: 6 High-Frequency Band-Capping Traps to Eliminate";
+        document.getElementById("audit-count").textContent = `${state.auditChecks.size}/${AUDIT_ITEMS.length}`;
+
+        // Render 7-Format Pills & Cards
+        const pillsEl = document.getElementById("format-pills");
+        const cardsEl = document.getElementById("format-cards");
+        const fmtObj = FORMATS.find((f) => f.id === state.selectedFormatId) || FORMATS[0];
+
+        pillsEl.innerHTML = FORMATS.map((f) => `
+          <button type="button" class="format-pill ${f.id === fmtObj.id ? "active" : ""}" data-fmt-id="${f.id}">${f.name}</button>
+        `).join("");
+
+        pillsEl.querySelectorAll(".format-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedFormatId = btn.getAttribute("data-fmt-id");
+            renderLowerSection();
+            postHeight();
+          });
+        });
+
+        cardsEl.innerHTML = `
+          <div class="format-card">
+            <div class="format-kicker"><span>What Belongs in Your Figure-Free Overview</span></div>
+            <div class="format-text">${fmtObj.overview}</div>
+          </div>
+          <div class="format-card">
+            <div class="format-kicker"><span>How to Split Body 1 vs. Body 2</span></div>
+            <div class="format-text">${fmtObj.grouping}</div>
+          </div>
+          <div class="format-card formula">
+            <div class="format-kicker">
+              <span>Plug-and-Play Overview Formula</span>
+              <button type="button" id="copy-fmt-btn" class="copy-mini-btn">Copy</button>
+            </div>
+            <div class="format-text serif">${fmtObj.formula}</div>
+          </div>
+        `;
+
+        document.getElementById("copy-fmt-btn").addEventListener("click", (e) => copyText(fmtObj.formula, e.currentTarget));
+
+        // Render Final 2-Minute Audit Checklist
+        const auditEl = document.getElementById("audit-grid");
+        auditEl.innerHTML = AUDIT_ITEMS.map((item) => {
+          const checked = state.auditChecks.has(item.id);
+          return `
+            <label class="audit-item ${checked ? "checked" : ""}">
+              <input type="checkbox" data-audit-id="${item.id}" ${checked ? "checked" : ""} />
+              <div>
+                <div class="audit-item-title">${item.title}</div>
+                <div class="audit-item-desc">${item.desc}</div>
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        auditEl.querySelectorAll("[data-audit-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const id = cb.getAttribute("data-audit-id");
+            if (cb.checked) state.auditChecks.add(id);
+            else state.auditChecks.delete(id);
+            renderLowerSection();
+          });
+        });
+      }
+
+      function updateSimReadout() {
+        const display = document.getElementById("timer-display");
+        const scrubber = document.getElementById("time-scrubber");
+        const phaseChip = document.getElementById("sim-phase-chip");
+        const wordsChip = document.getElementById("sim-words-chip");
+        const playLabel = document.getElementById("sim-play-label");
+
+        display.textContent = `${fmtMMSS(state.simSeconds)} / 20:00`;
+        scrubber.value = Math.floor(state.simSeconds);
+
+        const activePhase = phaseAtMinute(state.simSeconds / 60);
+        const estWords = estimatedWordsAtSeconds(state.simSeconds);
+        phaseChip.textContent = `Active: ${activePhase.short} (${activePhase.startMin}–${activePhase.endMin}m)`;
+        wordsChip.textContent = `Target Pace: ~${estWords} words`;
+        wordsChip.className = `stat-chip ${estWords >= 150 ? "sweet-spot" : "below-floor"}`;
+        playLabel.textContent = state.simRunning ? "Pause" : (state.simSeconds >= 1200 ? "Replay" : "Simulate Pacing");
+      }
+
+      function setSimTime(sec, syncPhase = true) {
+        state.simSeconds = Math.max(0, Math.min(1200, sec));
+        if (syncPhase) {
+          const p = phaseAtMinute(state.simSeconds / 60);
+          state.selectedMode = "phase";
+          state.selectedPhaseId = p.id;
+          state.selectedTabId = null;
+        }
+        updateSimReadout();
+        renderAll();
+      }
+
+      function toggleSim() {
+        if (state.simRunning) {
+          clearInterval(state.simInterval);
+          state.simRunning = false;
+          updateSimReadout();
+          return;
+        }
+        if (state.simSeconds >= 1200) state.simSeconds = 0;
+        state.simRunning = true;
+        updateSimReadout();
+        const tickMs = 100;
+        state.simInterval = setInterval(() => {
+          const delta = (tickMs / 1000) * state.simSpeed;
+          const next = state.simSeconds + delta;
+          if (next >= 1200) {
+            clearInterval(state.simInterval);
+            state.simRunning = false;
+            setSimTime(1200, true);
+          } else {
+            setSimTime(next, true);
+          }
+        }, tickMs);
+      }
+
+      function copyText(text, btn) {
+        const flash = (msg) => {
+          btn.textContent = msg;
+          setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => flash("✓ Copied")).catch(() => fallbackCopy(text, flash));
+        } else {
+          fallbackCopy(text, flash);
+        }
+      }
+
+      function fallbackCopy(text, flash) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        flash(ok ? "✓ Copied" : "Select manually");
+      }
+
+      function postHeight() {
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: "ielts-component-resize", height: document.documentElement.scrollHeight }, "*");
+          } catch (_) {}
+        }
+      }
+
+      function renderAll() {
+        renderDualTrackSvg();
+        renderInspector();
+        renderMasteryTracker();
+        renderLowerSection();
+        updateSimReadout();
+        postHeight();
+      }
+
+      // Bind static controls
+      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme(true);
+      });
+
+      document.getElementById("sim-play-btn").addEventListener("click", toggleSim);
+
+      document.getElementById("sim-reset-btn").addEventListener("click", () => {
+        clearInterval(state.simInterval);
+        state.simRunning = false;
+        setSimTime(0, true);
+      });
+
+      document.getElementById("time-scrubber").addEventListener("input", (e) => {
+        if (state.simRunning) {
+          clearInterval(state.simInterval);
+          state.simRunning = false;
+        }
+        setSimTime(Number(e.target.value), true);
+      });
+
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.simSpeed = Number(btn.getAttribute("data-speed"));
+          document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.getElementById("complete-all-btn").addEventListener("click", () => {
+        state.solvedRounds.tab1 = new Set([1, 2, 3, 4, 5, 6]);
+        state.solvedRounds.tab2 = new Set([1, 2, 3, 4, 5, 6]);
+        state.solvedRounds.tab4 = new Set([1, 2, 3, 4, 5]);
+        renderAll();
+      });
+
+      document.getElementById("clear-mastery-btn").addEventListener("click", () => {
+        state.solvedRounds.tab1.clear();
+        state.solvedRounds.tab2.clear();
+        state.solvedRounds.tab4.clear();
+        renderAll();
+      });
+
+      document.querySelectorAll("[data-lower-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lowerView = btn.getAttribute("data-lower-view");
+          document.querySelectorAll("[data-lower-view]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderLowerSection();
+          postHeight();
+        });
+      });
+
+      window.addEventListener("resize", postHeight);
+
+      initThemeAndEmbed();
+    })();
+  </script>
+</body>
+</html>

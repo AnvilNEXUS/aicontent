@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bidirectional IELTS Learning Studio — Cognitive Architecture</title>
+  <style>
+    :root {
+      --bg-page: #f4f2ec;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8f7f3;
+      --bg-inset: #f1efe8;
+      --border-card: #e2dfd5;
+      --border-strong: #c9c4b5;
+      --text-primary: #181e26;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --grid-line: #e5e7eb;
+      --axis-line: #64748b;
+      --accent-primary: #0f172a;
+      --accent-contrast: #ffffff;
+
+      /* Semantic cognitive colors (Light) */
+      --c-encode: #2E83A6;
+      --c-decode: #059669;
+      --c-upgrade: #6366f1;
+      --c-trap: #e11d48;
+      --c-write: #0f172a;
+      --c-bank: #d97706;
+      --c-lock: #64748b;
+
+      --japan: #2E83A6;
+      --us: #B95C96;
+      --other: #E5A90F;
+
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --emerald-text: #065f46;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --rose-text: #9f1239;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --indigo-text: #3730a3;
+      --sky-bg: #f0f9ff;
+      --sky-border: #bae6fd;
+      --sky-text: #075985;
+
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-key: #7dd3fc;
+      --code-str: #86efac;
+      --code-bool: #fbbf24;
+      --code-num: #f9a8d4;
+
+      --shadow-card: 0 4px 20px -6px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --ring-focus: rgba(46, 131, 166, 0.32);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0c1017;
+      --bg-card: #131924;
+      --bg-subtle: #192231;
+      --bg-inset: #1e293b;
+      --border-card: #263244;
+      --border-strong: #3b4b63;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --grid-line: #233044;
+      --axis-line: #64748b;
+      --accent-primary: #e2b857;
+      --accent-contrast: #0c1017;
+
+      /* Semantic cognitive colors (Dark) */
+      --c-encode: #38bdf8;
+      --c-decode: #34d399;
+      --c-upgrade: #818cf8;
+      --c-trap: #fb7185;
+      --c-write: #e2b857;
+      --c-bank: #fbbf24;
+      --c-lock: #94a3b8;
+
+      --japan: #38bdf8;
+      --us: #e879b9;
+      --other: #fbbf24;
+
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(52, 211, 153, 0.38);
+      --emerald-text: #6ee7b7;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --amber-text: #fcd34d;
+      --rose-bg: rgba(244, 63, 94, 0.13);
+      --rose-border: rgba(251, 113, 133, 0.38);
+      --rose-text: #fda4af;
+      --indigo-bg: rgba(99, 102, 241, 0.16);
+      --indigo-border: rgba(129, 140, 248, 0.38);
+      --indigo-text: #c7d2fe;
+      --sky-bg: rgba(56, 189, 248, 0.13);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --sky-text: #7dd3fc;
+
+      --code-bg: #080b11;
+      --code-text: #e2e8f0;
+      --code-key: #7dd3fc;
+      --code-str: #6ee7b7;
+      --code-bool: #fcd34d;
+      --code-num: #f472b6;
+
+      --shadow-card: 0 8px 30px -8px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+      --ring-focus: rgba(226, 184, 87, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 20px 16px 32px;
+      transition: background-color 0.22s ease, color 0.22s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.embed-mode {
+      padding: 6px;
+      background-color: transparent;
+    }
+
+    .arch-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    /* Header */
+    .arch-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-meta { flex: 1 1 560px; }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+    }
+
+    .eyebrow-badge.mode-indicator {
+      background: var(--sky-bg);
+      border-color: var(--sky-border);
+      color: var(--sky-text);
+    }
+
+    .eyebrow-badge.mode-indicator.hunt {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .eyebrow-badge.mode-indicator.locked {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .arch-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.22rem, 2.2vw, 1.56rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .arch-caption {
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 840px;
+    }
+
+    .arch-caption b, .arch-caption strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+      border-color: var(--accent-primary);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Mode Selector Ribbon */
+    .mode-bar {
+      padding: 12px 24px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .mode-pill.active {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+      border-color: var(--accent-primary);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .lock-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lock-switch.locked {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .lock-switch input {
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+
+    /* Main SVG Architecture Canvas */
+    .diagram-stage {
+      padding: 18px 24px 12px;
+    }
+
+    .diagram-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 14px 16px 12px;
+    }
+
+    .diagram-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .diagram-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .diagram-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .svg-box {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    @keyframes flowForward {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes flowReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 28; }
+    }
+
+    .flow-active-fwd {
+      stroke-dasharray: 7 7;
+      animation: flowForward 1.05s linear infinite;
+    }
+
+    .flow-active-rev {
+      stroke-dasharray: 7 7;
+      animation: flowReverse 1.05s linear infinite;
+    }
+
+    .arch-node {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .arch-node:hover {
+      filter: brightness(1.06);
+    }
+
+    .mini-bar {
+      transition: opacity 0.18s ease, filter 0.15s ease;
+    }
+
+    .mini-bar.clickable {
+      cursor: pointer;
+    }
+
+    .mini-bar.clickable:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Synchronized 2-Column Inspector */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      padding: 6px 24px 20px;
+    }
+
+    @media (max-width: 860px) {
+      .inspector-grid { grid-template-columns: 1fr; }
+    }
+
+    .inspector-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .criteria-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .crit-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Interactive Live Sandbox Box inside Inspector */
+    .live-sandbox {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sandbox-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quote-preview {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      line-height: 1.52;
+      color: var(--text-primary);
+    }
+
+    .quote-preview.italic { font-style: italic; }
+
+    .mini-segmented {
+      display: inline-flex;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mini-seg {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-seg.active {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tech-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo-bg);
+      color: var(--indigo-text);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-text);
+      cursor: pointer;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover { border-color: var(--text-primary); }
+
+    .action-btn.saved {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .trap-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .trap-pill {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .trap-pill.active {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-text);
+    }
+
+    .rewrite-box {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      font-size: 0.83rem;
+      color: var(--text-primary);
+    }
+
+    .rewrite-box strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-text);
+      margin-bottom: 2px;
+    }
+
+    .phrase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .phrase-item {
+      font-size: 11.5px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .phrase-item.newly-added {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    /* Right Column: Live APP_STATE Telemetry */
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      padding: 13px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-key { color: var(--code-key); }
+    .code-str { color: var(--code-str); }
+    .code-bool { color: var(--code-bool); font-weight: 700; }
+    .code-num { color: var(--code-num); }
+    .code-cmt { color: #64748b; }
+
+    .contract-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .contract-list li {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    .contract-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: var(--c-encode);
+      font-weight: 900;
+    }
+
+    .contract-list li strong { color: var(--text-primary); }
+
+    /* Lower 7-Format Adaptation Matrix */
+    .matrix-section {
+      border-top: 1px solid var(--border-card);
+      padding: 18px 24px 22px;
+      background: var(--bg-subtle);
+    }
+
+    .matrix-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .matrix-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .format-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .format-pill {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .format-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .format-pill.active {
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
+      border-color: var(--accent-primary);
+    }
+
+    .adapt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .adapt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .adapt-grid { grid-template-columns: 1fr; }
+    }
+
+    .adapt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+
+    .adapt-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .adapt-val {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      line-height: 1.46;
+    }
+
+    .adapt-val code {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      background: var(--bg-inset);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .arch-footer {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .arch-shell { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .header-actions, .mode-bar, .action-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <article class="arch-shell" aria-label="Bidirectional IELTS Learning Studio Cognitive Architecture">
+    <!-- HEADER -->
+    <header class="arch-header">
+      <div class="header-meta">
+        <div class="eyebrow-row">
+          <span class="eyebrow-badge">IELTS Learning Studio · Skill Extension</span>
+          <span id="header-mode-badge" class="eyebrow-badge mode-indicator">Encoding · Visual → Language</span>
+          <span id="header-bank-badge" class="eyebrow-badge">Phrase Bank: 6 saved</span>
+        </div>
+        <h1 class="arch-title">Bidirectional Visual-to-Language and Language-to-Visual Drills Anchor Mastery</h1>
+        <p class="arch-caption">
+          Cognitive architecture of the <b>IELTS Learning Studio</b>. The live visualization canvas synchronizes dynamically with all five tabs—switching between spotlight encoding cues, direct click-selection halos in Chart Hunt, band-progression models, trap verification, and the click-to-insert Writing Bank.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="tour-btn" class="icon-btn primary" type="button" title="Auto-walk through every architectural mode">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span id="tour-label">Play Flow</span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Toggle light and dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="theme-label">Dark</span>
+        </button>
+        <button id="reset-btn" class="icon-btn" type="button" title="Reset architecture demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE COGNITIVE MODE BAR -->
+    <section class="mode-bar" aria-label="Cognitive mode switcher">
+      <div class="mode-pills" id="mode-pills"></div>
+      <label id="lock-switch-label" class="lock-switch" title="Simulates Configurator → Display → Show Learning Studio Trigger toggle">
+        <input id="teacher-lock-cb" type="checkbox" />
+        <span id="lock-switch-text">Teacher Lock (Exam View)</span>
+      </label>
+    </section>
+
+    <!-- INTERACTIVE SVG ARCHITECTURE DIAGRAM -->
+    <section class="diagram-stage" aria-label="Interactive cognitive architecture schematic">
+      <div class="diagram-panel">
+        <div class="diagram-top-row">
+          <span class="diagram-kicker">Interactive System Schematic — Click any module, gear icon, or (in Tab 2) mini-chart bar</span>
+          <span class="diagram-hint" id="diagram-hint-text">Animated flows show live state routing between the Visual Canvas and the active Studio module</span>
+        </div>
+        <div class="svg-box" id="architecture-svg"></div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN INSPECTOR: MODULE SANDBOX + LIVE APP_STATE TELEMETRY -->
+    <section class="inspector-grid">
+      <div class="inspector-card" id="module-inspector"></div>
+
+      <div class="inspector-card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">Live <code>APP_STATE</code> Telemetry</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Real-time state contract synchronized with the diagram above</div>
+          </div>
+          <button id="copy-state-btn" class="action-btn" type="button">Copy JSON</button>
+        </div>
+        <pre class="code-panel" id="state-telemetry"></pre>
+        <ul class="contract-list">
+          <li><strong>Click Interception Guard:</strong> Canvas <code>onClick</code> checks <code>if (APP_STATE.studio.selectionMode)</code> first, routing Chart Hunt clicks to <code>handleChartBarClick()</code> instead of normal spotlighting.</li>
+          <li><strong>Clean State Handoff:</strong> Switching tabs or collapsing to Exam View exits <code>selectionMode</code>, clears <code>selectedBars</code>, and strips cue banners automatically.</li>
+          <li><strong>Print &amp; Assessment Isolation:</strong> <code>@media print</code> suppresses the Studio trigger, cue banners, Configurator, and entire Studio container for pure exam handouts.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7-FORMAT BIDIRECTIONAL ADAPTATION MATRIX -->
+    <section class="matrix-section" aria-label="7-format adaptation matrix">
+      <div class="matrix-header">
+        <div class="matrix-title">How This Bidirectional Architecture Adapts Across All 7 Official IELTS Task 1 Formats</div>
+      </div>
+      <div class="format-pills" id="format-pills"></div>
+      <div class="adapt-grid" id="adapt-grid"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="arch-footer">
+      <span>Mounted via <code>registerModule("learningStudio", ...)</code> inside <code>#extension-modules-root</code> · Zero build steps · Single-file integrity</span>
+      <span>Self-contained · Zero external dependencies · GitHub Pages &amp; Obsidian ready</span>
+    </footer>
+  </article>
+
+  <script>
+    (() => {
+      // Reference dataset for the live mini-canvas inside the architecture diagram
+      const MINI_DATA = {
+        years: ["2006", "2007", "2008", "2009"],
+        yearIds: ["y2006", "y2007", "y2008", "y2009"],
+        series: [
+          { id: "japan", label: "Japan", cssVar: "--japan", values: [55, 70, 95, 330] },
+          { id: "us", label: "US", cssVar: "--us", values: [250, 350, 315, 290] },
+          { id: "other", label: "other", cssVar: "--other", values: [55, 85, 110, 120] }
+        ]
+      };
+
+      const MODES = [
+        {
+          id: "spotlight",
+          tabNum: "1",
+          short: "1. Spotlight Match",
+          subtitle: "Visual → Language",
+          count: "6 Rounds",
+          direction: "Encoding: Visual → Language",
+          colorVar: "--c-encode",
+          criteria: ["TA", "LR"],
+          cueText: "Spotlight Match 1/6 — Look at the highlighted bars above",
+          cueTone: "dark",
+          focus: { series: ["japan"], categories: ["y2008", "y2009"] },
+          description: "The visualization automatically spotlights specific target features (dimming non-target elements to 15% opacity) and challenges learners to select the accurately calibrated Band 8–9 expression over 3 diagnostic IELTS distractors.",
+          demoPhrase: "Japan's sales more than tripled in a single year, surging by roughly 235,000 to overtake the US."
+        },
+        {
+          id: "hunt",
+          tabNum: "2",
+          short: "2. Chart Hunt",
+          subtitle: "Language → Visual",
+          count: "6 Rounds",
+          direction: "Decoding: Language → Visual",
+          colorVar: "--c-decode",
+          criteria: ["TA", "LR"],
+          cueText: "Chart Hunt Active — Click bars on the chart to select your answer",
+          cueTone: "emerald",
+          focus: { series: [], categories: [] },
+          description: "Activates direct visual selection mode (selectionMode = true) with an emerald hunt-mode-ring. Clicking elements fires the Click Interception Guard, drawing 2.6px selectionHaloPlugin outlines + checkmarks and syncing removable pill chips."
+        },
+        {
+          id: "upgrade",
+          tabNum: "3",
+          short: "3. Band 6→9 Lab",
+          subtitle: "Models & 8 Slots",
+          count: "4 + 8 Drills",
+          direction: "Progression & Precision",
+          colorVar: "--c-upgrade",
+          criteria: ["CC", "LR", "GRA"],
+          cueText: "Model Explorer — 3. Body 1: Market Leaders (US & Japan)",
+          cueTone: "dark",
+          focus: { series: ["japan", "us"], categories: [] },
+          description: "Pairs the 4-paragraph Multi-Band Upgrade Explorer (transforming identical factual data across Band 6, Band 7, and Band 8–9) with the Interactive Sentence Frame Lab (4 data-anchored sentences × 2 inline <select> grammar slots)."
+        },
+        {
+          id: "traps",
+          tabNum: "4",
+          short: "4. Trap Detector",
+          subtitle: "5 Examiner Flaws",
+          count: "5 Traps",
+          direction: "Error Calibration",
+          colorVar: "--c-trap",
+          criteria: ["TA", "LR", "GRA"],
+          cueText: "Trap Detector — Inspecting data for Miscalibrated Intensity",
+          cueTone: "dark",
+          focus: { series: ["us"], categories: ["y2007", "y2008", "y2009"] },
+          description: "Inoculates candidates against the 5 most frequent Band-capping examiner errors. Each card includes an Inspect on Chart verification trigger, diagnostic error labels, and an unlocked Band 8.5 Rewrite."
+        },
+        {
+          id: "writing",
+          tabNum: "5",
+          short: "5. Writing Studio",
+          subtitle: "20m Timed Draft",
+          count: "Capstone",
+          direction: "Timed Production",
+          colorVar: "--c-write",
+          criteria: ["TA", "CC", "LR", "GRA"],
+          cueText: "",
+          cueTone: "none",
+          focus: { series: [], categories: [] },
+          description: "Transitions learners cleanly to timed 4-paragraph production: 20-minute countdown timer, live 150+ word counter (Target: 170–190 words), click-to-insert Saved Phrase Bank fed by Tabs 1 & 3, Band 7+ checklist, and Copy Essay."
+        }
+      ];
+
+      const UPGRADE_DEMO = {
+        "6": {
+          tags: ["Accurate Figures", "Mechanical Listing"],
+          text: "In 2006, the US sold 250,000 cars and Japan sold 55,000. US sales went up to 350,000 in 2007 and then fell to 290,000 in 2009. Japan went up to 330,000 in 2009.",
+          note: "Factual, but choppy sentence-by-sentence listing with repetitive 'went up' verbs."
+        },
+        "7": {
+          tags: ["Participle Compression", "Contrast Linker"],
+          text: "In 2006, the US led with 250,000 sales before peaking at 350,000 in 2007 and declining gradually to 290,000 by 2009. In contrast, Japan rose modestly to 95,000 in 2008 before surging to 330,000 in 2009.",
+          note: "Good Band 7 grouping and contrast, with accurate prepositions ('at 350,000', 'to 290,000')."
+        },
+        "8": {
+          tags: ["Perfect Participle", "Exact Preposition", "Gap Quantifier"],
+          text: "Having peaked at roughly 350,000 in 2007 from an initial 250,000, US sales declined steadily to 290,000 in 2009. Conversely, Japan experienced modest early growth before more than tripling in 2009 to 330,000, outstripping the US by approximately 40,000 units.",
+          note: "Band 8–9 mastery: seamless syntactic compression, natural 'Conversely', and exact comparative gap."
+        }
+      };
+
+      const TRAP_DEMOS = [
+        {
+          id: "t1",
+          label: "Speculation Trap",
+          focus: { series: ["japan"], categories: ["y2009"] },
+          flawed: "“Japan's sales soared to 330,000 in 2009 because the Japanese government introduced generous eco-car tax breaks.”",
+          rewrite: "Japan's sales soared to 330,000 in 2009, more than tripling the previous year's figure of 95,000."
+        },
+        {
+          id: "t2",
+          label: "Overview Data Dump",
+          focus: { series: [], categories: ["y2006", "y2009"] },
+          flawed: "“Overall, global hybrid sales rose from 360,000 in 2006 to 740,000 in 2009, with Japan hitting 330,000.”",
+          rewrite: "Overall, global hybrid sales more than doubled over the period, with Japan overtaking the US as the top market in 2009."
+        },
+        {
+          id: "t3",
+          label: "Miscalibrated Intensity",
+          focus: { series: ["us"], categories: ["y2007", "y2008", "y2009"] },
+          flawed: "“US hybrid sales plummeted dramatically between 2007 and 2009.”",
+          rewrite: "Following its 2007 peak, US hybrid sales experienced a gradual decline over the remaining two years."
+        },
+        {
+          id: "t4",
+          label: "Faulty Preposition",
+          focus: { series: ["japan"], categories: ["y2008", "y2009"] },
+          flawed: "“Between 2008 and 2009, sales in Japan increased to approximately 235,000 vehicles.”",
+          rewrite: "Between 2008 and 2009, sales in Japan increased by approximately 235,000 vehicles, reaching 330,000."
+        },
+        {
+          id: "t5",
+          label: "Copied Rubric",
+          focus: { series: [], categories: [] },
+          flawed: "“The chart below gives information on the global sale of hybrid vehicles between 2006 and 2009.”",
+          rewrite: "The bar chart compares annual hybrid vehicle sales across Japan, the US, and other nations from 2006 to 2009."
+        }
+      ];
+
+      const FORMAT_ADAPTATIONS = [
+        {
+          id: "line",
+          name: "1. Line Graph",
+          engine: "Chart.js / D3.js (solid, dashed, dotted styles)",
+          encode: "Spotlights specific series lines and time windows (dims non-targets to 15%).",
+          decode: "Click specific data points or trend segments via <code>selectionHaloPlugin</code>.",
+          drills: "Trend verb+adverb, nominalization, <code>by/to/at</code>, forecast passives; catches <em>fluctuate</em> misuse."
+        },
+        {
+          id: "bar",
+          name: "2. Bar Chart",
+          engine: "Chart.js / D3.js (vertical, horizontal, grouped, stacked)",
+          encode: "Spotlights series, categories, or crossover bar pairs.",
+          decode: "Click individual bars keyed as <code>seriesId|catId</code> (e.g., <code>japan|y2009</code>).",
+          drills: "Comparatives, superlatives, gap margins (<em>outstripped by</em>), multipliers; catches <code>by</code> vs. <code>to</code>."
+        },
+        {
+          id: "pie",
+          name: "3. Pie Chart",
+          engine: "Chart.js / D3.js + live 100% total validator & Normalize",
+          encode: "Spotlights matching categories across single or multi-year pies.",
+          decode: "Click individual pie slices across 1–4 synchronized charts.",
+          drills: "Fractions (<em>just over a third</em>), <em>accounted for</em>, <em>at the expense of</em>; avoids clockwise listing."
+        },
+        {
+          id: "table",
+          name: "4. Table",
+          engine: "Semantic HTML5 &lt;table&gt; + row/column crosshairs",
+          encode: "Spotlights target rows, columns, or extreme outlier cells.",
+          decode: "Click <code>[data-hunt-key="rowId|colId"]</code> table cells with CSS halo rings.",
+          drills: "Outlier filtering, <em>respectively</em>, <em>the former/latter</em>, totals vs. shares; prevents cell-by-cell dumps."
+        },
+        {
+          id: "process",
+          name: "5. Process Diagram",
+          engine: "Inline SVG + directional vector arrows & stage nodes",
+          encode: "Spotlights stage groups (early raw-material vs. late transformation phases).",
+          decode: "Click SVG stage nodes (<code>[data-hunt-key="stage3"]</code>) with SVG stroke halos.",
+          drills: "Present simple passive (man-made) vs. active (natural), sequencers, <em>Once + V3</em>; checks step count."
+        },
+        {
+          id: "map",
+          name: "6. Maps",
+          engine: "Inline SVG + compass rose, scale/key, Before/After slider",
+          encode: "Spotlights compass quadrants or land-use change layers.",
+          decode: "Click SVG landmarks/zones (<code>[data-hunt-key="landmark_park"]</code>).",
+          drills: "<em>in</em> vs. <em>to the north of</em>, <em>adjacent to</em>, <em>demolished / converted into</em>, date-matched passive."
+        },
+        {
+          id: "mixed",
+          name: "7. Mixed Charts",
+          engine: "Responsive CSS Grid combining Chart.js / SVG / Table",
+          encode: "Spotlights linked categories across Panel A and/or Panel B.",
+          decode: "Click matching elements across both synchronized visual panels.",
+          drills: "Cross-chart linking (<em>Correspondingly</em>, <em>Meanwhile</em>, <em>coincided with</em>); blocks invented causation."
+        }
+      ];
+
+      const DEFAULT_PHRASES = [
+        "The chart compares annual hybrid vehicle sales across...",
+        "Overall, worldwide demand for hybrid vehicles more than doubled...",
+        "Having peaked at roughly 350,000 in 2007, US sales declined gradually...",
+        "Conversely, Japan's sales more than tripled in 2009 to overtake the US...",
+        "Meanwhile, sales in other countries recorded steady, uninterrupted growth...",
+        "with total global sales rising from 360,000 to 740,000 over the period."
+      ];
+
+      const state = {
+        theme: "light",
+        activeMode: "spotlight", // "spotlight" | "hunt" | "upgrade" | "traps" | "writing"
+        teacherLocked: false,
+        selectedBars: ["japan|y2009", "us|y2009"],
+        upgradeBand: "8",
+        activeTrapId: "t3",
+        phraseBank: [...DEFAULT_PHRASES],
+        newlySaved: new Set(),
+        selectedFormatId: "bar",
+        tourRunning: false,
+        tourInterval: null
+      };
+
+      const getVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+      function currentModeObj() {
+        return MODES.find((m) => m.id === state.activeMode) || MODES[0];
+      }
+
+      function getCurrentFocus() {
+        if (state.teacherLocked || state.activeMode === "hunt" || state.activeMode === "writing") {
+          return { series: [], categories: [] };
+        }
+        if (state.activeMode === "traps") {
+          const t = TRAP_DEMOS.find((x) => x.id === state.activeTrapId) || TRAP_DEMOS[2];
+          return t.focus;
+        }
+        return currentModeObj().focus;
+      }
+
+      function isMiniBarFocused(sId, cId) {
+        const f = getCurrentFocus();
+        const hasS = f.series.length > 0;
+        const hasC = f.categories.length > 0;
+        if (!hasS && !hasC) return true;
+        const okS = !hasS || f.series.includes(sId);
+        const okC = !hasC || f.categories.includes(cId);
+        return okS && okC;
+      }
+
+      function initThemeAndEmbed() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("embed") === "1" || params.get("embed") === "true") {
+          document.body.classList.add("embed-mode");
+        }
+        let saved = null;
+        try { saved = localStorage.getItem("ielts_cog_arch_theme"); } catch (_) {}
+        const urlTheme = params.get("theme");
+        if (urlTheme === "dark" || urlTheme === "light") state.theme = urlTheme;
+        else if (saved === "dark" || saved === "light") state.theme = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) state.theme = "dark";
+        applyTheme(false);
+      }
+
+      function applyTheme(save = true) {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        const isDark = state.theme === "dark";
+        document.getElementById("theme-icon-sun").style.display = isDark ? "block" : "none";
+        document.getElementById("theme-icon-moon").style.display = isDark ? "none" : "block";
+        document.getElementById("theme-label").textContent = isDark ? "Light" : "Dark";
+        if (save) {
+          try { localStorage.setItem("ielts_cog_arch_theme", state.theme); } catch (_) {}
+        }
+        renderAll();
+      }
+
+      function renderModeBar() {
+        const pillsEl = document.getElementById("mode-pills");
+        pillsEl.innerHTML = MODES.map((m) => {
+          const isActive = !state.teacherLocked && state.activeMode === m.id;
+          return `
+            <button type="button" class="mode-pill ${isActive ? "active" : ""}" data-mode-id="${m.id}">
+              <span class="pill-dot" style="background:var(${m.colorVar})"></span>
+              <span>${m.short}</span>
+            </button>
+          `;
+        }).join("");
+
+        pillsEl.querySelectorAll(".mode-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            stopTour();
+            state.teacherLocked = false;
+            state.activeMode = btn.getAttribute("data-mode-id");
+            renderAll();
+          });
+        });
+
+        const lockCb = document.getElementById("teacher-lock-cb");
+        const lockLabel = document.getElementById("lock-switch-label");
+        const lockText = document.getElementById("lock-switch-text");
+        lockCb.checked = state.teacherLocked;
+        lockLabel.classList.toggle("locked", state.teacherLocked);
+        lockText.textContent = state.teacherLocked ? "Teacher Lock: Pure Exam Mode" : "Teacher Lock (Exam View)";
+
+        // Header badges
+        const modeBadge = document.getElementById("header-mode-badge");
+        const bankBadge = document.getElementById("header-bank-badge");
+        bankBadge.textContent = `Phrase Bank: ${state.phraseBank.length} saved`;
+
+        if (state.teacherLocked) {
+          modeBadge.textContent = "Teacher Lock · Pure Exam View";
+          modeBadge.className = "eyebrow-badge mode-indicator locked";
+        } else {
+          const m = currentModeObj();
+          modeBadge.textContent = m.direction;
+          modeBadge.className = `eyebrow-badge mode-indicator ${m.id === "hunt" ? "hunt" : ""}`;
+        }
+      }
+
+      // Render Full Interactive Cognitive Architecture SVG
+      function renderArchitectureSvg() {
+        const wrap = document.getElementById("architecture-svg");
+        const W = 980, H = 515;
+
+        const cardBg = getVar("--bg-card");
+        const subtleBg = getVar("--bg-subtle");
+        const insetBg = getVar("--bg-inset");
+        const borderCard = getVar("--border-card");
+        const borderStrong = getVar("--border-strong");
+        const textPrimary = getVar("--text-primary");
+        const textSecondary = getVar("--text-secondary");
+        const textMuted = getVar("--text-muted");
+        const gridLine = getVar("--grid-line");
+
+        const cEncode = getVar("--c-encode");
+        const cDecode = getVar("--c-decode");
+        const cUpgrade = getVar("--c-upgrade");
+        const cTrap = getVar("--c-trap");
+        const cWrite = getVar("--c-write");
+        const cBank = getVar("--c-bank");
+
+        const locked = state.teacherLocked;
+        const mode = state.activeMode;
+        const isHunt = !locked && mode === "hunt";
+        const hasSpotlight = !locked && (mode === "spotlight" || mode === "upgrade" || mode === "traps");
+
+        // Top Visual Card coordinates
+        const vX = 165, vY = 12, vW = 650, vH = 224;
+        const vRingColor = isHunt ? cDecode : (hasSpotlight ? (mode === "traps" ? cTrap : (mode === "upgrade" ? cUpgrade : cEncode)) : borderStrong);
+        const vRingWidth = isHunt || hasSpotlight ? 2.6 : 1.4;
+
+        // Bottom 5 Studio tab node geometry
+        const nodeY = 342, nodeH = 98, nodeGap = 14;
+        const startX = 24;
+        const nodeW = (W - startX * 2 - nodeGap * 4) / 5; // ~175.2px each
+        const nodes = {};
+        MODES.forEach((m, i) => {
+          const x = startX + i * (nodeW + nodeGap);
+          nodes[m.id] = { x, y: nodeY, w: nodeW, h: nodeH, cx: x + nodeW / 2 };
+        });
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bidirectional cognitive architecture diagram of the IELTS Learning Studio">`;
+
+        // Arrowhead marker definitions
+        svg += `
+          <defs>
+            <marker id="arr-encode" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${cEncode}" />
+            </marker>
+            <marker id="arr-decode" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${cDecode}" />
+            </marker>
+            <marker id="arr-upgrade" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${cUpgrade}" />
+            </marker>
+            <marker id="arr-trap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${cTrap}" />
+            </marker>
+            <marker id="arr-bank" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${cBank}" />
+            </marker>
+            <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${textMuted}" />
+            </marker>
+          </defs>
+        `;
+
+        // --- 1. SIDE CALLOUT CARDS (LEFT: ENCODING | RIGHT: DECODING & GOVERNANCE) ---
+        // Left Cognitive Pill
+        const leftActive = !locked && (mode === "spotlight" || mode === "upgrade");
+        svg += `
+          <g opacity="${leftActive ? 1 : 0.45}">
+            <rect x="16" y="42" width="132" height="78" rx="11" fill="${cardBg}" stroke="${leftActive ? cEncode : borderCard}" stroke-width="${leftActive ? 2 : 1.2}" />
+            <text x="82" y="62" text-anchor="middle" font-size="9.5" font-weight="800" fill="${cEncode}" letter-spacing="0.05em">ENCODING LOOP</text>
+            <text x="82" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="${textPrimary}">Visual → Language</text>
+            <text x="82" y="95" text-anchor="middle" font-size="9.5" fill="${textMuted}">Spotlights target bars</text>
+            <text x="82" y="108" text-anchor="middle" font-size="9.5" fill="${textMuted}">(dims others to 15%)</text>
+          </g>
+        `;
+
+        // Left-lower Decoding Pill
+        const decActive = !locked && mode === "hunt";
+        svg += `
+          <g opacity="${decActive ? 1 : 0.45}">
+            <rect x="16" y="132" width="132" height="84" rx="11" fill="${cardBg}" stroke="${decActive ? cDecode : borderCard}" stroke-width="${decActive ? 2 : 1.2}" />
+            <text x="82" y="152" text-anchor="middle" font-size="9.5" font-weight="800" fill="${cDecode}" letter-spacing="0.05em">DECODING LOOP</text>
+            <text x="82" y="169" text-anchor="middle" font-size="11" font-weight="800" fill="${textPrimary}">Language → Visual</text>
+            <text x="82" y="185" text-anchor="middle" font-size="9.5" fill="${textMuted}">Click Interception Guard</text>
+            <text x="82" y="198" text-anchor="middle" font-size="9.5" fill="${textMuted}">selectionHaloPlugin ✓</text>
+          </g>
+        `;
+
+        // Right Governance Pill (Concealed Configurator & Teacher Lock)
+        svg += `
+          <g class="arch-node" id="svg-teacher-lock-card">
+            <rect x="832" y="42" width="132" height="174" rx="11" fill="${locked ? getVar('--amber-bg') : cardBg}" stroke="${locked ? getVar('--amber-border') : borderCard}" stroke-width="${locked ? 2 : 1.2}" />
+            <text x="898" y="62" text-anchor="middle" font-size="9.5" font-weight="800" fill="${locked ? getVar('--amber-text') : textMuted}" letter-spacing="0.05em">GOVERNANCE</text>
+            <text x="898" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="${textPrimary}">⚙ Configurator</text>
+            <text x="898" y="96" text-anchor="middle" font-size="9.5" fill="${textSecondary}">Ctrl + , Slide-Over</text>
+            <line x1="848" y1="108" x2="948" y2="108" stroke="${borderCard}" stroke-width="1" />
+            <text x="898" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="${locked ? getVar('--amber-text') : textPrimary}">Teacher Lock</text>
+            <rect x="854" y="134" width="88" height="22" rx="11" fill="${locked ? '#d97706' : getVar('--emerald-bg')}" stroke="${locked ? '#d97706' : getVar('--emerald-border')}" />
+            <text x="898" y="148.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${locked ? '#ffffff' : getVar('--emerald-text')}">${locked ? 'LOCKED (EXAM)' : 'STUDIO OPEN'}</text>
+            <text x="898" y="174" text-anchor="middle" font-size="9.2" fill="${textMuted}">Clean State Handoff</text>
+            <text x="898" y="187" text-anchor="middle" font-size="9.2" fill="${textMuted}">@media print Hides UI</text>
+            <text x="898" y="203" text-anchor="middle" font-size="8.8" font-weight="700" fill="${cEncode}">Click to toggle</text>
+          </g>
+        `;
+
+        // Dashed connector from Configurator gear to Governance Card
+        svg += `<line x1="${vX + vW}" y1="68" x2="832" y2="68" stroke="${locked ? '#d97706' : borderStrong}" stroke-width="1.5" stroke-dasharray="4 3" />`;
+
+        // --- 2. CENTRAL LIVE VISUALIZATION STAGE HUB ---
+        svg += `
+          <g>
+            <!-- Outer glow ring when driven by Studio -->
+            ${(isHunt || hasSpotlight) ? `<rect x="${vX - 3}" y="${vY - 3}" width="${vW + 6}" height="${vH + 6}" rx="17" fill="none" stroke="${vRingColor}" stroke-width="4" opacity="0.22" />` : ""}
+            <rect x="${vX}" y="${vY}" width="${vW}" height="${vH}" rx="14" fill="${cardBg}" stroke="${vRingColor}" stroke-width="${vRingWidth}" />
+
+            <!-- Top-left Learning Studio Toggle Trigger Pill (hidden when Teacher Lock is active) -->
+            ${!locked ? `
+              <g class="arch-node" id="svg-studio-pill">
+                <rect x="${vX + 14}" y="${vY + 12}" width="174" height="24" rx="12" fill="${subtleBg}" stroke="${borderStrong}" stroke-width="1.1" />
+                <circle cx="${vX + 27}" cy="${vY + 24}" r="4" fill="${cDecode}" />
+                <text x="${vX + 37}" y="${vY + 27.5}" font-size="9.8" font-weight="700" fill="${textPrimary}">Exam View (Hide Studio)</text>
+                <rect x="${vX + 151}" y="${vY + 16}" width="31" height="16" rx="8" fill="${insetBg}" />
+                <text x="${vX + 166.5}" y="${vY + 27}" text-anchor="middle" font-size="8.8" font-weight="800" fill="${textSecondary}">0/17</text>
+              </g>
+            ` : `
+              <g>
+                <rect x="${vX + 14}" y="${vY + 12}" width="154" height="24" rx="12" fill="${getVar('--amber-bg')}" stroke="${getVar('--amber-border')}" />
+                <text x="${vX + 91}" y="${vY + 27.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${getVar('--amber-text')}">Pure Exam View Active</text>
+              </g>
+            `}
+
+            <!-- Top-right Discrete Gear Icon -->
+            <g class="arch-node" id="svg-gear-btn">
+              <rect x="${vX + vW - 38}" y="${vY + 12}" width="26" height="24" rx="7" fill="${subtleBg}" stroke="${borderCard}" />
+              <text x="${vX + vW - 25}" y="${vY + 28.5}" text-anchor="middle" font-size="13.5" fill="${textSecondary}">⚙</text>
+            </g>
+
+            <!-- Center Title & Dynamic Cue Banner -->
+            <text x="${vX + vW / 2}" y="${vY + 30}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${textPrimary}">LIVE VISUALIZATION STAGE (Chart.js / HTML Table / Inline SVG)</text>
+        `;
+
+        // Dynamic Contextual Cue Pill inside Visual Card
+        const activeM = currentModeObj();
+        let cueTxt = "";
+        if (!locked) {
+          if (mode === "traps") {
+            const tr = TRAP_DEMOS.find((x) => x.id === state.activeTrapId) || TRAP_DEMOS[2];
+            cueTxt = `Trap Detector — Inspecting data for ${tr.label}`;
+          } else {
+            cueTxt = activeM.cueText;
+          }
+        }
+        if (cueTxt) {
+          const isEm = activeM.cueTone === "emerald";
+          const cueW = Math.min(vW - 80, cueTxt.length * 5.8 + 34);
+          const cueX = vX + (vW - cueW) / 2;
+          const cueFill = isEm ? getVar("--emerald-bg") : (state.theme === "dark" ? "#1e293b" : "#0f172a");
+          const cueStroke = isEm ? getVar("--emerald-border") : (state.theme === "dark" ? "#38bdf8" : "#0f172a");
+          const cueTextFill = isEm ? getVar("--emerald-text") : "#ffffff";
+          svg += `
+            <rect x="${cueX.toFixed(1)}" y="${vY + 40}" width="${cueW.toFixed(1)}" height="20" rx="10" fill="${cueFill}" stroke="${cueStroke}" stroke-width="1" />
+            <circle cx="${(cueX + 12).toFixed(1)}" cy="${vY + 50}" r="3.2" fill="${isEm ? cDecode : '#fbbf24'}" />
+            <text x="${(cueX + cueW / 2 + 5).toFixed(1)}" y="${vY + 53.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cueTextFill}">${cueTxt}</text>
+          `;
+        } else {
+          svg += `<text x="${vX + vW / 2}" y="${vY + 53}" text-anchor="middle" font-size="9.8" font-weight="600" fill="${textMuted}">${locked ? 'Studio trigger hidden · Standard Exam View hover & click interactivity' : 'Clean State Handoff — Full opacity restored for timed drafting'}</text>`;
+        }
+
+        // --- LIVE INTERACTIVE MINI-CHART INSIDE VISUAL STAGE ---
+        const cLeft = vX + 56, cRight = vX + vW - 32, cTop = vY + 74, cBot = vY + vH - 32;
+        const cPlotW = cRight - cLeft, cPlotH = cBot - cTop;
+        const yMax = 400;
+        const yPos = (v) => cBot - (v / yMax) * cPlotH;
+
+        // Horizontal gridlines
+        [0, 100, 200, 300, 400].forEach((val) => {
+          const y = yPos(val);
+          svg += `<line x1="${cLeft}" y1="${y.toFixed(1)}" x2="${cRight}" y2="${y.toFixed(1)}" stroke="${val === 0 ? borderStrong : gridLine}" stroke-width="${val === 0 ? 1.2 : 0.9}" />`;
+          svg += `<text x="${cLeft - 7}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8.8" fill="${textMuted}">${val}k</text>`;
+        });
+
+        const grpW = cPlotW / 4;
+        const bW = 24, bGap = 6;
+        const totBW = 3 * bW + 2 * bGap;
+
+        MINI_DATA.years.forEach((yr, yIdx) => {
+          const catId = MINI_DATA.yearIds[yIdx];
+          const gx = cLeft + yIdx * grpW;
+          const bx0 = gx + (grpW - totBW) / 2;
+
+          MINI_DATA.series.forEach((s, sIdx) => {
+            const val = s.values[yIdx];
+            const bx = bx0 + sIdx * (bW + bGap);
+            const by = yPos(val);
+            const bh = Math.max(2, cBot - by);
+            const key = `${s.id}|${catId}`;
+            const focused = isMiniBarFocused(s.id, catId);
+            const selected = isHunt && state.selectedBars.includes(key);
+            const fill = getVar(s.cssVar);
+
+            svg += `<rect class="mini-bar ${isHunt ? "clickable" : ""}" data-bar-key="${key}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bW}" height="${bh.toFixed(1)}" rx="2.5" fill="${fill}" opacity="${focused ? 1 : 0.15}" />`;
+
+            // selectionHaloPlugin overlay in Chart Hunt mode
+            if (selected) {
+              const haloColor = cDecode;
+              svg += `
+                <g pointer-events="none">
+                  <rect x="${(bx - 2.2).toFixed(1)}" y="${(by - 2.2).toFixed(1)}" width="${(bW + 4.4).toFixed(1)}" height="${(bh + 4.4).toFixed(1)}" rx="4" fill="none" stroke="${haloColor}" stroke-width="2.4" />
+                  <circle cx="${(bx + bW / 2).toFixed(1)}" cy="${(by - 9).toFixed(1)}" r="7.5" fill="${haloColor}" stroke="${cardBg}" stroke-width="1.5" />
+                  <text x="${(bx + bW / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">✓</text>
+                </g>
+              `;
+            }
+          });
+
+          // Year label
+          svg += `<text x="${(gx + grpW / 2).toFixed(1)}" y="${cBot + 15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${textSecondary}">${yr}</text>`;
+        });
+
+        // Mini legend at bottom right of visual card
+        const legY = vY + vH - 9;
+        svg += `
+          <g font-size="8.8" font-weight="700" fill="${textMuted}">
+            <rect x="${vX + vW - 188}" y="${legY - 7}" width="8" height="8" rx="2" fill="${getVar('--japan')}" /><text x="${vX + vW - 177}" y="${legY}">Japan</text>
+            <rect x="${vX + vW - 138}" y="${legY - 7}" width="8" height="8" rx="2" fill="${getVar('--us')}" /><text x="${vX + vW - 127}" y="${legY}">US</text>
+            <rect x="${vX + vW - 102}" y="${legY - 7}" width="8" height="8" rx="2" fill="${getVar('--other')}" /><text x="${vX + vW - 91}" y="${legY}">other</text>
+          </g>
+        `;
+        svg += `</g>`;
+
+        // --- 3. BIDIRECTIONAL FLOW ARROWS BETWEEN VISUAL CANVAS AND THE 5 STUDIO TABS ---
+        const baseY = vY + vH; // 236
+        const targetTopY = nodeY - 3; // 339
+
+        // Flow A: Visual -> Tab 1 (Spotlight Match: Encoding)
+        const f1Active = !locked && mode === "spotlight";
+        const f1Path = `M${(vX + 90).toFixed(1)},${baseY} C${(vX + 90).toFixed(1)},286 ${nodes.spotlight.cx.toFixed(1)},282 ${nodes.spotlight.cx.toFixed(1)},${targetTopY}`;
+        svg += `<path d="${f1Path}" fill="none" stroke="${f1Active ? cEncode : textMuted}" stroke-width="${f1Active ? 2.8 : 1.3}" opacity="${f1Active ? 1 : 0.24}" marker-end="${f1Active ? 'url(#arr-encode)' : 'url(#arr-muted)'}" class="${f1Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<rect x="112" y="274" width="124" height="19" rx="9.5" fill="${f1Active ? getVar('--sky-bg') : cardBg}" stroke="${f1Active ? cEncode : borderCard}" opacity="${f1Active ? 1 : 0.65}" />`;
+        svg += `<text x="174" y="286.8" text-anchor="middle" font-size="9" font-weight="800" fill="${f1Active ? getVar('--sky-text') : textMuted}">Auto-Spotlight (15%)</text>`;
+
+        // Flow B: Bidirectional Visual <-> Tab 2 (Chart Hunt: Decoding)
+        const f2Active = !locked && mode === "hunt";
+        const x2Down = nodes.hunt.cx - 12;
+        const x2Up = nodes.hunt.cx + 12;
+        const f2PathUp = `M${x2Up.toFixed(1)},${targetTopY} C${x2Up.toFixed(1)},292 ${(vX + 215).toFixed(1)},288 ${(vX + 215).toFixed(1)},${baseY + 2}`;
+        const f2PathDown = `M${(vX + 188).toFixed(1)},${baseY} C${(vX + 188).toFixed(1)},288 ${x2Down.toFixed(1)},292 ${x2Down.toFixed(1)},${targetTopY}`;
+        svg += `<path d="${f2PathUp}" fill="none" stroke="${f2Active ? cDecode : textMuted}" stroke-width="${f2Active ? 2.8 : 1.3}" opacity="${f2Active ? 1 : 0.24}" marker-end="${f2Active ? 'url(#arr-decode)' : 'url(#arr-muted)'}" class="${f2Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<path d="${f2PathDown}" fill="none" stroke="${f2Active ? cDecode : textMuted}" stroke-width="${f2Active ? 2.4 : 1.1}" opacity="${f2Active ? 0.92 : 0.2}" marker-end="${f2Active ? 'url(#arr-decode)' : 'url(#arr-muted)'}" class="${f2Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<rect x="260" y="274" width="142" height="19" rx="9.5" fill="${f2Active ? getVar('--emerald-bg') : cardBg}" stroke="${f2Active ? cDecode : borderCard}" opacity="${f2Active ? 1 : 0.65}" />`;
+        svg += `<text x="331" y="286.8" text-anchor="middle" font-size="9" font-weight="800" fill="${f2Active ? getVar('--emerald-text') : textMuted}">Click Guard ↔ Halos ✓</text>`;
+
+        // Flow C: Visual -> Tab 3 (Band 6->9 Lab: Section & Frame Focus)
+        const f3Active = !locked && mode === "upgrade";
+        const f3Path = `M${nodes.upgrade.cx.toFixed(1)},${baseY} L${nodes.upgrade.cx.toFixed(1)},${targetTopY}`;
+        svg += `<path d="${f3Path}" fill="none" stroke="${f3Active ? cUpgrade : textMuted}" stroke-width="${f3Active ? 2.8 : 1.3}" opacity="${f3Active ? 1 : 0.24}" marker-start="${f3Active ? 'url(#arr-upgrade)' : ''}" marker-end="${f3Active ? 'url(#arr-upgrade)' : 'url(#arr-muted)'}" class="${f3Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<rect x="424" y="274" width="132" height="19" rx="9.5" fill="${f3Active ? getVar('--indigo-bg') : cardBg}" stroke="${f3Active ? cUpgrade : borderCard}" opacity="${f3Active ? 1 : 0.65}" />`;
+        svg += `<text x="490" y="286.8" text-anchor="middle" font-size="9" font-weight="800" fill="${f3Active ? getVar('--indigo-text') : textMuted}">Focus Data ↔ Models</text>`;
+
+        // Flow D: Tab 4 <-> Visual (Trap Detector: Inspect on Chart)
+        const f4Active = !locked && mode === "traps";
+        const f4Path = `M${nodes.traps.cx.toFixed(1)},${targetTopY} C${nodes.traps.cx.toFixed(1)},286 ${(vX + 465).toFixed(1)},284 ${(vX + 465).toFixed(1)},${baseY + 2}`;
+        svg += `<path d="${f4Path}" fill="none" stroke="${f4Active ? cTrap : textMuted}" stroke-width="${f4Active ? 2.8 : 1.3}" opacity="${f4Active ? 1 : 0.24}" marker-end="${f4Active ? 'url(#arr-trap)' : 'url(#arr-muted)'}" class="${f4Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<rect x="588" y="274" width="128" height="19" rx="9.5" fill="${f4Active ? getVar('--rose-bg') : cardBg}" stroke="${f4Active ? cTrap : borderCard}" opacity="${f4Active ? 1 : 0.65}" />`;
+        svg += `<text x="652" y="286.8" text-anchor="middle" font-size="9" font-weight="800" fill="${f4Active ? getVar('--rose-text') : textMuted}">Inspect on Chart ↑</text>`;
+
+        // Flow E: Visual -> Tab 5 (Guided Writing Studio: Clean Exam Reference)
+        const f5Active = !locked && mode === "writing";
+        const f5Path = `M${(vX + vW - 75).toFixed(1)},${baseY} C${(vX + vW - 75).toFixed(1)},284 ${nodes.writing.cx.toFixed(1)},284 ${nodes.writing.cx.toFixed(1)},${targetTopY}`;
+        svg += `<path d="${f5Path}" fill="none" stroke="${f5Active ? cWrite : textMuted}" stroke-width="${f5Active ? 2.6 : 1.2}" opacity="${f5Active ? 0.95 : 0.22}" marker-end="${f5Active ? 'url(#arr-muted)' : 'url(#arr-muted)'}" class="${f5Active ? 'flow-active-fwd' : ''}" />`;
+        svg += `<rect x="756" y="274" width="132" height="19" rx="9.5" fill="${f5Active ? insetBg : cardBg}" stroke="${f5Active ? cWrite : borderCard}" opacity="${f5Active ? 1 : 0.65}" />`;
+        svg += `<text x="822" y="286.8" text-anchor="middle" font-size="9" font-weight="800" fill="${f5Active ? textPrimary : textMuted}">Clean Exam Reference</text>`;
+
+        // --- 4. FIVE INTERACTIVE STUDIO TAB MODULES (#extension-modules-root) ---
+        svg += `<rect x="14" y="324" width="${W - 28}" height="156" rx="14" fill="none" stroke="${locked ? borderCard : borderStrong}" stroke-width="1.2" stroke-dasharray="5 4" opacity="${locked ? 0.4 : 0.75}" />`;
+        svg += `<text x="28" y="337" font-size="9" font-weight="800" fill="${textMuted}" letter-spacing="0.06em">#EXTENSION-MODULES-ROOT · REGISTERMODULE("LEARNINGSTUDIO", ...) ${locked ? "— COLLAPSED (HIDDEN BY TEACHER LOCK)" : ""}</text>`;
+
+        MODES.forEach((m) => {
+          const n = nodes[m.id];
+          const color = getVar(m.colorVar);
+          const isActive = !locked && mode === m.id;
+          const opacity = locked ? 0.34 : (isActive ? 1 : 0.62);
+
+          svg += `
+            <g class="arch-node" data-svg-mode="${m.id}" opacity="${opacity}">
+              <rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="${n.h}" rx="12" fill="${cardBg}" stroke="${isActive ? color : borderStrong}" stroke-width="${isActive ? 2.5 : 1.2}" />
+              <rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="6" rx="3" fill="${color}" />
+              <text x="${n.cx.toFixed(1)}" y="${n.y + 25}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textPrimary}">${m.short}</text>
+              <text x="${n.cx.toFixed(1)}" y="${n.y + 42}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${m.subtitle}</text>
+              <line x1="${(n.x + 14).toFixed(1)}" y1="${n.y + 52}" x2="${(n.x + n.w - 14).toFixed(1)}" y2="${n.y + 52}" stroke="${borderCard}" stroke-width="1" />
+              <text x="${n.cx.toFixed(1)}" y="${n.y + 68}" text-anchor="middle" font-size="9.2" fill="${textSecondary}">${m.criteria.join(" · ")}</text>
+              <rect x="${(n.cx - 34).toFixed(1)}" y="${n.y + 75}" width="68" height="16" rx="8" fill="${insetBg}" />
+              <text x="${n.cx.toFixed(1)}" y="${n.y + 86}" text-anchor="middle" font-size="8.8" font-weight="800" fill="${textPrimary}">${m.count}</text>
+            </g>
+          `;
+        });
+
+        // --- 5. PHRASE BANK PIPELINE BUS (Tab 1 + Tab 3 -> Tab 5) ---
+        const bankActive = !locked && (mode === "spotlight" || mode === "upgrade" || mode === "writing");
+        const busY = 463;
+        const t1x = nodes.spotlight.cx, t3x = nodes.upgrade.cx, t5x = nodes.writing.cx;
+        svg += `
+          <g opacity="${locked ? 0.2 : (bankActive ? 1 : 0.32)}">
+            <path d="M${t1x.toFixed(1)},${nodeY + nodeH} L${t1x.toFixed(1)},${busY} L${t5x.toFixed(1)},${busY} L${t5x.toFixed(1)},${nodeY + nodeH + 3}" fill="none" stroke="${cBank}" stroke-width="${bankActive ? 2.4 : 1.4}" marker-end="url(#arr-bank)" class="${bankActive ? 'flow-active-fwd' : ''}" />
+            <path d="M${t3x.toFixed(1)},${nodeY + nodeH} L${t3x.toFixed(1)},${busY}" fill="none" stroke="${cBank}" stroke-width="${bankActive ? 2.4 : 1.4}" class="${bankActive ? 'flow-active-fwd' : ''}" />
+            <rect x="334" y="${busY - 10}" width="312" height="20" rx="10" fill="${getVar('--amber-bg')}" stroke="${getVar('--amber-border')}" />
+            <text x="490" y="${busY + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${getVar('--amber-text')}">+ Save Phrase to Writing Bank Pipeline (${state.phraseBank.length} phrases → Tab 5)</text>
+          </g>
+        `;
+
+        // Bottom state strip
+        svg += `<text x="${W / 2}" y="502" text-anchor="middle" font-size="10" font-weight="700" fill="${textMuted}">Centralized Single-File Contract: APP_STATE.originalData (immutable) · APP_STATE.currentData · APP_STATE.studio · resetToOriginal() Safe</text>`;
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        // Bind SVG interactive elements
+        wrap.querySelectorAll("[data-svg-mode]").forEach((el) => {
+          el.addEventListener("click", () => {
+            stopTour();
+            state.teacherLocked = false;
+            state.activeMode = el.getAttribute("data-svg-mode");
+            renderAll();
+          });
+        });
+
+        const lockCard = wrap.querySelector("#svg-teacher-lock-card");
+        if (lockCard) {
+          lockCard.addEventListener("click", () => {
+            stopTour();
+            state.teacherLocked = !state.teacherLocked;
+            renderAll();
+          });
+        }
+
+        const gearBtn = wrap.querySelector("#svg-gear-btn");
+        if (gearBtn) {
+          gearBtn.addEventListener("click", () => {
+            stopTour();
+            state.teacherLocked = !state.teacherLocked;
+            renderAll();
+          });
+        }
+
+        const studioPill = wrap.querySelector("#svg-studio-pill");
+        if (studioPill) {
+          studioPill.addEventListener("click", () => {
+            stopTour();
+            state.teacherLocked = true;
+            renderAll();
+          });
+        }
+
+        // Bind live Chart Hunt clicks on mini-chart bars
+        if (isHunt) {
+          wrap.querySelectorAll(".mini-bar").forEach((bar) => {
+            bar.addEventListener("click", () => {
+              const key = bar.getAttribute("data-bar-key");
+              const idx = state.selectedBars.indexOf(key);
+              if (idx > -1) state.selectedBars.splice(idx, 1);
+              else state.selectedBars.push(key);
+              renderAll();
+            });
+          });
+        }
+
+        // Update hint text
+        const hintEl = document.getElementById("diagram-hint-text");
+        if (isHunt) {
+          hintEl.textContent = "Chart Hunt LIVE: Click any bar directly inside the mini-chart above to toggle selectionHaloPlugin checkmarks!";
+        } else if (locked) {
+          hintEl.textContent = "Teacher Lock active: Studio trigger hidden and selection arrays cleared for timed exam integrity.";
+        } else {
+          hintEl.textContent = "Animated flows show live state routing between the Visual Canvas and the active Studio module";
+        }
+      }
+
+      // Render Left Inspector + Interactive Micro-Sandbox
+      function renderModuleInspector() {
+        const el = document.getElementById("module-inspector");
+
+        if (state.teacherLocked) {
+          el.innerHTML = `
+            <div class="card-top">
+              <span class="dir-badge" style="background:#d97706;">Teacher Lock Active</span>
+              <div class="criteria-pills"><span class="crit-pill">Pure Exam View</span><span class="crit-pill">@media print Safe</span></div>
+            </div>
+            <div class="card-title">Exam-View Preservation &amp; Clean State Handoff</div>
+            <p class="card-desc">Disabling <code>Show Learning Studio Trigger</code> inside the Configurator's Display tab immediately collapses <code>#extension-modules-root</code>, hides the top-left Studio toggle pill, clears temporary Chart Hunt selections, and restores 100% opacity exam presentation.</p>
+            <div class="live-sandbox">
+              <div class="sandbox-kicker"><span>Assessment Controls</span></div>
+              <div style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">
+                Use Teacher Lock during invigilated lab sessions or live numeric variant drills (remember to click <strong>Reset to Original</strong> before re-enabling the Studio so Tabs 1–4 match the chart data).
+              </div>
+              <div>
+                <button type="button" id="unlock-studio-btn" class="action-btn">Unlock Learning Studio →</button>
+              </div>
+            </div>
+          `;
+          el.querySelector("#unlock-studio-btn").addEventListener("click", () => {
+            state.teacherLocked = false;
+            renderAll();
+          });
+          return;
+        }
+
+        const m = currentModeObj();
+        const badgeBg = getVar(m.colorVar);
+        const badgeTxt = (m.id === "writing" && state.theme === "dark") ? "#0c1017" : "#ffffff";
+
+        let sandboxHtml = "";
+
+        if (m.id === "spotlight") {
+          const alreadySaved = state.phraseBank.includes(m.demoPhrase);
+          sandboxHtml = `
+            <div class="live-sandbox">
+              <div class="sandbox-kicker">
+                <span>Live Encoding Example (Japan 2008 → 2009)</span>
+                <span style="color:var(--emerald-text);font-weight:800;">Band 8–9 Match</span>
+              </div>
+              <div class="quote-preview italic">“${m.demoPhrase}”</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">Examiner note: 95k × 3 = 285k, so 330k “more than tripled”, and <strong>by</strong> correctly denotes the amount of increase (+235,000).</div>
+              <div>
+                <button type="button" id="save-sm-demo" class="action-btn ${alreadySaved ? "saved" : ""}">
+                  ${alreadySaved ? "✓ Saved to Tab 5 Writing Bank" : "+ Save Phrase to Writing Bank"}
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (m.id === "hunt") {
+          const formatChip = (k) => {
+            const [sId, cId] = k.split("|");
+            const s = MINI_DATA.series.find((x) => x.id === sId)?.label || sId;
+            const y = cId.replace("y", "");
+            return `${s} • ${y}`;
+          };
+          sandboxHtml = `
+            <div class="live-sandbox">
+              <div class="sandbox-kicker">
+                <span>Live Chart Hunt Selection Chips (${state.selectedBars.length} selected)</span>
+                <button type="button" id="clear-hunt-chips" class="action-btn" style="padding:2px 8px;font-size:10.5px;">Clear</button>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);">Target prompt: <em>“overtook the previous market leader to claim the top spot”</em> — click any bar in the diagram's mini-chart above to test the Click Interception Guard!</div>
+              <div class="chip-row">
+                ${state.selectedBars.length === 0
+                  ? '<span style="font-size:11.5px;color:var(--text-muted);">No bars selected yet — click bars in the mini-chart above...</span>'
+                  : state.selectedBars.map((k) => `<button type="button" class="sel-chip" data-rm-bar="${k}">${formatChip(k)} &times;</button>`).join("")}
+              </div>
+            </div>
+          `;
+        } else if (m.id === "upgrade") {
+          const bd = UPGRADE_DEMO[state.upgradeBand];
+          const saved = state.phraseBank.includes(bd.text);
+          sandboxHtml = `
+            <div class="live-sandbox">
+              <div class="sandbox-kicker">
+                <span>Live Band Progression Preview (Body 1)</span>
+                <div class="mini-segmented">
+                  ${["6", "7", "8"].map((b) => `<button type="button" class="mini-seg ${state.upgradeBand === b ? "active" : ""}" data-band-btn="${b}">Band ${b === "8" ? "8–9" : b}</button>`).join("")}
+                </div>
+              </div>
+              <div class="tag-row">${bd.tags.map((t) => `<span class="tech-tag">${t}</span>`).join("")}</div>
+              <div class="quote-preview">${bd.text}</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:11.5px;color:var(--text-secondary);flex:1;"><strong>Examiner Note:</strong> ${bd.note}</span>
+                <button type="button" id="save-up-demo" class="action-btn ${saved ? "saved" : ""}">${saved ? "✓ Saved" : "+ Save to Bank"}</button>
+              </div>
+            </div>
+          `;
+        } else if (m.id === "traps") {
+          const tr = TRAP_DEMOS.find((x) => x.id === state.activeTrapId) || TRAP_DEMOS[2];
+          sandboxHtml = `
+            <div class="live-sandbox">
+              <div class="sandbox-kicker"><span>Select a Trap to Trigger “Inspect on Chart”</span></div>
+              <div class="trap-pills">
+                ${TRAP_DEMOS.map((t) => `<button type="button" class="trap-pill ${t.id === tr.id ? "active" : ""}" data-trap-sel="${t.id}">${t.label}</button>`).join("")}
+              </div>
+              <div class="quote-preview italic" style="color:var(--rose-text);font-size:0.86rem;">${tr.flawed}</div>
+              <div class="rewrite-box">
+                <strong>Band 8.5 Rewrite Unlocked</strong>
+                <span style="font-family:var(--font-serif);">${tr.rewrite}</span>
+              </div>
+            </div>
+          `;
+        } else if (m.id === "writing") {
+          sandboxHtml = `
+            <div class="live-sandbox">
+              <div class="sandbox-kicker">
+                <span>Live Inbound Saved Phrase Bank (${state.phraseBank.length} phrases)</span>
+                <span style="color:var(--emerald-text);">20:00 Timer · 150+w Floor</span>
+              </div>
+              <div class="phrase-list">
+                ${state.phraseBank.map((p) => `<div class="phrase-item ${state.newlySaved.has(p) ? "newly-added" : ""}">${state.newlySaved.has(p) ? "<strong>[Saved in Session]</strong> " : ""}${p}</div>`).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="card-top">
+            <span class="dir-badge" style="background:${badgeBg};color:${badgeTxt};">${m.direction}</span>
+            <div class="criteria-pills">${m.criteria.map((c) => `<span class="crit-pill">${c}</span>`).join("")}</div>
+          </div>
+          <div class="card-title">Tab ${m.tabNum}: ${m.short.replace(/^\d+\.\s*/, "")}</div>
+          <p class="card-desc">${m.description}</p>
+          ${sandboxHtml}
+        `;
+
+        // Bind sandbox listeners
+        const saveSm = el.querySelector("#save-sm-demo");
+        if (saveSm) {
+          saveSm.addEventListener("click", () => {
+            if (!state.phraseBank.includes(m.demoPhrase)) {
+              state.phraseBank.unshift(m.demoPhrase);
+              state.newlySaved.add(m.demoPhrase);
+            }
+            renderAll();
+          });
+        }
+
+        const clearHunt = el.querySelector("#clear-hunt-chips");
+        if (clearHunt) {
+          clearHunt.addEventListener("click", () => {
+            state.selectedBars = [];
+            renderAll();
+          });
+        }
+
+        el.querySelectorAll("[data-rm-bar]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-rm-bar");
+            state.selectedBars = state.selectedBars.filter((x) => x !== k);
+            renderAll();
+          });
+        });
+
+        el.querySelectorAll("[data-band-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.upgradeBand = btn.getAttribute("data-band-btn");
+            renderAll();
+          });
+        });
+
+        const saveUp = el.querySelector("#save-up-demo");
+        if (saveUp) {
+          saveUp.addEventListener("click", () => {
+            const txt = UPGRADE_DEMO[state.upgradeBand].text;
+            if (!state.phraseBank.includes(txt)) {
+              state.phraseBank.unshift(txt);
+              state.newlySaved.add(txt);
+            }
+            renderAll();
+          });
+        }
+
+        el.querySelectorAll("[data-trap-sel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTrapId = btn.getAttribute("data-trap-sel");
+            renderAll();
+          });
+        });
+      }
+
+      // Render Right Column Live APP_STATE Telemetry
+      function getTelemetryObject() {
+        const focus = getCurrentFocus();
+        const isHunt = !state.teacherLocked && state.activeMode === "hunt";
+        return {
+          display: {
+            showStudioTrigger: !state.teacherLocked,
+            theme: state.theme === "dark" ? "dark-adaptive" : "exam-clean"
+          },
+          highlighted: {
+            series: focus.series,
+            categories: focus.categories
+          },
+          studio: {
+            open: !state.teacherLocked,
+            activeTab: state.activeMode,
+            selectionMode: isHunt,
+            selectedBars: isHunt ? state.selectedBars : [],
+            huntFeedbackState: null,
+            phraseBankCount: state.phraseBank.length
+          }
+        };
+      }
+
+      function syntaxHighlightJson(obj) {
+        const json = JSON.stringify(obj, null, 2);
+        return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+          let cls = "code-num";
+          if (/^"/.test(match)) {
+            cls = /:$/.test(match) ? "code-key" : "code-str";
+          } else if (/true|false|null/.test(match)) {
+            cls = "code-bool";
+          }
+          return `<span class="${cls}">${match}</span>`;
+        });
+      }
+
+      function renderTelemetry() {
+        const pre = document.getElementById("state-telemetry");
+        pre.innerHTML = `<span class="code-cmt">// Live APP_STATE snapshot</span>\n` + syntaxHighlightJson(getTelemetryObject());
+      }
+
+      function renderFormatMatrix() {
+        const pillsEl = document.getElementById("format-pills");
+        const gridEl = document.getElementById("adapt-grid");
+        const active = FORMAT_ADAPTATIONS.find((f) => f.id === state.selectedFormatId) || FORMAT_ADAPTATIONS[1];
+
+        pillsEl.innerHTML = FORMAT_ADAPTATIONS.map((f) => `
+          <button type="button" class="format-pill ${f.id === active.id ? "active" : ""}" data-adapt-id="${f.id}">${f.name}</button>
+        `).join("");
+
+        pillsEl.querySelectorAll(".format-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedFormatId = btn.getAttribute("data-adapt-id");
+            renderFormatMatrix();
+            postHeight();
+          });
+        });
+
+        gridEl.innerHTML = `
+          <div class="adapt-card">
+            <div class="adapt-kicker">Code-Based Engine</div>
+            <div class="adapt-val">${active.engine}</div>
+          </div>
+          <div class="adapt-card">
+            <div class="adapt-kicker" style="color:var(--c-encode);">Encoding (Spotlight Match)</div>
+            <div class="adapt-val">${active.encode}</div>
+          </div>
+          <div class="adapt-card">
+            <div class="adapt-kicker" style="color:var(--c-decode);">Decoding (Chart Hunt Key)</div>
+            <div class="adapt-val">${active.decode}</div>
+          </div>
+          <div class="adapt-card">
+            <div class="adapt-kicker" style="color:var(--c-trap);">Frame Lab &amp; Trap Focus</div>
+            <div class="adapt-val">${active.drills}</div>
+          </div>
+        `;
+      }
+
+      // Auto-Tour Walkthrough
+      const TOUR_SEQ = [
+        { mode: "spotlight", locked: false },
+        { mode: "hunt", locked: false },
+        { mode: "upgrade", locked: false },
+        { mode: "traps", locked: false },
+        { mode: "writing", locked: false },
+        { mode: "spotlight", locked: true }
+      ];
+      let tourStep = 0;
+
+      function stopTour() {
+        if (state.tourInterval) {
+          clearInterval(state.tourInterval);
+          state.tourInterval = null;
+        }
+        state.tourRunning = false;
+        document.getElementById("tour-label").textContent = "Play Flow";
+      }
+
+      function toggleTour() {
+        if (state.tourRunning) {
+          stopTour();
+          return;
+        }
+        state.tourRunning = true;
+        document.getElementById("tour-label").textContent = "Pause Flow";
+        const applyStep = () => {
+          const step = TOUR_SEQ[tourStep % TOUR_SEQ.length];
+          state.activeMode = step.mode;
+          state.teacherLocked = step.locked;
+          tourStep++;
+          renderAll();
+        };
+        applyStep();
+        state.tourInterval = setInterval(applyStep, 2800);
+      }
+
+      function copyText(text, btn, defaultLabel) {
+        const flash = (msg) => {
+          btn.textContent = msg;
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => flash("✓ Copied")).catch(() => fallbackCopy(text, flash));
+        } else {
+          fallbackCopy(text, flash);
+        }
+      }
+
+      function fallbackCopy(text, flash) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        flash(ok ? "✓ Copied" : "Select manually");
+      }
+
+      function postHeight() {
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: "ielts-component-resize", height: document.documentElement.scrollHeight }, "*");
+          } catch (_) {}
+        }
+      }
+
+      function renderAll() {
+        renderModeBar();
+        renderArchitectureSvg();
+        renderModuleInspector();
+        renderTelemetry();
+        renderFormatMatrix();
+        postHeight();
+      }
+
+      // Bind static controls
+      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme(true);
+      });
+
+      document.getElementById("tour-btn").addEventListener("click", toggleTour);
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        stopTour();
+        state.activeMode = "spotlight";
+        state.teacherLocked = false;
+        state.selectedBars = ["japan|y2009", "us|y2009"];
+        state.upgradeBand = "8";
+        state.activeTrapId = "t3";
+        state.phraseBank = [...DEFAULT_PHRASES];
+        state.newlySaved.clear();
+        state.selectedFormatId = "bar";
+        tourStep = 0;
+        renderAll();
+      });
+
+      document.getElementById("teacher-lock-cb").addEventListener("change", (e) => {
+        stopTour();
+        state.teacherLocked = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById("copy-state-btn").addEventListener("click", (e) => {
+        copyText(JSON.stringify(getTelemetryObject(), null, 2), e.currentTarget, "Copy JSON");
+      });
+
+      window.addEventListener("resize", postHeight);
+
+      initThemeAndEmbed();
+    })();
+  </script>
+</body>
+</html>
