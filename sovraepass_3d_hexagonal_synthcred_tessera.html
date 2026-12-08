@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOVRAEPASS — SYNTHCRED VAULT</title>
+
+  <!-- Fonts: Inter for macOS UI & JetBrains Mono for cryptographic micro-engraving -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       ROOT DESIGN TOKENS & DYNAMIC COLOR UNIVERSES
+       ========================================================================= */
+    :root {
+      /* Dynamic Universe Colors (updated smoothly when switching tesserae) */
+      --u-bg-1: #0b0a0e;
+      --u-bg-2: #17120c;
+      --u-orb-1: rgba(245, 158, 11, 0.28);
+      --u-orb-2: rgba(180, 83, 9, 0.22);
+      --u-orb-3: rgba(120, 53, 15, 0.20);
+      --u-accent: #f59e0b;
+      --u-accent-soft: rgba(245, 158, 11, 0.18);
+      --u-accent-glow: rgba(251, 191, 36, 0.45);
+      --u-rim-1: #fde68a;
+      --u-rim-2: #b45309;
+      --u-rim-3: #451a03;
+      --u-face-1: #16141a;
+      --u-face-2: #0a090d;
+      --u-foil-hue: 38deg;
+
+      /* Live 3D & Specular Variables (driven by requestAnimationFrame) */
+      --mx: 50%;
+      --my: 35%;
+      --foil-angle: 125deg;
+      --foil-opacity: 0.72;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --flip-y: 0deg;
+      --shadow-x: 0px;
+      --shadow-y: 28px;
+      --shadow-blur: 42px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background-color: #070709;
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       CLEANMYMAC-STYLE LIVING RADIAL MESH BACKGROUND
+       ========================================================================= */
+    .ambient-universe {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 0%, var(--u-bg-2) 0%, var(--u-bg-1) 70%);
+      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.85;
+      will-change: transform, background;
+      transition: background 0.9s ease, opacity 0.6s ease;
+    }
+
+    .orb-1 {
+      width: 55vw;
+      height: 55vw;
+      max-width: 780px;
+      max-height: 780px;
+      top: -18%;
+      left: -10%;
+      background: radial-gradient(circle, var(--u-orb-1) 0%, transparent 70%);
+      animation: floatOrb1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 720px;
+      max-height: 720px;
+      bottom: -20%;
+      right: -10%;
+      background: radial-gradient(circle, var(--u-orb-2) 0%, transparent 70%);
+      animation: floatOrb2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 540px;
+      max-height: 540px;
+      top: 30%;
+      left: 35%;
+      background: radial-gradient(circle, var(--u-orb-3) 0%, transparent 70%);
+      animation: floatOrb3 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8%, 10%) scale(1.12); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-10%, -8%) scale(0.95); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(-5%, 5%) scale(0.92); }
+      100% { transform: translate(8%, -6%) scale(1.08); }
+    }
+
+    /* Stillness Mode freezes ambient motion */
+    body.stillness .ambient-orb {
+      animation: none !important;
+      opacity: 0.45;
+    }
+
+    /* =========================================================================
+       MACOS LIQUID GLASS APPLICATION SHELL
+       ========================================================================= */
+    .macos-shell {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(155deg, rgba(24, 24, 30, 0.68) 0%, rgba(12, 12, 16, 0.78) 100%);
+      backdrop-filter: blur(36px) saturate(165%);
+      -webkit-backdrop-filter: blur(36px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-pill.active {
+      background: var(--u-accent-soft);
+      border-color: var(--u-accent);
+      color: #fff;
+      box-shadow: 0 0 18px var(--u-accent-soft);
+    }
+
+    /* Custom sleek range slider */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--u-accent);
+      box-shadow: 0 0 10px var(--u-accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].glass-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* =========================================================================
+       3D HEXAGONAL TESSERA STAGE & PERSPECTIVE
+       ========================================================================= */
+    .tessera-stage {
+      perspective: 1400px;
+      perspective-origin: 50% 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Dynamic cast shadow beneath the 3D hexagon */
+    .tessera-shadow {
+      position: absolute;
+      width: 280px;
+      height: 310px;
+      clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.82) 15%, var(--u-accent-soft) 65%, transparent 100%);
+      filter: blur(var(--shadow-blur));
+      transform: translate3d(var(--shadow-x), var(--shadow-y), -90px) scale(0.92);
+      opacity: 0.78;
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    /* Concentric Expanding Verification Pulse Ring */
+    .verify-pulse-ring {
+      position: absolute;
+      width: 344px;
+      height: 396px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .verify-pulse-ring.pulsing {
+      animation: hexPulseExpand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes hexPulseExpand {
+      0% {
+        opacity: 0.95;
+        transform: scale(0.98);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.32);
+      }
+    }
+
+    /* 3D Pivot Container */
+    .tessera-pivot {
+      width: 344px;
+      height: 396px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + var(--flip-y)));
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    @media (max-width: 640px) {
+      .tessera-pivot, .verify-pulse-ring {
+        width: 292px;
+        height: 336px;
+      }
+    }
+
+    /* Hexagonal Clip Path */
+    .hex-clip {
+      clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+    }
+
+    /* Subtle 3D Thickness Extrusion Slices (gives physical milled token edge) */
+    .tessera-edge-slice {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--u-rim-1), var(--u-rim-2) 50%, var(--u-rim-3));
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Front & Back Faces */
+    .tessera-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      border-radius: 0;
+    }
+
+    .tessera-front {
+      transform: translateZ(4px);
+    }
+
+    .tessera-back {
+      transform: rotateY(180deg) translateZ(4px);
+    }
+
+    /* Outer Metallic Bevel Rim */
+    .hex-bevel-outer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        var(--foil-angle),
+        var(--u-rim-1) 0%,
+        var(--u-rim-2) 32%,
+        rgba(255, 255, 255, 0.85) 48%,
+        var(--u-rim-3) 65%,
+        var(--u-rim-1) 100%
+      );
+      transition: background 0.1s linear;
+    }
+
+    /* Inner Core Obsidian / Titanium / Jade Surface */
+    .hex-core {
+      position: absolute;
+      inset: 4px;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.08) 0%, transparent 55%),
+        linear-gradient(160deg, var(--u-face-1) 0%, var(--u-face-2) 100%);
+      overflow: hidden;
+    }
+
+    /* Etched Micro-Hex Pattern Texture */
+    .hex-micro-etch {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg width='28' height='48' viewBox='0 0 28 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8L14 0zm0 24l14 8v16l-14 8L0 48V32l14-8z' fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.65'/%3E%3C/svg%3E");
+      background-size: 26px 45px;
+      pointer-events: none;
+    }
+
+    /* Brushed Anisotropic Metallic Sheen */
+    .hex-brushed-sheen {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        calc(var(--foil-angle) + 35deg),
+        rgba(255, 255, 255, 0.0) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        rgba(255, 255, 255, 0.0) 3px
+      );
+      pointer-events: none;
+    }
+
+    /* Anisotropic Holographic Prismatic Foil Layer */
+    .hex-prism-foil {
+      position: absolute;
+      inset: 0;
+      background:
+        conic-gradient(
+          from var(--foil-angle) at var(--mx) var(--my),
+          rgba(255, 0, 128, 0.22),
+          rgba(255, 200, 0, 0.24),
+          rgba(0, 255, 180, 0.22),
+          rgba(0, 170, 255, 0.26),
+          rgba(160, 80, 255, 0.24),
+          rgba(255, 0, 128, 0.22)
+        );
+      mix-blend-mode: color-dodge;
+      opacity: calc(var(--foil-opacity) * 0.55);
+      pointer-events: none;
+      filter: hue-rotate(var(--u-foil-hue));
+    }
+
+    /* Cursor-Driven Specular Hotspot Glint */
+    .hex-specular-glint {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle 190px at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.10) 35%,
+        transparent 72%
+      );
+      mix-blend-mode: overlay;
+      opacity: var(--foil-opacity);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       PRISM VERIFICATION SWEEP BEAM & BORDER TRACE
+       ========================================================================= */
+    .prism-sweep-beam {
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(
+        115deg,
+        transparent 34%,
+        rgba(255, 64, 160, 0.35) 42%,
+        rgba(255, 220, 80, 0.45) 46%,
+        rgba(255, 255, 255, 0.92) 50%,
+        rgba(80, 240, 255, 0.45) 54%,
+        rgba(140, 90, 255, 0.35) 58%,
+        transparent 66%
+      );
+      mix-blend-mode: screen;
+      transform: translateX(-115%) rotate(0deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .prism-sweep-beam.sweeping {
+      animation: prismSweepAnim 1.45s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes prismSweepAnim {
+      0% {
+        transform: translateX(-115%);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(115%);
+        opacity: 0;
+      }
+    }
+
+    /* Glowing Perimeter SVG Trace */
+    .hex-border-trace {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      opacity: 0;
+    }
+
+    .hex-border-trace.tracing {
+      animation: traceHexPerimeter 1.6s cubic-bezier(0.35, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes traceHexPerimeter {
+      0% {
+        stroke-dashoffset: 1200;
+        opacity: 1;
+      }
+      75% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================================
+       CODE+V VERTEX NODES
+       ========================================================================= */
+    .codev-node {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .codev-node .node-dot {
+      transition: all 0.28s ease;
+    }
+
+    .codev-node:hover .node-dot,
+    .codev-node.lit .node-dot {
+      fill: #ffffff;
+      filter: drop-shadow(0 0 8px var(--u-accent)) drop-shadow(0 0 14px #ffffff);
+      r: 5.5;
+    }
+
+    .codev-node.lit .node-ring {
+      stroke: #ffffff;
+      stroke-opacity: 0.95;
+      stroke-width: 1.8;
+    }
+
+    .codev-node:hover .node-label,
+    .codev-node.lit .node-label {
+      fill: #ffffff;
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       DOCK MINI-HEXAGON CARDS
+       ========================================================================= */
+    .dock-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dock-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .dock-card.selected {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--u-accent);
+      box-shadow: 0 8px 24px -6px var(--u-accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================================================================
+       JSON-LD FROSTED GLASS DRAWER
+       ========================================================================= */
+    .json-drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .json-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .json-drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .json-drawer-backdrop.open .json-drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-2 sm:p-4 lg:p-6">
+
+  <!-- CleanMyMac-Style Living Radial Mesh Universe -->
+  <div class="ambient-universe" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- macOS Translucent Liquid Glass Application Shell -->
+  <main class="macos-shell w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col">
+
+    <!-- =====================================================================
+         TOP MACOS TITLEBAR
+         ===================================================================== -->
+    <header class="h-12 px-4 flex items-center justify-between border-b border-white/10 bg-white/[0.02] shrink-0">
+      <!-- Left: macOS Traffic Lights -->
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#ff5f57] border border-black/20 shadow-inner"></span>
+        <span class="w-3 h-3 rounded-full bg-[#febc2e] border border-black/20 shadow-inner"></span>
+        <span class="w-3 h-3 rounded-full bg-[#28c840] border border-black/20 shadow-inner"></span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 ml-3 px-2 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase bg-white/5 border border-white/10 text-zinc-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          PWS v0.5 · Local Vault
+        </span>
+      </div>
+
+      <!-- Center: App Title -->
+      <div class="flex items-center gap-2 text-xs sm:text-[13px] font-medium tracking-wide text-zinc-200">
+        <svg class="w-4 h-4 text-[var(--u-accent)] transition-colors duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+          <polygon points="12 7 16.5 9.5 16.5 14.5 12 17 7.5 14.5 7.5 9.5 12 7" fill="currentColor" fill-opacity="0.2" />
+        </svg>
+        <span class="font-semibold tracking-wider">SOVRAEPASS</span>
+        <span class="text-zinc-500 hidden xs:inline">—</span>
+        <span class="text-zinc-400 font-normal hidden sm:inline">SYNTHCRED VAULT</span>
+      </div>
+
+      <!-- Right: Sound FX, Stillness Mode, Raw JSON-LD -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-sound" title="Toggle Web Audio Micro-Foley" class="glass-pill active h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-[11px] font-medium text-zinc-200">
+          <svg id="icon-sound-on" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="hidden md:inline">Sound</span>
+        </button>
+
+        <button id="btn-stillness" title="Stillness Mode (Reduce Motion)" class="glass-pill h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-[11px] font-medium text-zinc-300">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v8"></path>
+            <path d="M8 12h8"></path>
+          </svg>
+          <span class="hidden md:inline">Stillness</span>
+        </button>
+
+        <button id="btn-json" title="Inspect Raw W3C JSON-LD" class="glass-pill h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-[11px] font-mono text-zinc-200">
+          <span>{ }</span>
+          <span class="hidden sm:inline font-sans font-medium">JSON-LD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN INTERACTIVE STAGE
+         ===================================================================== -->
+    <section class="relative flex-1 flex flex-col items-center justify-center px-4 pt-5 pb-4 sm:pt-7 sm:pb-5 min-h-[480px]">
+
+      <!-- Floating CODE+V Vertex Hover Tooltip -->
+      <div id="vertex-tooltip" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-200 glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs shadow-xl">
+        <span id="vt-phase" class="font-mono font-semibold text-[var(--u-accent)]">CURATE</span>
+        <span class="text-zinc-500">·</span>
+        <span id="vt-desc" class="text-zinc-200">Primary source synthesis</span>
+        <span class="text-zinc-500 hidden sm:inline">·</span>
+        <span id="vt-cid" class="font-mono text-[10px] text-zinc-400 hidden sm:inline">bafy...9x2a</span>
+      </div>
+
+      <!-- 3D Hexagonal SYNTHCRED Tessera Stage -->
+      <div id="tessera-stage" class="tessera-stage py-3 sm:py-4">
+
+        <!-- Dynamic Cast Shadow -->
+        <div class="tessera-shadow"></div>
+
+        <!-- Expanding Concentric Hex Pulse Ring (Verification Finish) -->
+        <svg id="verify-pulse-ring" class="verify-pulse-ring" viewBox="0 0 344 396" fill="none">
+          <polygon points="172,4 320,99 320,297 172,392 24,297 24,99" stroke="var(--u-accent)" stroke-width="2.5" stroke-opacity="0.9" />
+          <polygon points="172,14 311,104 311,292 172,382 33,292 33,104" stroke="#ffffff" stroke-width="1" stroke-opacity="0.5" />
+        </svg>
+
+        <!-- 3D Pivot Container -->
+        <div id="tessera-pivot" class="tessera-pivot" role="button" tabindex="0" aria-label="3D Hexagonal SYNTHCRED Tessera. Click or press Space to flip.">
+
+          <!-- Subtle 3D Thickness Extrusion Slices -->
+          <div class="tessera-edge-slice hex-clip" style="transform: translateZ(2px);"></div>
+          <div class="tessera-edge-slice hex-clip" style="transform: translateZ(0px);"></div>
+          <div class="tessera-edge-slice hex-clip" style="transform: translateZ(-2px);"></div>
+
+          <!-- ===============================================================
+               FRONT FACE — CEREMONIAL CREDENTIAL FACE
+               =============================================================== -->
+          <div class="tessera-face tessera-front hex-clip">
+            <div class="hex-bevel-outer hex-clip"></div>
+            <div class="hex-core hex-clip">
+              <!-- Surface Textures & Dynamic Specular Foil -->
+              <div class="hex-micro-etch"></div>
+              <div class="hex-brushed-sheen"></div>
+              <div class="hex-prism-foil"></div>
+              <div class="hex-specular-glint"></div>
+
+              <!-- Prism Verification Sweep Beam -->
+              <div class="prism-sweep-beam" id="sweep-front"></div>
+
+              <!-- Glowing SVG Perimeter Trace -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 344 396" fill="none">
+                <polygon
+                  id="trace-front"
+                  class="hex-border-trace"
+                  points="172,5 319,99 319,297 172,391 25,297 25,99"
+                  stroke="url(#prismStrokeGrad)"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+                <defs>
+                  <linearGradient id="prismStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="30%" stop-color="var(--u-accent)" />
+                    <stop offset="65%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <!-- Front Face Content Layout -->
+              <div class="relative z-10 w-full h-full flex flex-col items-center justify-between py-7 px-7 text-center">
+
+                <!-- Top Micro-Engraving -->
+                <div class="flex flex-col items-center gap-1 mt-1">
+                  <span class="text-[9px] font-mono tracking-[0.22em] uppercase text-zinc-400/90">
+                    SOVRAEPASS · W3C VC v2.0
+                  </span>
+                  <div class="h-[1px] w-16 bg-gradient-to-r from-transparent via-[var(--u-accent)] to-transparent opacity-60"></div>
+                </div>
+
+                <!-- Central SVG Alchemical Emblem + 6 Interactive CODE+V Vertices -->
+                <div class="relative w-[176px] h-[176px] sm:w-[190px] sm:h-[190px] flex items-center justify-center my-0.5">
+                  <svg id="emblem-svg" class="w-full h-full overflow-visible" viewBox="0 0 200 200">
+                    <defs>
+                      <linearGradient id="emblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                        <stop offset="50%" stop-color="var(--u-accent)" stop-opacity="0.9" />
+                        <stop offset="100%" stop-color="var(--u-rim-2)" stop-opacity="0.85" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Outer Orbit Ring -->
+                    <circle cx="100" cy="100" r="76" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3 4" />
+                    <!-- Inner Hexagonal Compass Connecting the 6 CODE+V Nodes -->
+                    <polygon points="100,26 164,63 164,137 100,174 36,137 36,63" fill="rgba(255,255,255,0.025)" stroke="url(#emblemGrad)" stroke-width="1.2" stroke-opacity="0.55" />
+
+                    <!-- Dynamic Alchemical Core (swapped per credential) -->
+                    <g id="emblem-core"></g>
+
+                    <!-- 6 Interactive CODE+V Vertex Nodes -->
+                    <g id="codev-nodes-group">
+                      <!-- 0: CURATE (Top) -->
+                      <g class="codev-node" data-phase="0" transform="translate(100, 26)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" y="-14" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="JetBrains Mono" letter-spacing="0.1em">CURATE</text>
+                      </g>
+                      <!-- 1: ORGANIZE (Top-Right) -->
+                      <g class="codev-node" data-phase="1" transform="translate(164, 63)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" x="13" y="-7" text-anchor="start" fill="#a1a1aa" font-size="7" font-family="JetBrains Mono" letter-spacing="0.06em">ORG</text>
+                      </g>
+                      <!-- 2: DISTILL (Bottom-Right) -->
+                      <g class="codev-node" data-phase="2" transform="translate(164, 137)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" x="13" y="10" text-anchor="start" fill="#a1a1aa" font-size="7" font-family="JetBrains Mono" letter-spacing="0.06em">DIST</text>
+                      </g>
+                      <!-- 3: EXPRESS (Bottom) -->
+                      <g class="codev-node" data-phase="3" transform="translate(100, 174)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" y="20" text-anchor="middle" fill="#a1a1aa" font-size="7.5" font-family="JetBrains Mono" letter-spacing="0.1em">EXPRESS</text>
+                      </g>
+                      <!-- 4: VERIFY (Bottom-Left) -->
+                      <g class="codev-node" data-phase="4" transform="translate(36, 137)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" x="-13" y="10" text-anchor="end" fill="#a1a1aa" font-size="7" font-family="JetBrains Mono" letter-spacing="0.06em">VER</text>
+                      </g>
+                      <!-- 5: VALIDATE (Top-Left) -->
+                      <g class="codev-node" data-phase="5" transform="translate(36, 63)">
+                        <circle class="node-ring" r="9" fill="rgba(10,10,14,0.85)" stroke="var(--u-accent)" stroke-opacity="0.5" stroke-width="1.2" />
+                        <circle class="node-dot" r="3.5" fill="var(--u-accent)" />
+                        <text class="node-label" x="-13" y="-7" text-anchor="end" fill="#a1a1aa" font-size="7" font-family="JetBrains Mono" letter-spacing="0.06em">VAL</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Credential Title, Domain, DID & Completion Badge -->
+                <div class="flex flex-col items-center gap-1.5 mb-2 w-full">
+                  <h1 id="front-title" class="text-[15px] sm:text-[16px] font-semibold tracking-tight text-white leading-tight max-w-[230px]">
+                    Sovereign Systems Architecture
+                  </h1>
+                  <p id="front-subtitle" class="text-[10px] font-mono tracking-widest uppercase text-[var(--u-accent)]">
+                    SOVRAEG LABS · LEVEL V
+                  </p>
+                  <p id="front-did" class="text-[9.5px] font-mono text-zinc-400/90 tracking-tight">
+                    did:peer:4zQm8xK9...v7Lp
+                  </p>
+                  <div class="mt-0.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15 text-[9px] font-mono tracking-wider text-zinc-200">
+                    <span id="front-seal-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                    <span>6/6 mTESS CRYSTALLIZED</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               BACK FACE — FLIP-TO-VERIFY W3C CREDENTIAL INSPECTION
+               =============================================================== -->
+          <div class="tessera-face tessera-back hex-clip">
+            <div class="hex-bevel-outer hex-clip"></div>
+            <div class="hex-core hex-clip">
+              <!-- Surface Textures & Dynamic Specular Foil on Reverse Side -->
+              <div class="hex-micro-etch"></div>
+              <div class="hex-brushed-sheen"></div>
+              <div class="hex-prism-foil"></div>
+              <div class="hex-specular-glint"></div>
+
+              <!-- Prism Verification Sweep Beam (Back) -->
+              <div class="prism-sweep-beam" id="sweep-back"></div>
+
+              <!-- Back Face Cryptographic Proof Layout -->
+              <div class="relative z-10 w-full h-full flex flex-col items-center justify-between py-8 px-8 text-left">
+
+                <!-- Top Header -->
+                <div class="w-full flex flex-col items-center text-center gap-1">
+                  <span class="text-[8.5px] font-mono tracking-[0.2em] uppercase text-zinc-400">
+                    W3C VERIFIABLE PROOF
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[9px] font-mono text-emerald-300">
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    LearnCard SDK Verified
+                  </span>
+                </div>
+
+                <!-- Cryptographic Metadata Grid -->
+                <div class="w-full max-w-[238px] space-y-1.5 text-[9.5px] font-mono border-y border-white/10 py-2">
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">ISSUER</span>
+                    <span id="back-issuer" class="text-zinc-200 truncate">did:web:sovraeg.labs</span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">SUBJECT</span>
+                    <span id="back-subject" class="text-zinc-200 truncate">did:peer:4zQm8xK9...v7Lp</span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">PROOF</span>
+                    <span class="text-[var(--u-accent)] truncate">Ed25519Signature2020</span>
+                  </div>
+                  <div class="flex justify-between gap-2">
+                    <span class="text-zinc-500">ANCHOR</span>
+                    <span id="back-pws" class="text-emerald-300 truncate">pws://v0.5/vault/0x9a4f</span>
+                  </div>
+                </div>
+
+                <!-- 6-Row CODE+V mTESS Evidence Hash Ledger -->
+                <div class="w-full max-w-[238px] space-y-1">
+                  <div class="text-[8.5px] font-mono uppercase tracking-widest text-zinc-400 mb-1 flex justify-between">
+                    <span>CODE+V mTESS Ledger</span>
+                    <span class="text-emerald-400">6/6 OK</span>
+                  </div>
+                  <div id="back-ledger" class="space-y-0.5 text-[9px] font-mono">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Inspect JSON-LD Button -->
+                <button
+                  id="btn-back-json"
+                  type="button"
+                  class="mt-1 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[10px] font-mono text-white transition-colors"
+                >
+                  Inspect JSON-LD &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Verification Status Pill -->
+      <div id="verify-status-pill" class="mt-2 glass-pill px-4 py-1.5 rounded-full flex items-center gap-2.5 text-xs">
+        <span id="verify-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span id="verify-status-text" class="font-mono text-[11px] text-zinc-200">Verified · Sovereign Proof Intact</span>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         INTERACTIVE CONTROL STRIP
+         ===================================================================== -->
+    <div class="px-4 sm:px-6 py-2.5 border-t border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-3">
+      <!-- Primary Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-verify" class="h-8 px-3.5 rounded-xl font-medium text-xs text-black bg-gradient-to-r from-[var(--u-rim-1)] via-[var(--u-accent)] to-[var(--u-rim-1)] hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_var(--u-accent-soft)] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+          <span>Prism Verify</span>
+          <kbd class="ml-1 px-1 py-0.2 rounded bg-black/20 text-[10px] font-mono">V</kbd>
+        </button>
+
+        <button id="btn-flip" class="glass-pill h-8 px-3 rounded-xl text-xs font-medium text-zinc-200 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span>Flip</span>
+          <kbd class="hidden sm:inline px-1 rounded bg-white/10 text-[10px] font-mono text-zinc-400">Space</kbd>
+        </button>
+
+        <button id="btn-orbit" class="glass-pill h-8 px-3 rounded-xl text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" stroke-dasharray="4 3"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span class="hidden sm:inline">Auto-Orbit</span>
+        </button>
+      </div>
+
+      <!-- Precision Sliders -->
+      <div class="flex items-center gap-4 text-[11px] text-zinc-400">
+        <label class="flex items-center gap-2">
+          <span class="font-medium">Foil</span>
+          <input id="slider-foil" type="range" min="0" max="100" value="75" class="glass-slider w-20 sm:w-24" />
+        </label>
+        <label class="flex items-center gap-2">
+          <span class="font-medium">Tilt</span>
+          <input id="slider-tilt" type="range" min="0" max="100" value="75" class="glass-slider w-20 sm:w-24" />
+        </label>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SAMPLE SYNTHCRED TESSERAE DOCK
+         ===================================================================== -->
+    <footer class="px-4 sm:px-6 py-3 border-t border-white/10 bg-black/25 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <!-- Dock Item 0 -->
+      <button class="dock-card selected rounded-xl p-2.5 flex items-center gap-3 text-left" data-index="0">
+        <div class="w-9 h-10 shrink-0 hex-clip flex items-center justify-center bg-gradient-to-br from-amber-300 via-amber-600 to-stone-900 p-[2px]">
+          <div class="w-full h-full hex-clip bg-zinc-950 flex items-center justify-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-zinc-100 truncate">Sovereign Systems Arch.</div>
+          <div class="text-[10px] font-mono text-amber-400/90 truncate">SOVRAEG LABS · LEVEL V</div>
+        </div>
+      </button>
+
+      <!-- Dock Item 1 -->
+      <button class="dock-card rounded-xl p-2.5 flex items-center gap-3 text-left" data-index="1">
+        <div class="w-9 h-10 shrink-0 hex-clip flex items-center justify-center bg-gradient-to-br from-cyan-200 via-sky-500 to-slate-800 p-[2px]">
+          <div class="w-full h-full hex-clip bg-slate-950 flex items-center justify-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-zinc-100 truncate">Academic IELTS C1 Mastery</div>
+          <div class="text-[10px] font-mono text-cyan-400/90 truncate">ZERO TO VOICE · BAND 8.0</div>
+        </div>
+      </button>
+
+      <!-- Dock Item 2 -->
+      <button class="dock-card rounded-xl p-2.5 flex items-center gap-3 text-left" data-index="2">
+        <div class="w-9 h-10 shrink-0 hex-clip flex items-center justify-center bg-gradient-to-br from-orange-300 via-emerald-600 to-emerald-950 p-[2px]">
+          <div class="w-full h-full hex-clip bg-emerald-950 flex items-center justify-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-zinc-100 truncate">Shotokan Heian Shodan</div>
+          <div class="text-[10px] font-mono text-emerald-400/90 truncate">DOING SHUGYO · SHODAN</div>
+        </div>
+      </button>
+    </footer>
+  </main>
+
+  <!-- =======================================================================
+       RAW JSON-LD INSPECTOR DRAWER
+       ======================================================================= -->
+  <div id="json-drawer" class="json-drawer-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="json-drawer-panel w-full max-w-lg h-full bg-zinc-950/90 backdrop-blur-2xl border-l border-white/15 flex flex-col shadow-2xl">
+      <div class="h-14 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono text-emerald-300">W3C VC v2.0</span>
+          <h2 class="text-sm font-semibold text-white">Raw JSON-LD Inspector</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-json" class="glass-pill h-7 px-3 rounded-lg text-[11px] font-medium text-zinc-200 flex items-center gap-1.5">
+            <span>Copy JSON</span>
+          </button>
+          <button id="btn-close-json" class="glass-pill w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white">
+            &times;
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto p-5">
+        <pre id="json-code" class="text-[11px] font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all select-text"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       INTERACTIVE ENGINE: 3D PHYSICS, WEB AUDIO FOLEY, PRISM VERIFICATION
+       ======================================================================= -->
+  <script>
+    (() => {
+      // -----------------------------------------------------------------------
+      // 1. SAMPLE SYNTHCRED TESSERAE DATA & COLOR UNIVERSES
+      // -----------------------------------------------------------------------
+      const TESSERAE = [
+        {
+          id: 'urn:uuid:7f9c4a12-8b3e-4d1a-9e2f-01a8b9c3d4e5',
+          title: 'Sovereign Systems Architecture',
+          subtitle: 'SOVRAEG LABS · LEVEL V',
+          issuer: 'did:web:sovraeg.labs',
+          subject: 'did:peer:4zQm8xK9pR2mN4v7Lp',
+          pwsAnchor: 'pws://v0.5/vault/0x9a4f8c',
+          issued: '2026-11-18T09:42:00Z',
+          theme: {
+            bg1: '#0b0a0e',
+            bg2: '#1a130b',
+            orb1: 'rgba(245, 158, 11, 0.30)',
+            orb2: 'rgba(180, 83, 9, 0.24)',
+            orb3: 'rgba(120, 53, 15, 0.22)',
+            accent: '#f59e0b',
+            accentSoft: 'rgba(245, 158, 11, 0.20)',
+            accentGlow: 'rgba(251, 191, 36, 0.45)',
+            rim1: '#fde68a',
+            rim2: '#b45309',
+            rim3: '#451a03',
+            face1: '#17141a',
+            face2: '#09080c',
+            foilHue: '38deg',
+          },
+          emblemSvg: `
+            <polygon points="100,48 145,74 145,126 100,152 55,126 55,74" fill="none" stroke="url(#emblemGrad)" stroke-width="1.8" />
+            <polygon points="100,66 130,83 130,117 100,134 70,117 70,83" fill="var(--u-accent-soft)" stroke="url(#emblemGrad)" stroke-width="1.2" />
+            <line x1="100" y1="48" x2="100" y2="152" stroke="url(#emblemGrad)" stroke-width="1" stroke-opacity="0.55" />
+            <line x1="55" y1="74" x2="145" y2="126" stroke="url(#emblemGrad)" stroke-width="1" stroke-opacity="0.55" />
+            <line x1="145" y1="74" x2="55" y2="126" stroke="url(#emblemGrad)" stroke-width="1" stroke-opacity="0.55" />
+            <circle cx="100" cy="100" r="10" fill="#09080c" stroke="#fde68a" stroke-width="2" />
+            <circle cx="100" cy="100" r="3.5" fill="#fde68a" />
+          `,
+          phases: [
+            { name: 'CURATE', desc: 'Local-first CRDT & DID spec synthesis', cid: 'bafybeig7...9x2a' },
+            { name: 'ORGANIZE', desc: 'Zero-PII Airlock topology graph', cid: 'bafybeih4...3k8m' },
+            { name: 'DISTILL', desc: 'Tauri v2 Rust/WKWebView threat model', cid: 'bafybeif2...7p1q' },
+            { name: 'EXPRESS', desc: 'Working PWS v0.5 sync prototype', cid: 'bafybeid9...4w6z' },
+            { name: 'VERIFY', desc: 'Automated Ed25519 signature test suite', cid: 'bafybeia5...8c3v' },
+            { name: 'VALIDATE', desc: 'Peer cohort cryptographic endorsement', cid: 'bafybeie1...2n5r' },
+          ],
+        },
+        {
+          id: 'urn:uuid:3b2d9e41-6c7a-4f8b-8a1c-99f2e4d6a7b8',
+          title: 'Academic IELTS C1 Mastery',
+          subtitle: 'ZERO TO VOICE · BAND 8.0',
+          issuer: 'did:web:zerotovoice.edu',
+          subject: 'did:peer:4zQm3vL7kW9pT2c8Qx',
+          pwsAnchor: 'pws://v0.5/vault/0x4e7b2d',
+          issued: '2026-12-01T14:15:00Z',
+          theme: {
+            bg1: '#070b10',
+            bg2: '#0c1a26',
+            orb1: 'rgba(34, 211, 238, 0.28)',
+            orb2: 'rgba(56, 189, 248, 0.22)',
+            orb3: 'rgba(99, 102, 241, 0.20)',
+            accent: '#22d3ee',
+            accentSoft: 'rgba(34, 211, 238, 0.18)',
+            accentGlow: 'rgba(34, 211, 238, 0.45)',
+            rim1: '#e0f2fe',
+            rim2: '#0284c7',
+            rim3: '#0c4a6e',
+            face1: '#111822',
+            face2: '#070b11',
+            foilHue: '190deg',
+          },
+          emblemSvg: `
+            <circle cx="100" cy="100" r="46" fill="none" stroke="url(#emblemGrad)" stroke-width="1.5" />
+            <circle cx="100" cy="100" r="30" fill="var(--u-accent-soft)" stroke="url(#emblemGrad)" stroke-width="1.2" />
+            <path d="M62 100 Q81 70 100 100 T138 100" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" />
+            <path d="M68 100 Q84 125 100 100 T132 100" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-opacity="0.75" />
+            <circle cx="100" cy="100" r="4.5" fill="#ffffff" />
+          `,
+          phases: [
+            { name: 'CURATE', desc: 'C1 academic lexicon & corpus extraction', cid: 'bafybeic1...5a9x' },
+            { name: 'ORGANIZE', desc: 'Cohesion & discourse marker matrix', cid: 'bafybeid3...8m2k' },
+            { name: 'DISTILL', desc: 'Task 2 argumentation blueprints', cid: 'bafybeif6...1q7p' },
+            { name: 'EXPRESS', desc: 'Timed spoken fluency & essays', cid: 'bafybeig8...6z4w' },
+            { name: 'VERIFY', desc: 'Phonetic & lexical density audit', cid: 'bafybeih2...3v8c' },
+            { name: 'VALIDATE', desc: 'Band 8.0 examiner rubric sign-off', cid: 'bafybeij5...9r2n' },
+          ],
+        },
+        {
+          id: 'urn:uuid:9a1e5c83-2d4f-4b6e-a0c9-55d1f3e7b2a4',
+          title: 'Shotokan Heian Shodan Kinesthetics',
+          subtitle: 'DOING SHUGYO · SHODAN TRACK',
+          issuer: 'did:web:doingshugyo.org',
+          subject: 'did:peer:4zQm6rN2jH8xF5b1Yz',
+          pwsAnchor: 'pws://v0.5/vault/0x7c1d9e',
+          issued: '2026-12-05T18:30:00Z',
+          theme: {
+            bg1: '#060c0a',
+            bg2: '#0b1c15',
+            orb1: 'rgba(16, 185, 129, 0.28)',
+            orb2: 'rgba(217, 119, 6, 0.22)',
+            orb3: 'rgba(5, 150, 105, 0.20)',
+            accent: '#34d399',
+            accentSoft: 'rgba(52, 211, 153, 0.18)',
+            accentGlow: 'rgba(52, 211, 153, 0.45)',
+            rim1: '#fed7aa',
+            rim2: '#059669',
+            rim3: '#064e3b',
+            face1: '#0d1a15',
+            face2: '#050b09',
+            foilHue: '145deg',
+          },
+          emblemSvg: `
+            <polygon points="100,46 146,126 54,126" fill="none" stroke="url(#emblemGrad)" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="100,154 146,74 54,74" fill="var(--u-accent-soft)" stroke="#fed7aa" stroke-width="1.2" stroke-opacity="0.8" stroke-linejoin="round" />
+            <circle cx="100" cy="100" r="14" fill="#050b09" stroke="#34d399" stroke-width="1.8" />
+            <circle cx="100" cy="100" r="4" fill="#fed7aa" />
+          `,
+          phases: [
+            { name: 'CURATE', desc: '21-movement Embusen stance geometry', cid: 'bafybeik9...2t4x' },
+            { name: 'ORGANIZE', desc: 'Zenkutsu-dachi & Kokutsu-dachi transitions', cid: 'bafybeil4...7y1m' },
+            { name: 'DISTILL', desc: 'Hip rotation (Koshi) & Kime timing', cid: 'bafybeim2...3u8p' },
+            { name: 'EXPRESS', desc: 'Full-speed kata video capture & self-log', cid: 'bafybein7...9i5w' },
+            { name: 'VERIFY', desc: 'Bunkai partner application drill check', cid: 'bafybeip1...4o6c' },
+            { name: 'VALIDATE', desc: 'Sensei dojo-kun & technical endorsement', cid: 'bafybeiq6...8e3r' },
+          ],
+        },
+      ];
+
+      // -----------------------------------------------------------------------
+      // 2. APPLICATION STATE
+      // -----------------------------------------------------------------------
+      let activeIndex = 0;
+      let isFlipped = false;
+      let isVerifying = false;
+      let isAutoOrbit = false;
+      let isStillness = false;
+      let isSoundOn = true;
+
+      // 3D Spring-Damped Physics State
+      let targetTiltX = 0;
+      let targetTiltY = 0;
+      let currentTiltX = 0;
+      let currentTiltY = 0;
+      let targetFlipY = 0;
+      let currentFlipY = 0;
+      let targetMx = 50;
+      let targetMy = 35;
+      let currentMx = 50;
+      let currentMy = 35;
+      let foilIntensity = 0.75;
+      let tiltSensitivity = 0.75;
+      let isHoveringStage = false;
+      let orbitTime = 0;
+
+      // -----------------------------------------------------------------------
+      // 3. WEB AUDIO API MICRO-FOLEY SYNTHESIZER (Low-Volume Tactile Polish)
+      // -----------------------------------------------------------------------
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playTick(freq = 880, duration = 0.045, gainVal = 0.035) {
+        if (!isSoundOn) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.15, ctx.currentTime + duration);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(gainVal, ctx.currentTime + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration + 0.01);
+        } catch (_) {}
+      }
+
+      function playFlipChime() {
+        if (!isSoundOn) return;
+        playTick(523.25, 0.12, 0.04);
+        setTimeout(() => playTick(659.25, 0.14, 0.03), 55);
+      }
+
+      function playVerifyLockChord() {
+        if (!isSoundOn) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((n, idx) => {
+          setTimeout(() => playTick(n, 0.45, 0.028), idx * 45);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. DOM REFERENCES
+      // -----------------------------------------------------------------------
+      const root = document.documentElement;
+      const stage = document.getElementById('tessera-stage');
+      const pivot = document.getElementById('tessera-pivot');
+      const emblemCore = document.getElementById('emblem-core');
+      const frontTitle = document.getElementById('front-title');
+      const frontSubtitle = document.getElementById('front-subtitle');
+      const frontDid = document.getElementById('front-did');
+      const backIssuer = document.getElementById('back-issuer');
+      const backSubject = document.getElementById('back-subject');
+      const backPws = document.getElementById('back-pws');
+      const backLedger = document.getElementById('back-ledger');
+      const verifyStatusDot = document.getElementById('verify-status-dot');
+      const verifyStatusText = document.getElementById('verify-status-text');
+      const sweepFront = document.getElementById('sweep-front');
+      const sweepBack = document.getElementById('sweep-back');
+      const traceFront = document.getElementById('trace-front');
+      const verifyPulseRing = document.getElementById('verify-pulse-ring');
+      const codevNodes = document.querySelectorAll('.codev-node');
+      const vertexTooltip = document.getElementById('vertex-tooltip');
+      const vtPhase = document.getElementById('vt-phase');
+      const vtDesc = document.getElementById('vt-desc');
+      const vtCid = document.getElementById('vt-cid');
+      const dockCards = document.querySelectorAll('.dock-card');
+
+      // Buttons & Sliders
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const btnStillness = document.getElementById('btn-stillness');
+      const btnJson = document.getElementById('btn-json');
+      const btnBackJson = document.getElementById('btn-back-json');
+      const btnVerify = document.getElementById('btn-verify');
+      const btnFlip = document.getElementById('btn-flip');
+      const btnOrbit = document.getElementById('btn-orbit');
+      const sliderFoil = document.getElementById('slider-foil');
+      const sliderTilt = document.getElementById('slider-tilt');
+
+      // JSON-LD Drawer
+      const jsonDrawer = document.getElementById('json-drawer');
+      const jsonCode = document.getElementById('json-code');
+      const btnCloseJson = document.getElementById('btn-close-json');
+      const btnCopyJson = document.getElementById('btn-copy-json');
+
+      // -----------------------------------------------------------------------
+      // 5. RENDER ACTIVE TESSERA & COLOR UNIVERSE
+      // -----------------------------------------------------------------------
+      function buildW3CJson(item) {
+        return {
+          '@context': [
+            'https://www.w3.org/ns/credentials/v2',
+            'https://sovraepass.org/contexts/synthcred-v1.jsonld',
+          ],
+          id: item.id,
+          type: ['VerifiableCredential', 'SYNTHCREDTessera'],
+          issuer: {
+            id: item.issuer,
+            name: item.subtitle.split('·')[0].trim(),
+          },
+          validFrom: item.issued,
+          credentialSubject: {
+            id: item.subject,
+            achievement: {
+              title: item.title,
+              domain: item.subtitle,
+              portableWebSpaceAnchor: item.pwsAnchor,
+              codevEvidenceLedger: item.phases.map((p) => ({
+                phase: p.name,
+                summary: p.desc,
+                mTessCid: p.cid,
+                verified: true,
+              })),
+            },
+          },
+          proof: {
+            type: 'Ed25519Signature2020',
+            created: item.issued,
+            verificationMethod: `${item.issuer}#key-1`,
+            proofPurpose: 'assertionMethod',
+            proofValue: 'z58DAdFfa9SkqZMVPxAQpic7ndSayn1PzZs6ZjWp1CktyGesjuTSwRdoWhAfGFCF5bppETSTojQCrfFPP2oumHKtz',
+          },
+        };
+      }
+
+      function applyTessera(index, silent = false) {
+        activeIndex = index;
+        const item = TESSERAE[index];
+        const t = item.theme;
+
+        // Update CSS color universe variables
+        root.style.setProperty('--u-bg-1', t.bg1);
+        root.style.setProperty('--u-bg-2', t.bg2);
+        root.style.setProperty('--u-orb-1', t.orb1);
+        root.style.setProperty('--u-orb-2', t.orb2);
+        root.style.setProperty('--u-orb-3', t.orb3);
+        root.style.setProperty('--u-accent', t.accent);
+        root.style.setProperty('--u-accent-soft', t.accentSoft);
+        root.style.setProperty('--u-accent-glow', t.accentGlow);
+        root.style.setProperty('--u-rim-1', t.rim1);
+        root.style.setProperty('--u-rim-2', t.rim2);
+        root.style.setProperty('--u-rim-3', t.rim3);
+        root.style.setProperty('--u-face-1', t.face1);
+        root.style.setProperty('--u-face-2', t.face2);
+        root.style.setProperty('--u-foil-hue', t.foilHue);
+
+        // Update Front Face
+        emblemCore.innerHTML = item.emblemSvg;
+        frontTitle.textContent = item.title;
+        frontSubtitle.textContent = item.subtitle;
+        frontDid.textContent = item.subject;
+
+        // Update Back Face
+        backIssuer.textContent = item.issuer;
+        backSubject.textContent = item.subject;
+        backPws.textContent = item.pwsAnchor;
+        backLedger.innerHTML = item.phases
+          .map(
+            (p) => `
+          <div class="flex items-center justify-between gap-2 py-0.5 border-b border-white/[0.04] last:border-0">
+            <span class="flex items-center gap-1.5 text-zinc-200">
+              <span class="text-emerald-400">&#10003;</span>
+              <span>${p.name}</span>
+            </span>
+            <span class="text-zinc-500">${p.cid}</span>
+          </div>
+        `
+          )
+          .join('');
+
+        // Update JSON-LD Drawer
+        jsonCode.textContent = JSON.stringify(buildW3CJson(item), null, 2);
+
+        // Update Dock Selection
+        dockCards.forEach((card, i) => {
+          card.classList.toggle('selected', i === index);
+        });
+
+        if (!silent) {
+          playTick(620 + index * 90, 0.07, 0.035);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. PRISM VERIFICATION SWEEP CHOREOGRAPHY
+      // -----------------------------------------------------------------------
+      function runPrismVerification() {
+        if (isVerifying) return;
+        isVerifying = true;
+        btnVerify.disabled = true;
+
+        // Reset animation classes
+        sweepFront.classList.remove('sweeping');
+        sweepBack.classList.remove('sweeping');
+        traceFront.classList.remove('tracing');
+        verifyPulseRing.classList.remove('pulsing');
+        codevNodes.forEach((n) => n.classList.remove('lit'));
+
+        // Trigger reflow so CSS animations restart cleanly
+        void sweepFront.offsetWidth;
+
+        sweepFront.classList.add('sweeping');
+        sweepBack.classList.add('sweeping');
+        traceFront.classList.add('tracing');
+
+        verifyStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+
+        const steps = [
+          { delay: 0, text: 'Resolving did:peer...' },
+          { delay: 380, text: 'Checking PWS v0.5 Anchor...' },
+          { delay: 820, text: 'Validating Ed25519 Signature...' },
+          { delay: 1260, text: 'Auditing 6/6 mTESS Hashes...' },
+        ];
+
+        steps.forEach((step) => {
+          setTimeout(() => {
+            verifyStatusText.textContent = step.text;
+          }, step.delay);
+        });
+
+        // Illuminate 6 CODE+V vertices clockwise with pentatonic glass pings
+        const scaleFreqs = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        codevNodes.forEach((node, idx) => {
+          setTimeout(() => {
+            node.classList.add('lit');
+            playTick(scaleFreqs[idx], 0.09, 0.03);
+          }, 160 + idx * 190);
+        });
+
+        // Final Verified Lock State
+        setTimeout(() => {
+          verifyPulseRing.classList.add('pulsing');
+          verifyStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+          verifyStatusText.textContent = 'Verified · Sovereign Proof Intact';
+          playVerifyLockChord();
+        }, 1680);
+
+        setTimeout(() => {
+          codevNodes.forEach((n) => n.classList.remove('lit'));
+          isVerifying = false;
+          btnVerify.disabled = false;
+        }, 2400);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. FLIP INTERACTION
+      // -----------------------------------------------------------------------
+      function toggleFlip() {
+        isFlipped = !isFlipped;
+        targetFlipY = isFlipped ? 180 : 0;
+        playFlipChime();
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. 60FPS SPRING-DAMPED 3D TILT & SPECULAR LOOP
+      // -----------------------------------------------------------------------
+      function handlePointerMove(clientX, clientY) {
+        const rect = stage.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width;  // 0 to 1
+        const ny = (clientY - rect.top) / rect.height;  // 0 to 1
+        const clampedX = Math.max(0, Math.min(1, nx));
+        const clampedY = Math.max(0, Math.min(1, ny));
+
+        const maxTilt = (isStillness ? 5 : 22) * tiltSensitivity;
+        targetTiltY = (clampedX - 0.5) * 2 * maxTilt;
+        targetTiltX = (0.5 - clampedY) * 2 * maxTilt;
+
+        targetMx = clampedX * 100;
+        targetMy = clampedY * 100;
+      }
+
+      stage.addEventListener('pointerenter', () => {
+        isHoveringStage = true;
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        isHoveringStage = true;
+        handlePointerMove(e.clientX, e.clientY);
+      });
+
+      stage.addEventListener('pointerleave', () => {
+        isHoveringStage = false;
+        if (!isAutoOrbit) {
+          targetTiltX = 0;
+          targetTiltY = 0;
+          targetMx = 50;
+          targetMy = 35;
+        }
+      });
+
+      function animate() {
+        if (isAutoOrbit && !isHoveringStage && !isStillness) {
+          orbitTime += 0.022;
+          const amp = 16 * tiltSensitivity;
+          targetTiltY = Math.sin(orbitTime) * amp;
+          targetTiltX = Math.cos(orbitTime * 0.8) * (amp * 0.65);
+          targetMx = 50 + Math.sin(orbitTime) * 32;
+          targetMy = 50 + Math.cos(orbitTime * 0.8) * 28;
+        }
+
+        // Smooth spring-damped interpolation
+        const ease = isStillness ? 0.16 : 0.11;
+        currentTiltX += (targetTiltX - currentTiltX) * ease;
+        currentTiltY += (targetTiltY - currentTiltY) * ease;
+        currentFlipY += (targetFlipY - currentFlipY) * 0.10;
+        currentMx += (targetMx - currentMx) * 0.12;
+        currentMy += (targetMy - currentMy) * 0.12;
+
+        // Compute dynamic specular angle & cast shadow offset
+        const angle = 115 + currentTiltY * 3.2 - currentTiltX * 1.8;
+        const shadowX = -currentTiltY * 1.35;
+        const shadowY = 26 + currentTiltX * 1.1;
+
+        root.style.setProperty('--tilt-x', `${currentTiltX.toFixed(2)}deg`);
+        root.style.setProperty('--tilt-y', `${currentTiltY.toFixed(2)}deg`);
+        root.style.setProperty('--flip-y', `${currentFlipY.toFixed(2)}deg`);
+        root.style.setProperty('--mx', `${currentMx.toFixed(1)}%`);
+        root.style.setProperty('--my', `${currentMy.toFixed(1)}%`);
+        root.style.setProperty('--foil-angle', `${angle.toFixed(1)}deg`);
+        root.style.setProperty('--foil-opacity', (foilIntensity * (isStillness ? 0.45 : 1)).toFixed(2));
+        root.style.setProperty('--shadow-x', `${shadowX.toFixed(1)}px`);
+        root.style.setProperty('--shadow-y', `${shadowY.toFixed(1)}px`);
+
+        requestAnimationFrame(animate);
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. EVENT LISTENERS & KEYBOARD SHORTCUTS
+      // -----------------------------------------------------------------------
+      pivot.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-back-json')) return;
+        toggleFlip();
+      });
+
+      btnFlip.addEventListener('click', toggleFlip);
+      btnVerify.addEventListener('click', runPrismVerification);
+
+      btnOrbit.addEventListener('click', () => {
+        isAutoOrbit = !isAutoOrbit;
+        btnOrbit.classList.toggle('active', isAutoOrbit);
+        if (!isAutoOrbit && !isHoveringStage) {
+          targetTiltX = 0;
+          targetTiltY = 0;
+        }
+        playTick(740, 0.05, 0.03);
+      });
+
+      btnSound.addEventListener('click', () => {
+        isSoundOn = !isSoundOn;
+        btnSound.classList.toggle('active', isSoundOn);
+        iconSoundOn.classList.toggle('hidden', !isSoundOn);
+        iconSoundOff.classList.toggle('hidden', isSoundOn);
+        if (isSoundOn) playTick(880, 0.06, 0.03);
+      });
+
+      btnStillness.addEventListener('click', () => {
+        isStillness = !isStillness;
+        document.body.classList.toggle('stillness', isStillness);
+        btnStillness.classList.toggle('active', isStillness);
+        if (isStillness) {
+          isAutoOrbit = false;
+          btnOrbit.classList.remove('active');
+        }
+        playTick(540, 0.05, 0.03);
+      });
+
+      sliderFoil.addEventListener('input', (e) => {
+        foilIntensity = Number(e.target.value) / 100;
+      });
+
+      sliderTilt.addEventListener('input', (e) => {
+        tiltSensitivity = Number(e.target.value) / 100;
+      });
+
+      // Dock Selection
+      dockCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.index);
+          if (idx !== activeIndex) {
+            applyTessera(idx);
+          }
+        });
+      });
+
+      // CODE+V Vertex Hover Tooltips
+      codevNodes.forEach((node) => {
+        node.addEventListener('pointerenter', () => {
+          const phaseIdx = Number(node.dataset.phase);
+          const phase = TESSERAE[activeIndex].phases[phaseIdx];
+          vtPhase.textContent = phase.name;
+          vtDesc.textContent = phase.desc;
+          vtCid.textContent = phase.cid;
+          vertexTooltip.style.opacity = '1';
+          playTick(920 + phaseIdx * 65, 0.03, 0.02);
+        });
+        node.addEventListener('pointerleave', () => {
+          vertexTooltip.style.opacity = '0';
+        });
+      });
+
+      // JSON-LD Drawer Controls
+      function openJsonDrawer() {
+        jsonDrawer.classList.add('open');
+        playTick(680, 0.05, 0.03);
+      }
+      function closeJsonDrawer() {
+        jsonDrawer.classList.remove('open');
+      }
+
+      btnJson.addEventListener('click', openJsonDrawer);
+      btnBackJson.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openJsonDrawer();
+      });
+      btnCloseJson.addEventListener('click', closeJsonDrawer);
+      jsonDrawer.addEventListener('click', (e) => {
+        if (e.target === jsonDrawer) closeJsonDrawer();
+      });
+
+      // Copy JSON using document.execCommand('copy') for iframe compatibility
+      btnCopyJson.addEventListener('click', () => {
+        const text = jsonCode.textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btnCopyJson.innerHTML = '<span class="text-emerald-300">Copied &#10003;</span>';
+          playTick(1046.5, 0.07, 0.03);
+          setTimeout(() => {
+            btnCopyJson.innerHTML = '<span>Copy JSON</span>';
+          }, 1600);
+        } catch (_) {}
+        document.body.removeChild(ta);
+      });
+
+      // Keyboard Shortcuts: Space = Flip, V = Prism Verify, 1-3 = Switch Tessera, Esc = Close Drawer
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleFlip();
+        } else if (e.key.toLowerCase() === 'v') {
+          runPrismVerification();
+        } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+          applyTessera(Number(e.key) - 1);
+        } else if (e.key === 'Escape') {
+          closeJsonDrawer();
+        }
+      });
+
+      // Initialize
+      applyTessera(0, true);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
