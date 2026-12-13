@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sovraeg Labs — Four-Layer Synczine Publication Ecosystem Explorer</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --accent-1: #0284c7;
+    --accent-1-bg: #e0f2fe;
+    --accent-2: #0d9488;
+    --accent-2-bg: #ccfbf1;
+    --accent-3: #7c3aed;
+    --accent-3-bg: #ede9fe;
+    --accent-4: #d97706;
+    --accent-4-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --border: #263244;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --accent-1: #38bdf8;
+    --accent-1-bg: rgba(56, 189, 248, 0.14);
+    --accent-2: #2dd4bf;
+    --accent-2-bg: rgba(45, 212, 191, 0.14);
+    --accent-3: #a78bfa;
+    --accent-3-bg: rgba(167, 139, 250, 0.15);
+    --accent-4: #fbbf24;
+    --accent-4-bg: rgba(251, 191, 36, 0.14);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.14);
+    --success: #4ade80;
+    --success-bg: rgba(74, 222, 128, 0.14);
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 650px;
+    max-height: 100vh;
+    width: 100%;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-1);
+  }
+
+  .title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .lens-tabs {
+    display: inline-flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .lens-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .lens-btn:hover {
+    color: var(--text);
+  }
+
+  .lens-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  /* Main View Container */
+  .main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .view-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .view-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Architecture Split Layout */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 315px 1fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .stack-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .layer-card {
+    position: relative;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .layer-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .layer-card.selected {
+    border-color: var(--layer-color);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--layer-bg), var(--shadow);
+  }
+
+  .layer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .layer-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: var(--layer-color);
+    background: var(--layer-bg);
+    letter-spacing: 0.03em;
+  }
+
+  .layer-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+  }
+
+  .layer-role {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .layer-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-subtle);
+    padding: 0 4px;
+    user-select: none;
+  }
+
+  .flow-arrow span.line {
+    height: 1px;
+    flex: 1;
+    background: var(--border);
+  }
+
+  /* Inspector Panel */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .insp-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .insp-title {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .insp-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .insp-section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .info-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .info-box.full {
+    grid-column: 1 / -1;
+  }
+
+  .info-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bullet-list li {
+    position: relative;
+    padding-left: 12px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .bullet-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent-1);
+    font-weight: 700;
+  }
+
+  .labor-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .labor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+
+  .labor-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .labor-tag.human {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .labor-tag.ai {
+    background: var(--accent-3-bg);
+    color: var(--accent-3);
+  }
+
+  .mitigation-box {
+    background: var(--danger-bg);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    color: var(--text);
+  }
+
+  .mitigation-box strong {
+    color: var(--danger);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Lifecycle Footer Strip */
+  .lifecycle-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+
+  .lifecycle-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+
+  .step-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .step-chip {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .step-chip.active {
+    background: var(--accent-1-bg);
+    border-color: var(--accent-1);
+    color: var(--text);
+  }
+
+  /* Privacy Tiers View */
+  .tiers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .tier-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--tier-color);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+
+  .tier-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--tier-color);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .tier-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .tier-kv {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tier-k {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .tier-v {
+    font-size: 11.5px;
+    color: var(--text);
+  }
+
+  .compliance-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .comp-item {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .comp-item strong {
+    display: block;
+    font-size: 10.5px;
+    color: var(--accent-1);
+    margin-bottom: 2px;
+  }
+
+  /* Verification View */
+  .verif-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .controls-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .v-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .v-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .v-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .v-stat {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    white-space: nowrap;
+  }
+
+  .v-body {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .did-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+
+  .did-row {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .did-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .did-role {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .did-code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent-4-bg);
+    color: var(--accent-4);
+    font-weight: 700;
+  }
+
+  .did-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .app {
+      height: auto;
+      min-height: 650px;
+    }
+    .arch-grid,
+    .tiers-grid,
+    .verif-layout,
+    .compliance-strip,
+    .insp-section-grid,
+    .labor-split {
+      grid-template-columns: 1fr;
+    }
+    .title {
+      white-space: normal;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="title-group">
+      <div class="eyebrow">Sovraeg Labs • Education 6.0 Open Infrastructure</div>
+      <h1 class="title">Four-Layer Synczine Publication Ecosystem Explorer</h1>
+    </div>
+    <div class="controls">
+      <div class="lens-tabs" role="tablist" aria-label="Architecture Perspectives">
+        <button class="lens-btn active" data-view="arch" role="tab" aria-selected="true">Core Architecture</button>
+        <button class="lens-btn" data-view="privacy" role="tab" aria-selected="false">3-Tier Privacy &amp; Compliance</button>
+        <button class="lens-btn" data-view="verif" role="tab" aria-selected="false">Verification &amp; Trust Stack</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark Theme">
+        <span id="themeIcon">◐</span>
+        <span id="themeLabel">Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- VIEW 1: CORE ARCHITECTURE -->
+    <section class="view-panel active" id="view-arch" role="tabpanel">
+      <div class="arch-grid">
+        <div class="stack-col" id="layerStack" aria-label="Ecosystem Layers"></div>
+        <div class="inspector" id="layerInspector" aria-live="polite"></div>
+      </div>
+      <div class="lifecycle-bar">
+        <span class="lifecycle-label">Trace Artifact:</span>
+        <div class="step-chips" id="lifecycleSteps">
+          <button class="step-chip active" data-layer="synczines">1. Author Local Synczine</button>
+          <button class="step-chip" data-layer="syncz">2. Sync CRDT &amp; Space</button>
+          <button class="step-chip" data-layer="synctess">3. Tessellate &amp; Verify</button>
+          <button class="step-chip" data-layer="synthcreds">4. Mint &amp; Calibrate Cred</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 3-TIER PRIVACY & COMPLIANCE -->
+    <section class="view-panel" id="view-privacy" role="tabpanel">
+      <div class="tiers-grid">
+        <article class="tier-card" style="--tier-color: var(--accent-1);">
+          <div class="tier-tag">Tier 1 • Broadcast Federation</div>
+          <div class="tier-name">Public Commons</div>
+          <div class="tier-kv">
+            <span class="tier-k">Intended Atelier Workloads</span>
+            <span class="tier-v">Published open Synczines, public Discourse Graph claims, Nanopublications, Atelier directories.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Transport &amp; Storage Stack</span>
+            <span class="tier-v">Public AT Protocol PDS repositories + namespace-scoped AppViews + IndieWeb POSSE (Microformats2 &amp; Webmentions).</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Schema &amp; Security Controls</span>
+            <span class="tier-v">Composed <code>org.sovraeg.*</code>, <code>standard.site</code>, and <code>pub.oxa.*</code> Lexicons; cryptographically signed repository commits.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Mandatory Guardrails</span>
+            <span class="tier-v"><strong>Strictly zero minor PII or sensitive learner data.</strong> Deletion tombstones propagate via firehose, but third-party indexers cannot be forced to erase caches.</span>
+          </div>
+        </article>
+
+        <article class="tier-card" style="--tier-color: var(--accent-2);">
+          <div class="tier-tag">Tier 2 • Access-Controlled</div>
+          <div class="tier-name">Permissioned Cohorts</div>
+          <div class="tier-kv">
+            <span class="tier-k">Intended Atelier Workloads</span>
+            <span class="tier-v">Paid subscriber Synczines, adult cohort peer reviews, private Atelier draft sharing.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Transport &amp; Storage Stack</span>
+            <span class="tier-v"><strong>atproto Spaces</strong> (public beta Dec 1, 2026; general rollout early 2027) on user-owned PDS hosts without firehose broadcast.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Schema &amp; Security Controls</span>
+            <span class="tier-v"><strong>Lexicon Lenses</strong> (Cambria/Groundmist pattern) bidirectionally map local Automerge schemas to shared Space schemas while stripping private CRDT sync URLs.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Mandatory Guardrails</span>
+            <span class="tier-v"><strong>Access-controlled, NOT E2EE:</strong> PDS hosts &amp; authorized apps read plaintext. Require explicit Space Authority policies and OAuth <code>space:</code> scopes.</span>
+          </div>
+        </article>
+
+        <article class="tier-card" style="--tier-color: var(--accent-3);">
+          <div class="tier-tag">Tier 3 • End-to-End Encrypted</div>
+          <div class="tier-name">Confidential &amp; Minor Vaults</div>
+          <div class="tier-kv">
+            <span class="tier-k">Intended Atelier Workloads</span>
+            <span class="tier-v">K–12 student portfolios, confidential mentoring notes, local-only drafts, offline classroom mesh.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Transport &amp; Storage Stack</span>
+            <span class="tier-v">Client-side encrypted Automerge/Loro op-logs synced over <strong>Iroh 1.x</strong> QUIC (<code>v1.5.0</code>) + <code>iroh-blobs</code> (BLAKE3) via regional stateless relays (EU/APAC/NA).</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Schema &amp; Security Controls</span>
+            <span class="tier-v">Mutual TLS via 32-byte public-key <code>EndpointId</code>; QR/ticket + PAKE pairing; clean upgrade path to <strong>Keyhive + BeeKEM</strong> post-audit.</span>
+          </div>
+          <div class="tier-kv">
+            <span class="tier-k">Mandatory Guardrails</span>
+            <span class="tier-v">Avoid pre-1.0 <code>iroh-docs</code> and unaudited pre-production Keyhive today; budget mailbox nodes for offline peers and TCP/443 fallback.</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="compliance-strip">
+        <div class="comp-item">
+          <strong>EU AI Act Art. 50 (Dec 2026)</strong>
+          First-interaction AI banner, dual-layer marking (C2PA + ATProto fields), &amp; signed Editorial Responsibility Gate.
+        </div>
+        <div class="comp-item">
+          <strong>GDPR Art. 17 &amp; EDPB 2026</strong>
+          Zero learner PII on public blockchains or firehose; ≤35-day backup purge &amp; cryptographic key shredding.
+        </div>
+        <div class="comp-item">
+          <strong>U.S. Laws &amp; CA AB 1159</strong>
+          Architectural Zero-Training Guarantee via local-first vaults and zero-data-retention or local AI inference.
+        </div>
+        <div class="comp-item">
+          <strong>eIDAS 2.0 / EUDI Wallet</strong>
+          Combination Model: OB 3.0 ≠ statutory QEAA; <code>vc+sd-jwt</code> interop + <code>bbs-2023</code> 3-way unlinkability.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VERIFICATION & TRUST STACK -->
+    <section class="view-panel" id="view-verif" role="tabpanel">
+      <div class="verif-layout">
+        <div class="controls-list">
+          <div class="v-card">
+            <div class="v-head">
+              <span class="v-title">1. Primary-Source Citation Gate</span>
+              <span class="v-stat">18%–55% gen / 28.6%–91.4% med fab.</span>
+            </div>
+            <div class="v-body">Every AI-proposed citation stays locked in <code>UNVERIFIED</code> status until dereferenced against a primary DOI, Trusty URI, or source hash and explicitly approved by a human author.</div>
+          </div>
+          <div class="v-card">
+            <div class="v-head">
+              <span class="v-title">2. Prompt-as-Fork-in-the-Garden Log</span>
+              <span class="v-stat">31%–50% prompt-variant LLM hacking</span>
+            </div>
+            <div class="v-body">Automatically records model family/version, temperature, prompt template, and stability re-run results inside the Synczine provenance appendix.</div>
+          </div>
+          <div class="v-card">
+            <div class="v-head">
+              <span class="v-title">3. Heterogeneous Model Red-Teaming</span>
+              <span class="v-stat">Homogeneous debate shares blind spots</span>
+            </div>
+            <div class="v-body">Routes adversarial claim checks and devil's-advocate critiques across distinct model families (including local open-weight models) to preserve epistemic pluralism.</div>
+          </div>
+          <div class="v-card">
+            <div class="v-head">
+              <span class="v-title">4. Split Uncertainty &amp; Anti-Sycophancy</span>
+              <span class="v-stat">Inverted calibration on wrong answers</span>
+            </div>
+            <div class="v-body">Replaces raw confidence percentages with action signals separating <strong>epistemic</strong> (missing sources) from <strong>aleatoric</strong> (inherent ambiguity) uncertainty, flagging uncritical AI agreement.</div>
+          </div>
+          <div class="v-card">
+            <div class="v-head">
+              <span class="v-title">5. Equal-Friction Override UI</span>
+              <span class="v-stat">Neutralizes automation bias</span>
+            </div>
+            <div class="v-body">Enforces identical click counts to accept, edit, or reject staged AI proposals (<code>Proposed → Under Review → Editing → Approved/Rejected</code>) with reason codes for EU AI Act Art. 14 audit trails.</div>
+          </div>
+        </div>
+
+        <aside class="did-panel">
+          <div class="info-label">Multi-DID &amp; Cryptographic Proof Architecture</div>
+          <div class="did-row">
+            <div class="did-top">
+              <span class="did-role">Atelier &amp; Institutional Issuers</span>
+              <span class="did-code">did:webvh v1.0</span>
+            </div>
+            <div class="did-desc">Ledgerless HTTPS <code>did.jsonl</code> hash-chained log with SCID, key pre-rotation, optional <code>did-witness.json</code>, and parallel <code>did:web</code> fallback.</div>
+          </div>
+          <div class="did-row">
+            <div class="did-top">
+              <span class="did-role">Public Authors &amp; Synczine Feeds</span>
+              <span class="did-code">did:plc</span>
+            </div>
+            <div class="did-desc">ATProto recoverable directory (40M+ IDs) stewarded by the neutral PLC Organization; cross-linked via <code>alsoKnownAs</code> to domain <code>did:webvh</code>.</div>
+          </div>
+          <div class="did-row">
+            <div class="did-top">
+              <span class="did-role">Learner Wallets (Holders)</span>
+              <span class="did-code">did:key / did:jwk</span>
+            </div>
+            <div class="did-desc">Offline, zero-network resolution encoding public keys directly; strictly for holder presentations (never long-lived issuers).</div>
+          </div>
+          <div class="did-row">
+            <div class="did-top">
+              <span class="did-role">Standard Workplace &amp; EUDI Interop</span>
+              <span class="did-code">eddsa-rdfc-2022 + vc+sd-jwt</span>
+            </div>
+            <div class="did-desc">Certified OB 3.0 baseline plus RFC 9901 selective disclosure (&lt;75 ms presentation); note SD-JWT linkability risk across colluding verifiers.</div>
+          </div>
+          <div class="did-row">
+            <div class="did-top">
+              <span class="did-role">High-Privacy / Minor Presentations</span>
+              <span class="did-code">bbs-2023 (BLS12-381)</span>
+            </div>
+            <div class="did-desc">Zero-knowledge <strong>three-way unlinkable</strong> selective disclosure (~0.25s for 10 attributes on a smartwatch) protecting minors from verifier tracking.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  const LAYERS = [
+    {
+      id: "synczines",
+      num: "Layer 01",
+      name: "SYNCZINES",
+      color: "var(--accent-1)",
+      bg: "var(--accent-1-bg)",
+      role: "Living Hypermedia Publication Surface",
+      summary: "Dual-interface zines uniting MyST narrative, JSON Canvas spatial boards, and offline Pyodide/Wasm cells.",
+      flowNext: "Flat byte-range facets & signed bundles ↓",
+      artifacts: [
+        "Dual-interface zines (Narrative + Blueprint)",
+        "Spatial boards (.canvas)",
+        "Browser-runnable Pyodide/Wasm cells",
+        "Pre-baked offline snapshots & Print/PDF booklets"
+      ],
+      standards: [
+        "MyST Markdown",
+        "JSON Canvas 1.0 (.canvas)",
+        "WebAssembly 3.0 / Pyodide",
+        "pub.oxa.* flat facets",
+        "C2PA v2.2 / v2.3"
+      ],
+      humanRole: "Authors thesis, narrative arc, pedagogical documentation, and named editorial sign-off.",
+      aiRole: "Assists formatting, static export snapshots, and declarative interactive scaffolding.",
+      mitigation: "Prevents Distill.pub authoring burnout (<30 articles over 5 years), static non-reproducible PDFs, and opaque AI authorship via declarative primitives and paired C2PA + signed repo commits.",
+      guardrail: "Must disclose external Open Graph egress on .canvas link nodes in minor-facing Ateliers; compute reaches 80%–95% native speed fully offline."
+    },
+    {
+      id: "syncz",
+      num: "Layer 02",
+      name: "SYNCZ",
+      color: "var(--accent-2)",
+      bg: "var(--accent-2-bg)",
+      role: "Local-First Sync, Federated Protocol & Spaces Fabric",
+      summary: "Automerge 3 CRDT authoring store bridged via Lexicon Lenses to AT Protocol PDS, Spaces, and Iroh 1.x.",
+      flowNext: "Addressable records & lineage traces ↓",
+      artifacts: [
+        "CRDT op-logs & Git-like change DAG",
+        "Personal Data Server (PDS) repositories",
+        "Permissioned studio Spaces",
+        "Lineage traces (Origin, Trace, Usage, Version) & Webmentions"
+      ],
+      standards: [
+        "Automerge 3 (Loro 1.0 secondary)",
+        "AT Protocol (Spaces beta, standard.site)",
+        "org.sovraeg.* / world.ptah.* Lexicons",
+        "Lexicon Lenses",
+        "Iroh 1.x QUIC (v1.5.0) & IndieWeb POSSE"
+      ],
+      humanRole: "Retains sovereign cryptographic keys, local-first file ownership, and Space Authority governance.",
+      aiRole: "Deterministic CRDT math handles merges; Lexicon schemas enforce hard structural bounds on AI agent writes.",
+      mitigation: "Eliminates EdTech vendor lock-in, centralized LMS breaches, app-layer schema silos (WhiteWind vs. Leaflet), and offline failure.",
+      guardrail: "Automerge 3 columnar storage cut doc size ~10x (Moby Dick: 700 MB → 1.3 MB); strictly enforces 3-tier boundary so Spaces (non-E2EE) never store confidential minor data."
+    },
+    {
+      id: "synctess",
+      num: "Layer 03",
+      name: "SYNCTESS",
+      color: "var(--accent-3)",
+      bg: "var(--accent-3-bg)",
+      role: "Discourse Tessellation & Verification-by-Design Engine",
+      summary: "Converts studio dialogue into Discourse Graphs, KSG micro-ideas, and Trusty URI Nanopublications.",
+      flowNext: "Verified evidence graphs & audit trails ↓",
+      artifacts: [
+        "Questions, Claims, Evidence & Protocols",
+        "Micro-ideas (Descriptive, Interpretive, Analytical, Generative)",
+        "Synthesis Nodes (draft / stated)",
+        "Nanopublications (RDF + Trusty URIs) & HITL audit logs"
+      ],
+      standards: [
+        "Discourse Graphs (CAIROS)",
+        "KSG 2-Level Epistemic Coding",
+        "Dual-Interface Blueprints",
+        "Nanopublications (FAIR Digital Objects)",
+        "TRACE-DA Verification-by-Design"
+      ],
+      humanRole: "Adjudicates claims, confirms reversible KSG placements, and executes equal-friction overrides.",
+      aiRole: "Extracts micro-ideas (κ = 0.643, Weighted F1 = 0.775 in proof-of-concept), checks formal links, and runs heterogeneous red-teaming.",
+      mitigation: "Counters AI slop, hallucinated citations (18%–55% general / 28.6%–91.4% medical), prompt-variant LLM hacking (31%–50%), and automation bias.",
+      guardrail: "Automated KSG outputs remain reversible drafts; enforces Primary-Source Citation Gate and EU AI Act Art. 14 human review records."
+    },
+    {
+      id: "synthcreds",
+      num: "Layer 04",
+      name: "SYNTHCREDS",
+      color: "var(--accent-4)",
+      bg: "var(--accent-4-bg)",
+      role: "Verifiable Recognition, Provenance & Portable Trust Layer",
+      summary: "Evidence-linked Open Badges 3.0, CLR 2.0 portfolios, and peer-calibrated Trust Registries in LearnCard.",
+      flowNext: "",
+      artifacts: [
+        "Evidence-linked OpenBadgeCredential (OB 3.0)",
+        "Comprehensive Learner Records (CLR 2.0)",
+        "Cross-Atelier EndorsementCredentials",
+        "Federated Issuer Trust Registries"
+      ],
+      standards: [
+        "W3C VCDM 2.0 & Bitstring Status List 1.0",
+        "1EdTech OB 3.0 (v1.4.5) & CLR 2.0",
+        "LearnCard SDK / CTDL / RSDs",
+        "did:webvh v1.0 / did:plc / did:key",
+        "vc+sd-jwt (RFC 9901) & bbs-2023",
+        "OpenID Federation & W3C Recognized Entities"
+      ],
+      humanRole: "Atelieristas and external peer nodes govern rubric criteria, portfolio calibration, and cryptographic endorsements.",
+      aiRole: "Automates cryptographic signing, revocation status checks, and CTDL/RSD skills taxonomy alignment.",
+      mitigation: "Solves résumé inflation and stalled skills-based hiring (<1 in 700 hires shifted by degree-dropping alone), issuer key amnesia, and GDPR on-chain leaks.",
+      guardrail: "Adopts Combination Model: OB 3.0 confers no automatic eIDAS 2.0 QEAA legal standing; pins JSON-LD @context digests and bans learner PII on public blockchains."
+    }
+  ];
+
+  let activeLayerId = "synczines";
+
+  const stackEl = document.getElementById("layerStack");
+  const inspectorEl = document.getElementById("layerInspector");
+  const stepChips = document.querySelectorAll(".step-chip");
+
+  function renderStack() {
+    stackEl.innerHTML = "";
+    LAYERS.forEach((layer, idx) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "layer-card" + (layer.id === activeLayerId ? " selected" : "");
+      card.style.setProperty("--layer-color", layer.color);
+      card.style.setProperty("--layer-bg", layer.bg);
+      card.style.textAlign = "left";
+      card.setAttribute("aria-pressed", String(layer.id === activeLayerId));
+      card.innerHTML = `
+        <div class="layer-head">
+          <span class="layer-badge">${layer.name}</span>
+          <span class="layer-num">${layer.num}</span>
+        </div>
+        <div class="layer-role">${layer.role}</div>
+        <div class="layer-sub">${layer.summary}</div>
+      `;
+      card.addEventListener("click", () => selectLayer(layer.id));
+      stackEl.appendChild(card);
+
+      if (idx < LAYERS.length - 1) {
+        const arrow = document.createElement("div");
+        arrow.className = "flow-arrow";
+        arrow.innerHTML = `<span class="line"></span><span>${layer.flowNext}</span><span class="line"></span>`;
+        stackEl.appendChild(arrow);
+      }
+    });
+  }
+
+  function renderInspector() {
+    const l = LAYERS.find(item => item.id === activeLayerId) || LAYERS[0];
+    inspectorEl.innerHTML = `
+      <div class="insp-header">
+        <div>
+          <div class="insp-title">
+            <span class="layer-badge" style="color:${l.color};background:${l.bg};font-size:12px;">${l.name}</span>
+            <span>${l.role}</span>
+          </div>
+          <div class="insp-role">${l.summary}</div>
+        </div>
+      </div>
+
+      <div class="insp-section-grid">
+        <div class="info-box">
+          <div class="info-label"><span>Core Artifacts &amp; Primitives</span></div>
+          <ul class="bullet-list">
+            ${l.artifacts.map(a => `<li>${a}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-label"><span>Canonical Open Standards (Late-2026)</span></div>
+          <div class="pill-list">
+            ${l.standards.map(s => `<span class="pill">${s}</span>`).join("")}
+          </div>
+        </div>
+        <div class="info-box full">
+          <div class="info-label"><span>Human–AI Division of Labor</span></div>
+          <div class="labor-split">
+            <div class="labor-card">
+              <span class="labor-tag human">Human Agency</span>
+              <div>${l.humanRole}</div>
+            </div>
+            <div class="labor-card">
+              <span class="labor-tag ai">Machine / Protocol</span>
+              <div>${l.aiRole}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mitigation-box">
+        <strong>Primary Failure Mode Mitigated</strong>
+        ${l.mitigation}
+      </div>
+
+      <div class="info-box" style="padding: 8px 11px;">
+        <div class="info-label"><span>Binding Architectural Guardrail</span></div>
+        <div style="font-size:11.5px; color: var(--text);">${l.guardrail}</div>
+      </div>
+    `;
+  }
+
+  function selectLayer(id) {
+    activeLayerId = id;
+    renderStack();
+    renderInspector();
+    stepChips.forEach(chip => {
+      chip.classList.toggle("active", chip.dataset.layer === id);
+    });
+  }
+
+  stepChips.forEach(chip => {
+    chip.addEventListener("click", () => selectLayer(chip.dataset.layer));
+  });
+
+  // View lens switching
+  const lensBtns = document.querySelectorAll(".lens-btn");
+  const panels = {
+    arch: document.getElementById("view-arch"),
+    privacy: document.getElementById("view-privacy"),
+    verif: document.getElementById("view-verif")
+  };
+
+  lensBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.view;
+      lensBtns.forEach(b => {
+        const isActive = b.dataset.view === target;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+      Object.keys(panels).forEach(k => {
+        panels[k].classList.toggle("active", k === target);
+      });
+    });
+  });
+
+  // Theme management (URL param > prefers-color-scheme)
+  const themeToggle = document.getElementById("themeToggle");
+  const themeLabel = document.getElementById("themeLabel");
+  const themeIcon = document.getElementById("themeIcon");
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+    themeIcon.textContent = theme === "dark" ? "☀" : "☾";
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  const initialTheme =
+    urlTheme === "dark" || urlTheme === "light"
+      ? urlTheme
+      : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+
+  applyTheme(initialTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  renderStack();
+  renderInspector();
+})();
+</script>
+</body>
+</html>

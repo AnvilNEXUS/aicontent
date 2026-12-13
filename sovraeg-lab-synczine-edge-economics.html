@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sovraeg Labs — Sovereign Edge Economics &amp; Atelier Net Retention Simulator</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --primary: #0284c7;
+    --primary-bg: #e0f2fe;
+    --teal: #0d9488;
+    --teal-bg: #ccfbf1;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --violet: #7c3aed;
+    --violet-bg: #ede9fe;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --border: #263244;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --primary: #38bdf8;
+    --primary-bg: rgba(56, 189, 248, 0.14);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(45, 212, 191, 0.14);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.14);
+    --violet: #a78bfa;
+    --violet-bg: rgba(167, 139, 250, 0.15);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.14);
+    --success: #4ade80;
+    --success-bg: rgba(74, 222, 128, 0.14);
+    --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.42;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 650px;
+    max-height: 100vh;
+    width: 100%;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .mode-btn:hover {
+    color: var(--text);
+  }
+
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  /* Panels */
+  .main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .view-panel.active {
+    display: flex;
+  }
+
+  /* KPI Strip */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+  }
+
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .kpi-value.good {
+    color: var(--success);
+  }
+
+  .kpi-value.accent {
+    color: var(--primary);
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  /* Split Body */
+  .split-grid {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
+  }
+
+  .badge-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--primary-bg);
+    color: var(--primary);
+  }
+
+  .badge-pill.sim {
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  /* Controls */
+  .control-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .control-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .reset-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .reset-btn:hover {
+    background: var(--border);
+  }
+
+  .note-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 9px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .note-box strong {
+    color: var(--text);
+  }
+
+  /* Retention Bars */
+  .bars-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+
+  .bar-row.highlight {
+    border-color: var(--teal);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--teal-bg);
+  }
+
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bar-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bar-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .bar-metrics {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .bar-track {
+    height: 11px;
+    width: 100%;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-fill-net {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .bar-fill-fee {
+    height: 100%;
+    background: var(--danger);
+    opacity: 0.72;
+    transition: width 0.25s ease;
+  }
+
+  .bar-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Phase Selector */
+  .phase-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .phase-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 8px;
+    padding: 8px 9px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: all 0.15s ease;
+  }
+
+  .phase-btn:hover {
+    border-color: var(--border-strong);
+  }
+
+  .phase-btn.active {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--primary-bg);
+  }
+
+  .phase-k {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .phase-v {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .phase-s {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  /* Coverage Visual */
+  .cov-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cov-bar-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cov-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .cov-track {
+    height: 16px;
+    width: 100%;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .cov-fill {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Edge Stack Table */
+  .stack-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .stack-table th,
+  .stack-table td {
+    text-align: left;
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .stack-table th {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    background: var(--surface-alt);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .guardrail-banner {
+    background: var(--amber-bg);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .guardrail-banner strong {
+    color: var(--amber);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 820px) {
+    .app {
+      height: auto;
+      min-height: 650px;
+    }
+    .kpi-row,
+    .split-grid,
+    .phase-pills {
+      grid-template-columns: 1fr;
+    }
+    .title {
+      white-space: normal;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="title-group">
+      <div class="eyebrow">Sovraeg Labs • Non-Extractive Unit Economics (Late-2026 Rates)</div>
+      <h1 class="title">Sovereign Edge Economics &amp; Atelier Net Retention Simulator</h1>
+    </div>
+    <div class="controls">
+      <div class="mode-tabs" role="tablist" aria-label="Economic Views">
+        <button class="mode-btn active" data-mode="retention" role="tab" aria-selected="true">Atelier Net Retention</button>
+        <button class="mode-btn" data-mode="edge" role="tab" aria-selected="false">Company-of-One Edge OpEx</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark Theme">
+        <span id="themeIcon">◐</span>
+        <span id="themeLabel">Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- MODE 1: ATELIER NET RETENTION -->
+    <section class="view-panel active" id="mode-retention" role="tabpanel">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-label">Annual Gross Revenue</span>
+          <span class="kpi-value" id="kpiGross">$60,000</span>
+          <span class="kpi-sub" id="kpiGrossSub">500 patrons × $10/mo</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Direct Sovereign Net</span>
+          <span class="kpi-value good" id="kpiDirectNet">$56,460</span>
+          <span class="kpi-sub" id="kpiDirectPct">94.1% retained (0% protocol fee)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Annual Savings vs. Substack</span>
+          <span class="kpi-value accent" id="kpiSavingsDirect">+$6,420/yr</span>
+          <span class="kpi-sub" id="kpiSavingsPledge">+$5,220/yr w/ 2% Commons Pledge</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">2% Commons Contribution</span>
+          <span class="kpi-value" id="kpiPledgeAmt">$1,200/yr</span>
+          <span class="kpi-sub">Voluntary upstream &amp; infra pool</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <aside class="card">
+          <div class="section-head">
+            <span class="section-title">Simulation Controls</span>
+            <span class="badge-pill" id="baselineBadge">Report Baseline</span>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Billing Cadence</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Billing Cadence">
+              <button class="seg-btn active" id="cadenceMonthly" type="button">Monthly ($10 base)</button>
+              <button class="seg-btn" id="cadenceAnnual" type="button">Annual ($100 base)</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Active Patrons / Learners</span>
+              <span class="control-val" id="patronsVal">500</span>
+            </div>
+            <input type="range" id="patronsSlider" min="20" max="2000" step="10" value="500" />
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span id="priceLabel">Monthly Subscription Price</span>
+              <span class="control-val" id="priceVal">$10</span>
+            </div>
+            <input type="range" id="priceSlider" min="5" max="100" step="1" value="10" />
+          </div>
+
+          <button class="reset-btn" id="resetRetention" type="button">Reset to Report Baseline (500 × $10/mo)</button>
+
+          <div class="note-box">
+            <strong>Verified Rate Assumptions:</strong> Standard Stripe card processing (2.9% + $0.30/tx). Substack adds 10% platform + 0.7% Stripe Billing; Patreon Standard (post-Aug 4, 2025) adds 10%. Excludes optional FX, payout, or mandatory iOS in-app commissions (15%–30% on Substack).
+          </div>
+        </aside>
+
+        <div class="card">
+          <div class="section-head">
+            <span class="section-title">Annual Net Retention &amp; Effective Fee Drag by Monetization Rail</span>
+            <span class="badge-pill">5 Pathways</span>
+          </div>
+          <div class="bars-list" id="retentionBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: COMPANY-OF-ONE EDGE OPEX -->
+    <section class="view-panel" id="mode-edge" role="tabpanel">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-label">Network Scale</span>
+          <span class="kpi-value" id="edgeScale">100 Ateliers</span>
+          <span class="kpi-sub" id="edgeLearners">~10,000 learners (Phase 2)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Modeled Edge OpEx</span>
+          <span class="kpi-value accent" id="edgeOpex">$420/mo</span>
+          <span class="kpi-sub">Cloudflare Workers + D1 + R2 ($0 egress)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Voluntary Commons Pool</span>
+          <span class="kpi-value good" id="edgePool">$6,000/mo</span>
+          <span class="kpi-sub" id="edgePoolSub">2.0% of $3,000 avg gross/Atelier</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">OpEx Coverage Multiple</span>
+          <span class="kpi-value good" id="edgeMultiple">14.3×</span>
+          <span class="kpi-sub">Surplus funds upstream OSS &amp; stewards</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <aside class="card">
+          <div class="section-head">
+            <span class="section-title">Phase &amp; Pool Parameters</span>
+            <span class="badge-pill" id="edgeBadge">Report Baseline</span>
+          </div>
+
+          <div class="phase-pills" id="phasePills">
+            <button class="phase-btn" data-phase="1" type="button">
+              <span class="phase-k">Phase 1</span>
+              <span class="phase-v">10 Ateliers</span>
+              <span class="phase-s">~500 learners</span>
+            </button>
+            <button class="phase-btn active" data-phase="2" type="button">
+              <span class="phase-k">Phase 2</span>
+              <span class="phase-v">100 Ateliers</span>
+              <span class="phase-s">~10k learners</span>
+            </button>
+            <button class="phase-btn" data-phase="3" type="button">
+              <span class="phase-k">Phase 3</span>
+              <span class="phase-v">1,000 Ateliers</span>
+              <span class="phase-s">~100k learners</span>
+            </button>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Avg. Monthly Gross / Atelier</span>
+              <span class="control-val" id="avgGrossVal">$3,000</span>
+            </div>
+            <input type="range" id="avgGrossSlider" min="500" max="10000" step="250" value="3000" />
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <span>Voluntary Commons Pledge</span>
+              <span class="control-val" id="pledgeRateVal">2.0%</span>
+            </div>
+            <input type="range" id="pledgeRateSlider" min="0.5" max="5" step="0.5" value="2" />
+          </div>
+
+          <button class="reset-btn" id="resetEdge" type="button">Reset to Report Baseline ($3,000 × 2%)</button>
+
+          <div class="guardrail-banner">
+            <strong>Serverless Write-Amplification Guardrail</strong>
+            Cloudflare D1 writes ($1.00/M above 50M) cost <strong>1,000×</strong> more than reads ($0.001/M above 25B), and unindexed queries bill rows <em>scanned</em>. R2 Class A writes ($4.50/M) cost <strong>12.5×</strong> Class B reads ($0.36/M). Batch CRDT snapshots locally and enforce <code>EXPLAIN QUERY PLAN</code> CI budgets.
+          </div>
+        </aside>
+
+        <div class="card">
+          <div class="section-head">
+            <span class="section-title">Edge OpEx vs. Commons Pool Coverage &amp; Published Rate Stack</span>
+            <span class="badge-pill">Zero-Ops Edge</span>
+          </div>
+
+          <div class="cov-visual">
+            <div class="cov-bar-block">
+              <div class="cov-bar-head">
+                <span>Modeled Company-of-One Infrastructure OpEx</span>
+                <span class="mono" id="covOpexLabel">$420 / mo</span>
+              </div>
+              <div class="cov-track">
+                <div class="cov-fill" id="covOpexFill" style="background: var(--primary); width: 7%;"></div>
+              </div>
+            </div>
+            <div class="cov-bar-block">
+              <div class="cov-bar-head">
+                <span>Voluntary Commons Stewardship Pool Inflow</span>
+                <span class="mono" id="covPoolLabel">$6,000 / mo</span>
+              </div>
+              <div class="cov-track">
+                <div class="cov-fill" id="covPoolFill" style="background: var(--teal); width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <table class="stack-table" aria-label="Published Late-2026 Sovereign Edge Stack">
+            <thead>
+              <tr>
+                <th>Infrastructure Layer</th>
+                <th>Published Base / Included Quota</th>
+                <th>Overage &amp; Portability Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cloudflare Workers Paid</strong></td>
+                <td class="mono">$5/mo base</td>
+                <td>Global edge routing for namespace-scoped AppViews &amp; webhooks.</td>
+              </tr>
+              <tr>
+                <td><strong>Cloudflare D1 (SQLite)</strong></td>
+                <td class="mono">25B reads • 50M writes • 5 GB • 100k DBs</td>
+                <td>Free global read replicas; per-Atelier tenant isolation; $1.00/M extra writes.</td>
+              </tr>
+              <tr>
+                <td><strong>Cloudflare R2 Storage</strong></td>
+                <td class="mono">10 GB free • $0.0185/GB-mo (Jan 2027)</td>
+                <td><strong>$0 egress fees</strong> (avoids Vercel/Netlify bandwidth penalties); Class A $4.50/M, Class B $0.36/M.</td>
+              </tr>
+              <tr>
+                <td><strong>Turso (libSQL Exit Hatch)</strong></td>
+                <td class="mono">$4.99/mo Developer (billed yearly)</td>
+                <td>Open-source SQLite with local embedded replicas &amp; unlimited per-tenant DBs to prevent cloud lock-in.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const fmtPct = (n) => n.toFixed(1) + "%";
+
+  // Retention State
+  let cadence = "monthly"; // "monthly" or "annual"
+  let patrons = 500;
+  let price = 10;
+
+  const RAILS = [
+    {
+      id: "direct",
+      name: "Direct Sovereign Rails (Self-Hosted)",
+      tag: "0% PROTOCOL FEE",
+      tagBg: "var(--success-bg)",
+      tagColor: "var(--success)",
+      barColor: "var(--teal)",
+      platformPct: 0,
+      billingPct: 0,
+      highlight: true,
+      note: "Atelier attaches own Stripe account directly; avoids Substack iOS 15%–30% IAP trap."
+    },
+    {
+      id: "pledge",
+      name: "Sovraeg Voluntary Commons Pledge",
+      tag: "2% OPTIONAL",
+      tagBg: "var(--primary-bg)",
+      tagColor: "var(--primary)",
+      barColor: "var(--primary)",
+      platformPct: 0.02,
+      billingPct: 0,
+      highlight: true,
+      note: "Suggested 2% allocation to Sovraeg Commons Pool & upstream OSS (Automerge, Iroh)."
+    },
+    {
+      id: "coop",
+      name: "Cooperative Fiscal Hosting (Open Collective)",
+      tag: "~5% HOST FEE",
+      tagBg: "var(--violet-bg)",
+      tagColor: "var(--violet)",
+      barColor: "var(--violet)",
+      platformPct: 0.05,
+      billingPct: 0,
+      highlight: false,
+      note: "Platform 6 Cooperative 5% default fee; turnkey tax & invoicing for unincorporated studios."
+    },
+    {
+      id: "patreon",
+      name: "Patreon Standard (Post-Aug 4, 2025)",
+      tag: "10% RENT",
+      tagBg: "var(--amber-bg)",
+      tagColor: "var(--amber)",
+      barColor: "var(--amber)",
+      platformPct: 0.10,
+      billingPct: 0,
+      highlight: false,
+      note: "10% perpetual platform fee plus standard card processing; excludes FX/payout fees."
+    },
+    {
+      id: "substack",
+      name: "Substack Standard",
+      tag: "10% + 0.7% BILLING",
+      tagBg: "var(--danger-bg)",
+      tagColor: "var(--danger)",
+      barColor: "#94a3b8",
+      platformPct: 0.10,
+      billingPct: 0.007,
+      highlight: false,
+      note: "10% platform fee + 0.7% Stripe Billing + card fee; iOS IAP adds 15%–30% cut from writer."
+    }
+  ];
+
+  const patronsSlider = document.getElementById("patronsSlider");
+  const priceSlider = document.getElementById("priceSlider");
+  const patronsVal = document.getElementById("patronsVal");
+  const priceVal = document.getElementById("priceVal");
+  const priceLabel = document.getElementById("priceLabel");
+  const cadenceMonthly = document.getElementById("cadenceMonthly");
+  const cadenceAnnual = document.getElementById("cadenceAnnual");
+  const baselineBadge = document.getElementById("baselineBadge");
+  const retentionBars = document.getElementById("retentionBars");
+
+  function calcRail(rail, pCount, unitPrice, mode) {
+    const txPerYear = mode === "monthly" ? 12 : 1;
+    const annualGross = pCount * unitPrice * txPerYear;
+    const stripeFeePerTx = unitPrice * 0.029 + 0.30;
+    const annualStripe = pCount * txPerYear * stripeFeePerTx;
+    const annualPlatform = annualGross * (rail.platformPct + rail.billingPct);
+    const totalFees = annualStripe + annualPlatform;
+    const annualNet = Math.max(0, annualGross - totalFees);
+    const netPct = annualGross > 0 ? (annualNet / annualGross) * 100 : 0;
+    const feePct = 100 - netPct;
+    return { annualGross, annualNet, totalFees, netPct, feePct };
+  }
+
+  function renderRetention() {
+    patronsVal.textContent = patrons.toLocaleString("en-US");
+    priceVal.textContent = "$" + price;
+    priceLabel.textContent = cadence === "monthly" ? "Monthly Subscription Price" : "Annual Subscription Price";
+
+    const isBaseline = (cadence === "monthly" && patrons === 500 && price === 10) ||
+                       (cadence === "annual" && patrons === 500 && price === 100);
+    baselineBadge.textContent = isBaseline ? "Report Baseline" : "Custom Simulation";
+    baselineBadge.className = "badge-pill" + (isBaseline ? "" : " sim");
+
+    const results = {};
+    RAILS.forEach(r => {
+      results[r.id] = calcRail(r, patrons, price, cadence);
+    });
+
+    const gross = results.direct.annualGross;
+    const directNet = results.direct.annualNet;
+    const pledgeNet = results.pledge.annualNet;
+    const substackNet = results.substack.annualNet;
+
+    document.getElementById("kpiGross").textContent = fmtMoney(gross);
+    document.getElementById("kpiGrossSub").textContent =
+      cadence === "monthly"
+        ? `${patrons.toLocaleString("en-US")} patrons × $${price}/mo`
+        : `${patrons.toLocaleString("en-US")} patrons × $${price}/yr`;
+
+    document.getElementById("kpiDirectNet").textContent = fmtMoney(directNet);
+    document.getElementById("kpiDirectPct").textContent = `${fmtPct(results.direct.netPct)} retained (0% protocol fee)`;
+
+    document.getElementById("kpiSavingsDirect").textContent = `+${fmtMoney(directNet - substackNet)}/yr`;
+    document.getElementById("kpiSavingsPledge").textContent = `+${fmtMoney(pledgeNet - substackNet)}/yr w/ 2% Commons Pledge`;
+
+    document.getElementById("kpiPledgeAmt").textContent = `${fmtMoney(gross * 0.02)}/yr`;
+
+    retentionBars.innerHTML = RAILS.map(r => {
+      const m = results[r.id];
+      const deltaVsSub = m.annualNet - substackNet;
+      const deltaText = r.id === "substack"
+        ? "Reference legacy baseline"
+        : `+${fmtMoney(deltaVsSub)}/yr vs. Substack`;
+      return `
+        <div class="bar-row${r.highlight ? " highlight" : ""}">
+          <div class="bar-top">
+            <div class="bar-name">
+              <span>${r.name}</span>
+              <span class="bar-tag" style="background:${r.tagBg};color:${r.tagColor};">${r.tag}</span>
+            </div>
+            <div class="bar-metrics">${fmtMoney(m.annualNet)}/yr <span style="color:var(--text-subtle);font-weight:600;">(${fmtPct(m.netPct)} net • ${fmtPct(m.feePct)} drag)</span></div>
+          </div>
+          <div class="bar-track" aria-label="${r.name}: ${fmtPct(m.netPct)} retained">
+            <div class="bar-fill-net" style="width:${m.netPct.toFixed(2)}%;background:${r.barColor};"></div>
+            <div class="bar-fill-fee" style="width:${m.feePct.toFixed(2)}%;"></div>
+          </div>
+          <div class="bar-foot">
+            <span>${r.note}</span>
+            <span class="mono" style="font-weight:700;color:${r.id === "substack" ? "var(--text-subtle)" : "var(--success)"};">${deltaText}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  cadenceMonthly.addEventListener("click", () => {
+    cadence = "monthly";
+    cadenceMonthly.classList.add("active");
+    cadenceAnnual.classList.remove("active");
+    priceSlider.min = 5;
+    priceSlider.max = 100;
+    priceSlider.step = 1;
+    price = 10;
+    priceSlider.value = 10;
+    renderRetention();
+  });
+
+  cadenceAnnual.addEventListener("click", () => {
+    cadence = "annual";
+    cadenceAnnual.classList.add("active");
+    cadenceMonthly.classList.remove("active");
+    priceSlider.min = 40;
+    priceSlider.max = 1000;
+    priceSlider.step = 10;
+    price = 100;
+    priceSlider.value = 100;
+    renderRetention();
+  });
+
+  patronsSlider.addEventListener("input", (e) => {
+    patrons = Number(e.target.value);
+    renderRetention();
+  });
+
+  priceSlider.addEventListener("input", (e) => {
+    price = Number(e.target.value);
+    renderRetention();
+  });
+
+  document.getElementById("resetRetention").addEventListener("click", () => {
+    cadence = "monthly";
+    cadenceMonthly.classList.add("active");
+    cadenceAnnual.classList.remove("active");
+    patrons = 500;
+    price = 10;
+    patronsSlider.value = 500;
+    priceSlider.min = 5;
+    priceSlider.max = 100;
+    priceSlider.step = 1;
+    priceSlider.value = 10;
+    renderRetention();
+  });
+
+  // Edge OpEx State
+  const PHASES = {
+    1: { label: "Phase 1", ateliers: 10, atelierLabel: "5–10 Ateliers", learners: "~500 learners", opex: 126 },
+    2: { label: "Phase 2", ateliers: 100, atelierLabel: "100 Ateliers", learners: "~10,000 learners", opex: 420 },
+    3: { label: "Phase 3", ateliers: 1000, atelierLabel: "1,000 Ateliers", learners: "~100,000 learners", opex: 1757 }
+  };
+
+  let activePhase = 2;
+  let avgGross = 3000;
+  let pledgeRate = 2.0;
+
+  const avgGrossSlider = document.getElementById("avgGrossSlider");
+  const pledgeRateSlider = document.getElementById("pledgeRateSlider");
+  const edgeBadge = document.getElementById("edgeBadge");
+
+  function renderEdge() {
+    const p = PHASES[activePhase];
+    const pool = p.ateliers * avgGross * (pledgeRate / 100);
+    const mult = p.opex > 0 ? pool / p.opex : 0;
+
+    document.getElementById("avgGrossVal").textContent = fmtMoney(avgGross);
+    document.getElementById("pledgeRateVal").textContent = pledgeRate.toFixed(1) + "%";
+
+    const isBase = avgGross === 3000 && pledgeRate === 2.0;
+    edgeBadge.textContent = isBase ? "Report Baseline" : "Custom Simulation";
+    edgeBadge.className = "badge-pill" + (isBase ? "" : " sim");
+
+    document.getElementById("edgeScale").textContent = p.atelierLabel;
+    document.getElementById("edgeLearners").textContent = `${p.learners} (${p.label})`;
+    document.getElementById("edgeOpex").textContent = `${fmtMoney(p.opex)}/mo`;
+    document.getElementById("edgePool").textContent = `${fmtMoney(pool)}/mo`;
+    document.getElementById("edgePoolSub").textContent = `${pledgeRate.toFixed(1)}% of ${fmtMoney(avgGross)} avg gross (${p.ateliers} Ateliers)`;
+    document.getElementById("edgeMultiple").textContent = `${mult.toFixed(1)}×`;
+
+    document.getElementById("covOpexLabel").textContent = `${fmtMoney(p.opex)} / mo`;
+    document.getElementById("covPoolLabel").textContent = `${fmtMoney(pool)} / mo`;
+
+    const maxVal = Math.max(p.opex, pool, 1);
+    const opexW = Math.max(2, (p.opex / maxVal) * 100);
+    const poolW = Math.max(2, (pool / maxVal) * 100);
+    document.getElementById("covOpexFill").style.width = opexW.toFixed(1) + "%";
+    document.getElementById("covPoolFill").style.width = poolW.toFixed(1) + "%";
+  }
+
+  document.querySelectorAll(".phase-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activePhase = Number(btn.dataset.phase);
+      document.querySelectorAll(".phase-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.phase) === activePhase));
+      renderEdge();
+    });
+  });
+
+  avgGrossSlider.addEventListener("input", (e) => {
+    avgGross = Number(e.target.value);
+    renderEdge();
+  });
+
+  pledgeRateSlider.addEventListener("input", (e) => {
+    pledgeRate = Number(e.target.value);
+    renderEdge();
+  });
+
+  document.getElementById("resetEdge").addEventListener("click", () => {
+    avgGross = 3000;
+    pledgeRate = 2.0;
+    avgGrossSlider.value = 3000;
+    pledgeRateSlider.value = 2;
+    renderEdge();
+  });
+
+  // Mode Tabs
+  const modeBtns = document.querySelectorAll(".mode-btn");
+  const modePanels = {
+    retention: document.getElementById("mode-retention"),
+    edge: document.getElementById("mode-edge")
+  };
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.mode;
+      modeBtns.forEach(b => {
+        const active = b.dataset.mode === m;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      Object.keys(modePanels).forEach(k => modePanels[k].classList.toggle("active", k === m));
+    });
+  });
+
+  // Theme management
+  const themeToggle = document.getElementById("themeToggle");
+  const themeLabel = document.getElementById("themeLabel");
+  const themeIcon = document.getElementById("themeIcon");
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+    themeIcon.textContent = theme === "dark" ? "☀" : "☾";
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  const initialTheme =
+    urlTheme === "dark" || urlTheme === "light"
+      ? urlTheme
+      : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+
+  applyTheme(initialTheme);
+  themeToggle.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  renderRetention();
+  renderEdge();
+})();
+</script>
+</body>
+</html>
