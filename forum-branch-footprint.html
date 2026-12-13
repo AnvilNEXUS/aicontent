@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Forum Center — Multi-Branch Footprint &amp; Expansion Reconciliation (2018–2026)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #f0ece3;
+      --surface-hover: #eae4d8;
+      --border: #ddd5c7;
+      --border-strong: #c6baa6;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-subtle: #78716c;
+      --accent: #9a6725;
+      --accent-soft: rgba(154, 103, 37, 0.12);
+      --copper: #b4532a;
+      --copper-soft: rgba(180, 83, 42, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --slate: #475569;
+      --slate-soft: rgba(71, 85, 105, 0.12);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.11);
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-alt: #20242c;
+      --surface-hover: #262b35;
+      --border: #2c323e;
+      --border-strong: #3e4656;
+      --text: #f3f1ec;
+      --text-muted: #b8b3a8;
+      --text-subtle: #8b867d;
+      --accent: #dfa956;
+      --accent-soft: rgba(223, 169, 86, 0.14);
+      --copper: #e07b53;
+      --copper-soft: rgba(224, 123, 83, 0.14);
+      --teal: #34d399;
+      --teal-soft: rgba(52, 211, 153, 0.13);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 600px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tier-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tier-verified {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: color-mix(in srgb, var(--teal) 28%, transparent);
+    }
+    .tier-verified .tier-dot { background: var(--teal); }
+
+    .tier-claim {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .tier-claim .tier-dot { background: var(--accent); }
+
+    .tier-legacy {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+    }
+    .tier-legacy .tier-dot { background: var(--danger); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .kpi-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.claim { color: var(--accent); }
+    .kpi-value.verified { color: var(--teal); }
+    .kpi-value.copper { color: var(--copper); }
+    .kpi-value.danger { color: var(--danger); }
+
+    .kpi-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .panel-body {
+      padding: 12px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Reconciliation Bars */
+    .chart-intro {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bar-row:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .bar-row.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .bar-name {
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .seg-claim { background: var(--accent); }
+    .seg-brvt { background: var(--teal); }
+    .seg-hcmc { background: var(--copper); }
+    .seg-legacy { background: var(--danger); }
+    .seg-slate { background: var(--slate); }
+
+    .bar-caption {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .insight-box {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .insight-box strong {
+      color: var(--accent);
+    }
+
+    /* Timeline View */
+    .timeline-track {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tl-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .tl-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      padding-top: 1px;
+    }
+
+    .tl-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .tl-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Hub Consolidation Schematic */
+    .hub-map-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .hub-svg {
+      width: 100%;
+      height: 255px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: block;
+    }
+
+    .hub-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .hub-node:hover rect {
+      stroke-width: 2.2;
+    }
+
+    /* Right Column: Directory Explorer */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .filter-pill.active {
+      color: #111317;
+    }
+
+    .site-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .site-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .site-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .site-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .site-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .site-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .site-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .chip-hub { background: var(--teal-soft); color: var(--teal); }
+    .chip-secondary { background: var(--slate-soft); color: var(--slate); }
+    .chip-legacy { background: var(--danger-soft); color: var(--danger); }
+
+    .site-addr {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .site-flags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .mini-flag {
+      font-size: 9.5px;
+      font-family: var(--font-mono);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-subtle);
+    }
+
+    .mini-flag.yes {
+      border-color: color-mix(in srgb, var(--teal) 35%, transparent);
+      color: var(--teal);
+    }
+
+    .mini-flag.warn {
+      border-color: color-mix(in srgb, var(--copper) 40%, transparent);
+      color: var(--copper);
+    }
+
+    /* Audit Detail Drawer */
+    .detail-drawer {
+      border-top: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      padding: 9px 11px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .drawer-meta {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+    }
+
+    .drawer-text {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.42;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .footer code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Custom Thin Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    @media (max-width: 820px) {
+      .app { height: auto; min-height: 100vh; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .site-list { max-height: 260px; }
+      h1 { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <span class="eyebrow">Section 1.1 · Enterprise Footprint Audit</span>
+        <h1>The Forum Center — Multi-Branch Footprint &amp; Expansion Reconciliation (2018–2026)</h1>
+      </div>
+      <div class="header-actions">
+        <div class="legend-pills" aria-label="Evidentiary Tiers">
+          <span class="tier-badge tier-verified"><span class="tier-dot"></span>Verified Primary Fact</span>
+          <span class="tier-badge tier-claim"><span class="tier-dot"></span>Company / Media Claim</span>
+          <span class="tier-badge tier-legacy"><span class="tier-dot"></span>Legacy / Unlisted</span>
+        </div>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Footprint Reconciliation KPIs">
+      <button class="kpi-card" data-kpi="claim" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value claim">10–11</span>
+          <span class="kpi-tag tier-claim">Claim</span>
+        </div>
+        <div class="kpi-label">Claimed Nationwide Scale</div>
+        <div class="kpi-sub">Hero banner "10+" · Oct 2025 press "11"</div>
+      </button>
+
+      <button class="kpi-card active" data-kpi="all" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value verified">9</span>
+          <span class="kpi-tag tier-verified">Verified</span>
+        </div>
+        <div class="kpi-label">Discrete Site Listings</div>
+        <div class="kpi-sub">8 BR–VT + 1 HCMC on /lien-he/</div>
+      </button>
+
+      <button class="kpi-card" data-kpi="hub" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value copper">4</span>
+          <span class="kpi-tag tier-verified">Verified</span>
+        </div>
+        <div class="kpi-label">Core Operational Hubs</div>
+        <div class="kpi-sub">Active footer &amp; Nov 2026 ZIM directory</div>
+      </button>
+
+      <button class="kpi-card" data-kpi="legacy" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value danger">2</span>
+          <span class="kpi-tag tier-legacy">Churned</span>
+        </div>
+        <div class="kpi-label">Unlisted HCMC Legacy Sites</div>
+        <div class="kpi-sub">District 3 (-001) &amp; Bình Thạnh (2022)</div>
+      </button>
+    </section>
+
+    <main class="workspace">
+      <!-- Left Analytical Panel -->
+      <section class="panel" aria-label="Reconciliation Visuals">
+        <div class="panel-header">
+          <span class="panel-title" id="leftPanelTitle">Claimed vs. Verifiable Footprint</span>
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="reconcile" role="tab" aria-selected="true">Reconciliation</button>
+            <button class="tab-btn" data-tab="clusters" role="tab" aria-selected="false">Hub Clusters</button>
+            <button class="tab-btn" data-tab="timeline" role="tab" aria-selected="false">2018–2026 Arc</button>
+          </div>
+        </div>
+        <div class="panel-body" id="leftPanelBody"></div>
+      </section>
+
+      <!-- Right Site Explorer Panel -->
+      <section class="panel" aria-label="Verifiable Address Directory">
+        <div class="panel-header">
+          <span class="panel-title">Address &amp; Status Explorer <span id="listCount" style="color:var(--text-subtle);font-weight:600;"></span></span>
+          <div class="filter-bar" id="filterBar">
+            <button class="filter-pill active" data-filter="all" type="button">All</button>
+            <button class="filter-pill" data-filter="hub" type="button">4 Core Hubs</button>
+            <button class="filter-pill" data-filter="secondary" type="button">Secondary BR–VT</button>
+            <button class="filter-pill" data-filter="legacy" type="button">Legacy HCMC</button>
+            <button class="filter-pill" data-filter="theforumvn" type="button">theforum.vn (7)</button>
+          </div>
+        </div>
+        <div class="site-list" id="siteList"></div>
+        <div class="detail-drawer" id="detailDrawer"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Entities: <strong>Công ty TNHH The Forum Education Vietnam</strong> (<code>MST 3502386218</code>) · <strong>Chi nhánh 1</strong> (<code>3502386218-001</code>) · <strong>Công ty TNHH The Forum Việt Nam</strong> (<code>MST 3502552955</code>)</span>
+      <span>Audit Vintage: Dec 2026 · Click bars, hubs, or sites to cross-filter</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SITES = [
+        {
+          id: "cs1",
+          name: "Cơ sở 1 (Registered HQ)",
+          region: "Vũng Tàu",
+          category: "hub",
+          hubLabel: "Core Active Hub #1",
+          listingCount: 1,
+          address: "27G1 (also 2G3 in tax filings) Nguyễn Oanh, P.7, TP. Vũng Tàu (2026 tax update: P. Tam Thắng, TP.HCM)",
+          verification: "Verified in tax registries, IDP directory, and active footer",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: true,
+          onForumVn: true,
+          clusterId: "vt-hub1",
+          notes: "Vũng Tàu flagship and statutory headquarters for both MST 3502386218 (inc. Jan 2019) and MST 3502552955 (inc. Jul 2025). Listed in IDP Vietnam's official partner directory."
+        },
+        {
+          id: "cs2",
+          name: "Cơ sở 2",
+          region: "Vũng Tàu",
+          category: "hub",
+          hubLabel: "Core Active Hub #2",
+          listingCount: 1,
+          address: "2K3–3K3–4K3 Nguyễn Thái Học, P.7, TP. Vũng Tàu",
+          verification: "Verified on /lien-he/ and active footer",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: true,
+          onForumVn: true,
+          clusterId: "vt-hub2",
+          notes: "Vũng Tàu expanded multi-unit townhouse cluster in Ward 7; paired on the same commercial street as Cơ sở 4 (75 Nguyễn Thái Học)."
+        },
+        {
+          id: "cs3-5",
+          name: "Cơ sở 3 & Cơ sở 5 (Consolidated)",
+          region: "Bà Rịa",
+          category: "hub",
+          hubLabel: "Core Active Hub #3",
+          listingCount: 2,
+          address: "80 Bạch Đằng & 76 Bạch Đằng (footer adds 84 Bạch Đằng), P. Phước Trung, TP. Bà Rịa",
+          verification: "Verified on /lien-he/ (2 separate entries) and active footer",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: true,
+          onForumVn: true,
+          clusterId: "br-hub3",
+          notes: "Adjacent street-front townhouses counted as 2 separate branches on /lien-he/ (Cơ sở 5 at 76 Bạch Đằng & Cơ sở 3 at 80 Bạch Đằng) but consolidated into one multi-unit hub (76–80–84 Bạch Đằng) in active course footers."
+        },
+        {
+          id: "tanbinh",
+          name: "The Forum Tân Bình",
+          region: "Ho Chi Minh City",
+          category: "hub",
+          hubLabel: "Core Active Hub #4",
+          listingCount: 1,
+          address: "226 Lê Văn Sỹ, P.1, Q. Tân Bình, TP. Hồ Chí Minh",
+          verification: "Verified on /lien-he/, /ve-chung-toi/, and active footer",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: true,
+          onForumVn: false,
+          clusterId: "hcmc-hub4",
+          notes: "Sole verified active Ho Chi Minh City teaching campus, established following the early-2024 viral TikTok breakthrough. Omitted from the outdated legacy directory on theforum.vn."
+        },
+        {
+          id: "hoiso",
+          name: "Hội sở (Administrative HQ)",
+          region: "Vũng Tàu",
+          category: "secondary",
+          hubLabel: "Secondary / Admin",
+          listingCount: 1,
+          address: "01G3 Trung Tâm Thương Mại, P.7, TP. Vũng Tàu",
+          verification: "Verified on /lien-he/ and theforum.vn",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: false,
+          onForumVn: true,
+          clusterId: "vt-hub1",
+          notes: "Part of the Ward 7 Vũng Tàu administrative cluster alongside Cơ sở 1; counted in the 9-entry /lien-he/ list but omitted from the 4-hub active course footer."
+        },
+        {
+          id: "cs4",
+          name: "Cơ sở 4",
+          region: "Vũng Tàu",
+          category: "secondary",
+          hubLabel: "Secondary BR–VT",
+          listingCount: 1,
+          address: "75 Nguyễn Thái Học, P.7, TP. Vũng Tàu",
+          verification: "Verified on /lien-he/ and theforum.vn (labeled Cơ sở 3)",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: false,
+          onForumVn: true,
+          clusterId: "vt-hub2",
+          notes: "Located on the exact same commercial street (Nguyễn Thái Học, Ward 7) as Core Hub #2 (2K3–3K3–4K3); illustrates how adjacent properties inflate headline branch totals."
+        },
+        {
+          id: "cs7",
+          name: "Cơ sở 7",
+          region: "Vũng Tàu",
+          category: "secondary",
+          hubLabel: "Secondary BR–VT",
+          listingCount: 1,
+          address: "732 Đường 30/4, P.11, TP. Vũng Tàu",
+          verification: "Verified on /lien-he/ and /ve-chung-toi/",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: false,
+          onForumVn: false,
+          clusterId: "vt-sec",
+          notes: "Secondary Vũng Tàu Ward 11 location; listed on /lien-he/ and /ve-chung-toi/ but omitted from both the 4-hub active course footer and the legacy theforum.vn directory."
+        },
+        {
+          id: "cs6",
+          name: "Cơ sở 6",
+          region: "Bà Rịa",
+          category: "secondary",
+          hubLabel: "Secondary BR–VT",
+          listingCount: 1,
+          address: "502 Cách Mạng Tháng Tám, P. Phước Trung, TP. Bà Rịa",
+          verification: "Verified on /lien-he/ and theforum.vn",
+          tier: "verified",
+          onLienHe: true,
+          onFooter: false,
+          onForumVn: true,
+          clusterId: "br-hub3",
+          notes: "Secondary Bà Rịa site in Phước Trung Ward near the consolidated Bạch Đằng hub; omitted from the 4-hub course footer."
+        },
+        {
+          id: "q3",
+          name: "Chi nhánh 1 (District 3, HCMC)",
+          region: "Ho Chi Minh City",
+          category: "legacy",
+          hubLabel: "Legacy / Unlisted",
+          listingCount: 1,
+          address: "Tầng 2, 203 Nam Kỳ Khởi Nghĩa, P. Võ Thị Sáu / Xuân Hòa, Q.3, TP.HCM",
+          verification: "Verified Tax ID 3502386218-001 (Oct 12, 2022) & 2022 PR",
+          tier: "legacy",
+          onLienHe: false,
+          onFooter: false,
+          onForumVn: false,
+          clusterId: "hcmc-legacy",
+          notes: "Dependent HCMC branch registered in Oct 2022 during the first urban expansion push. Absent from 2026 student-facing /lien-he/ pages and active footers."
+        },
+        {
+          id: "binhthanh",
+          name: "Bình Thạnh Campus (HCMC)",
+          region: "Ho Chi Minh City",
+          category: "legacy",
+          hubLabel: "Legacy / Unlisted",
+          listingCount: 1,
+          address: "65 Đinh Bộ Lĩnh, P.26, Q. Bình Thạnh, TP.HCM",
+          verification: "Appears only in Dec 2022 PR ('10th branch') & legacy SEO post",
+          tier: "legacy",
+          onLienHe: false,
+          onFooter: false,
+          onForumVn: false,
+          clusterId: "hcmc-legacy",
+          notes: "Promoted in Dec 2022 press as the '10th branch' alongside 8 BR–VT addresses; unlisted across all current active directories after HCMC cost retrenchment."
+        }
+      ];
+
+      const RECON_BARS = [
+        {
+          id: "claim11",
+          label: "Oct 2025 Youth Media Profile",
+          tier: "claim",
+          tierLabel: "Media Claim",
+          total: 11,
+          display: "11 branches",
+          filter: "all",
+          segments: [{ cls: "seg-claim", val: 11 }],
+          caption: "Claimed '11 branches nationwide' in Oct 2025 Hoa Học Trò profile",
+          insight: "<strong>Gap Driver:</strong> Headline counts of 10–11 aggregate adjacent townhouses on identical streets in BR–VT (Bạch Đằng & Nguyễn Thái Học) and retain legacy HCMC totals after earlier campus churn."
+        },
+        {
+          id: "claim10",
+          label: "theforumcenter.com Hero Banner",
+          tier: "claim",
+          tierLabel: "Company Claim",
+          total: 10,
+          display: "10+ branches",
+          filter: "all",
+          segments: [{ cls: "seg-claim", val: 10 }],
+          caption: "Sitewide banner asserts '10+ branches nationwide' (Mar 2025 press: '9 in Vũng Tàu' + HCMC)",
+          insight: "<strong>Banner vs. Reality:</strong> Promotional positioning implies broad nationwide reach, whereas 8 of 9 verifiable site listings sit inside Bà Rịa–Vũng Tàu province."
+        },
+        {
+          id: "lienhe9",
+          label: "Official /lien-he/ & /ve-chung-toi/",
+          tier: "verified",
+          tierLabel: "Verified Fact",
+          total: 9,
+          display: "9 listings (8 BR–VT · 1 HCMC)",
+          filter: "all",
+          segments: [
+            { cls: "seg-brvt", val: 8 },
+            { cls: "seg-hcmc", val: 1 }
+          ],
+          caption: "Counts 76 & 80 Bạch Đằng separately + Hội sở, CS1, CS2, CS4, CS6, CS7 + Tân Bình",
+          insight: "<strong>Verified Directory Baseline:</strong> Nine discrete site entries exist on official contact pages—eight in BR–VT (often adjacent properties) and one active HCMC campus in Tân Bình."
+        },
+        {
+          id: "forumvn7",
+          label: "Parallel Storefront (theforum.vn)",
+          tier: "verified",
+          tierLabel: "Verified Fact",
+          total: 7,
+          display: "7 legacy BR–VT",
+          filter: "theforumvn",
+          segments: [{ cls: "seg-slate", val: 7 }],
+          caption: "Outdated 7-entry BR–VT directory omitting both Cơ sở 7 and Ho Chi Minh City",
+          insight: "<strong>Digital Governance Fragmentation:</strong> Parallel online portal theforum.vn still displays a legacy 7-entry BR–VT footer (including Hội sở, CS1–CS6), omitting CS7 and the Tân Bình campus."
+        },
+        {
+          id: "hubs4",
+          label: "Active Course Footers & ZIM Benchmark",
+          tier: "verified",
+          tierLabel: "Verified Fact",
+          total: 4,
+          display: "4 core hubs (3 BR–VT · 1 HCMC)",
+          filter: "hub",
+          segments: [
+            { cls: "seg-brvt", val: 3 },
+            { cls: "seg-hcmc", val: 1 }
+          ],
+          caption: "2 Vũng Tàu hubs + 1 consolidated Bà Rịa hub (76–80–84 Bạch Đằng) + 1 HCMC Tân Bình",
+          insight: "<strong>True Operational Concentration:</strong> Homepage footers, course pages, and Nov 2026 ZIM Vũng Tàu market directories condense operations into 4 primary hubs—3 in BR–VT and 1 in HCMC."
+        },
+        {
+          id: "legacy2",
+          label: "Unlisted / Retired HCMC Sites",
+          tier: "legacy",
+          tierLabel: "Historical Record",
+          total: 2,
+          display: "2 HCMC legacy",
+          filter: "legacy",
+          segments: [{ cls: "seg-legacy", val: 2 }],
+          caption: "District 3 (203 Nam Kỳ Khởi Nghĩa, MST -001) & Bình Thạnh (65 Đinh Bộ Lĩnh)",
+          insight: "<strong>Urban Retrenchment Evidence:</strong> Two 2022 HCMC sites no longer appear on active campus directories, corroborating Huy's March 2025 admission of closing an earlier HCMC facility due to high operating costs."
+        }
+      ];
+
+      const TIMELINE = [
+        {
+          date: "2018 – Jan 2019",
+          title: "Vũng Tàu Origin & Incorporation",
+          tier: "verified",
+          filter: "hub",
+          siteId: "cs1",
+          desc: "Nguyễn Hoàng Huy returns from HCMC tutoring to launch The Forum in Vũng Tàu (2018), formally incorporating Công ty TNHH The Forum Education Vietnam (MST 3502386218) on Jan 17–18, 2019."
+        },
+        {
+          date: "2019 – 2022",
+          title: "Dense BR–VT Townhouse Clustering",
+          tier: "verified",
+          filter: "secondary",
+          siteId: "cs3-5",
+          desc: "Rapid expansion across Vũng Tàu (Ward 7 & Ward 11) and Bà Rịa (Phước Trung), acquiring adjacent street-front units on Nguyễn Thái Học and Bạch Đằng that later inflate headline branch counts."
+        },
+        {
+          date: "Oct – Dec 2022",
+          title: "First Ho Chi Minh City Push (Q.3 & Bình Thạnh)",
+          tier: "legacy",
+          filter: "legacy",
+          siteId: "q3",
+          desc: "Registers dependent HCMC branch Chi nhánh 1 (MST 3502386218-001) at 203 Nam Kỳ Khởi Nghĩa (Oct 12, 2022) and promotes a '10th branch' at 65 Đinh Bộ Lĩnh, Bình Thạnh (Dec 2022 PR)."
+        },
+        {
+          date: "2023 – Early 2024",
+          title: "Metropolitan Cost Strain & Retrenchment",
+          tier: "claim",
+          filter: "legacy",
+          siteId: "binhthanh",
+          desc: "In a March 2025 interview, Huy acknowledges that juggling Vũng Tàu, HCMC operations, and weekend Singapore commutes strained resources, forcing closure of the HCMC site due to prohibitive operating costs."
+        },
+        {
+          date: "2024 – Dec 2026",
+          title: "Viral TikTok Re-Entry & Dual-Entity Restructuring",
+          tier: "verified",
+          filter: "hub",
+          siteId: "tanbinh",
+          desc: "Post-2024 viral growth funds HCMC re-entry at 226 Lê Văn Sỹ (Tân Bình). Parallel LLC Công ty TNHH The Forum Việt Nam (MST 3502552955) incorporates Jul 16, 2025 at the same 2G3 Nguyễn Oanh HQ."
+        }
+      ];
+
+      let state = {
+        tab: "reconcile",
+        filter: "all",
+        selectedBar: "lienhe9",
+        selectedSiteId: "cs1",
+        selectedTimelineIdx: 4
+      };
+
+      // Theme management (?theme=dark|light -> prefers-color-scheme)
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      const initialTheme =
+        urlTheme === "dark" || urlTheme === "light"
+          ? urlTheme
+          : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      applyTheme(initialTheme);
+
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      function getFilteredSites() {
+        return SITES.filter((s) => {
+          if (state.filter === "all") return true;
+          if (state.filter === "hub") return s.category === "hub";
+          if (state.filter === "secondary") return s.category === "secondary";
+          if (state.filter === "legacy") return s.category === "legacy";
+          if (state.filter === "theforumvn") return s.onForumVn;
+          return true;
+        });
+      }
+
+      function renderLeftPanel() {
+        const body = document.getElementById("leftPanelBody");
+        const title = document.getElementById("leftPanelTitle");
+
+        if (state.tab === "reconcile") {
+          title.textContent = "Claimed Scale vs. Verifiable Physical Reality";
+          const activeBar = RECON_BARS.find((b) => b.id === state.selectedBar) || RECON_BARS[2];
+
+          let html = `
+            <p class="chart-intro">
+              Click any benchmark bar to filter matching addresses on the right and inspect how adjacent BR–VT townhouses and retired HCMC sites explain the <strong>11 claimed vs. 4 core hub</strong> divergence.
+            </p>
+            <div class="bar-list">
+          `;
+
+          RECON_BARS.forEach((b) => {
+            const isSel = b.id === state.selectedBar;
+            const badgeClass = b.tier === "verified" ? "tier-verified" : b.tier === "claim" ? "tier-claim" : "tier-legacy";
+            const segsHtml = b.segments
+              .map((seg) => `<div class="bar-seg ${seg.cls}" style="width:${((seg.val / 11) * 100).toFixed(1)}%"></div>`)
+              .join("");
+
+            html += `
+              <div class="bar-row ${isSel ? "selected" : ""}" data-bar-id="${b.id}">
+                <div class="bar-meta">
+                  <span class="bar-name">
+                    ${b.label}
+                    <span class="tier-badge ${badgeClass}" style="padding:1px 6px;font-size:9.5px;">${b.tierLabel}</span>
+                  </span>
+                  <span class="bar-num">${b.display}</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">${segsHtml}</div>
+                <div class="bar-caption"><span>${b.caption}</span></div>
+              </div>
+            `;
+          });
+
+          html += `</div><div class="insight-box">${activeBar.insight}</div>`;
+          body.innerHTML = html;
+
+          body.querySelectorAll(".bar-row").forEach((el) => {
+            el.addEventListener("click", () => {
+              const barId = el.getAttribute("data-bar-id");
+              const bar = RECON_BARS.find((x) => x.id === barId);
+              if (!bar) return;
+              state.selectedBar = barId;
+              state.filter = bar.filter;
+              syncFiltersAndRender();
+            });
+          });
+        } else if (state.tab === "clusters") {
+          title.textContent = "Geographic Hub Consolidation Schematic";
+          body.innerHTML = `
+            <p class="chart-intro">
+              Visual mapping of how <strong>9 verifiable site listings</strong> physically consolidate into <strong>4 core operational hubs</strong>—with 8 of 9 listings concentrated inside Bà Rịa–Vũng Tàu province. Click any cluster node to inspect its sites.
+            </p>
+            <div class="hub-map-wrap">
+              <svg class="hub-svg" viewBox="0 0 560 250" role="img" aria-label="Geographic Hub Consolidation Diagram">
+                <!-- Region Containers -->
+                <rect x="10" y="10" width="340" height="230" rx="10" fill="none" stroke="var(--teal)" stroke-dasharray="4 3" stroke-opacity="0.55" />
+                <text x="22" y="29" fill="var(--teal)" font-size="11" font-weight="700" letter-spacing="0.04em">BÀ RỊA – VŨNG TÀU STRONGHOLD (8 LISTINGS → 3 CORE HUBS)</text>
+
+                <rect x="364" y="10" width="186" height="230" rx="10" fill="none" stroke="var(--copper)" stroke-dasharray="4 3" stroke-opacity="0.55" />
+                <text x="376" y="29" fill="var(--copper)" font-size="11" font-weight="700" letter-spacing="0.04em">HO CHI MINH CITY</text>
+
+                <!-- Hub 1: Vung Tau HQ -->
+                <g class="hub-node" data-cluster="cs1" data-filter="all">
+                  <rect x="22" y="42" width="152" height="84" rx="8" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5" />
+                  <text x="32" y="60" fill="var(--teal)" font-size="10" font-weight="700">CORE HUB #1 · VŨNG TÀU</text>
+                  <text x="32" y="76" fill="var(--text)" font-size="11.5" font-weight="700">Cơ sở 1 (Nguyễn Oanh)</text>
+                  <text x="32" y="92" fill="var(--text-muted)" font-size="10">+ Hội sở Admin (01G3 TTTM)</text>
+                  <text x="32" y="110" fill="var(--text-subtle)" font-size="9.5">Ward 7 · IDP Verified · MST HQ</text>
+                </g>
+
+                <!-- Hub 2: Nguyen Thai Hoc -->
+                <g class="hub-node" data-cluster="cs2" data-filter="all">
+                  <rect x="186" y="42" width="152" height="84" rx="8" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5" />
+                  <text x="196" y="60" fill="var(--teal)" font-size="10" font-weight="700">CORE HUB #2 · VŨNG TÀU</text>
+                  <text x="196" y="76" fill="var(--text)" font-size="11.5" font-weight="700">Cơ sở 2 (2K3–4K3 NTH)</text>
+                  <text x="196" y="92" fill="var(--text-muted)" font-size="10">+ Cơ sở 4 (75 Nguyễn Thái Học)</text>
+                  <text x="196" y="110" fill="var(--text-subtle)" font-size="9.5">Same Street · Townhouse Cluster</text>
+                </g>
+
+                <!-- Hub 3: Ba Ria -->
+                <g class="hub-node" data-cluster="cs3-5" data-filter="hub">
+                  <rect x="22" y="138" width="194" height="88" rx="8" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5" />
+                  <text x="32" y="156" fill="var(--teal)" font-size="10" font-weight="700">CORE HUB #3 · TP. BÀ RỊA</text>
+                  <text x="32" y="172" fill="var(--text)" font-size="11.5" font-weight="700">Cơ sở 3 &amp; 5 (76–80–84 Bạch Đằng)</text>
+                  <text x="32" y="188" fill="var(--text-muted)" font-size="10">2 adjacent listings → 1 multi-unit hub</text>
+                  <text x="32" y="206" fill="var(--text-subtle)" font-size="9.5">+ Nearby Cơ sở 6 (502 CMT8, Phước Trung)</text>
+                </g>
+
+                <!-- Secondary VT Ward 11 -->
+                <g class="hub-node" data-cluster="cs7" data-filter="secondary">
+                  <rect x="228" y="138" width="110" height="88" rx="8" fill="var(--surface)" stroke="var(--slate)" stroke-width="1.2" />
+                  <text x="238" y="156" fill="var(--slate)" font-size="9.5" font-weight="700">SECONDARY VT</text>
+                  <text x="238" y="173" fill="var(--text)" font-size="11.5" font-weight="700">Cơ sở 7</text>
+                  <text x="238" y="189" fill="var(--text-muted)" font-size="9.5">732 Đường 30/4</text>
+                  <text x="238" y="206" fill="var(--text-subtle)" font-size="9">Omitted from footer</text>
+                </g>
+
+                <!-- Hub 4: HCMC Active -->
+                <g class="hub-node" data-cluster="tanbinh" data-filter="hub">
+                  <rect x="376" y="42" width="162" height="84" rx="8" fill="var(--surface)" stroke="var(--copper)" stroke-width="1.8" />
+                  <text x="386" y="60" fill="var(--copper)" font-size="10" font-weight="700">CORE HUB #4 · ACTIVE HCMC</text>
+                  <text x="386" y="76" fill="var(--text)" font-size="11.5" font-weight="700">The Forum Tân Bình</text>
+                  <text x="386" y="92" fill="var(--text-muted)" font-size="10">226 Lê Văn Sỹ, P.1, Q. Tân Bình</text>
+                  <text x="386" y="110" fill="var(--text-subtle)" font-size="9.5">Sole verified active HCMC campus</text>
+                </g>
+
+                <!-- Legacy HCMC -->
+                <g class="hub-node" data-cluster="q3" data-filter="legacy">
+                  <rect x="376" y="138" width="162" height="88" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.4" stroke-dasharray="3 2" />
+                  <text x="386" y="156" fill="var(--danger)" font-size="10" font-weight="700">LEGACY / UNLISTED (2)</text>
+                  <text x="386" y="173" fill="var(--text)" font-size="11" font-weight="700">• Q.3: 203 Nam Kỳ Khởi Nghĩa</text>
+                  <text x="386" y="189" fill="var(--text)" font-size="11" font-weight="700">• Bình Thạnh: 65 Đinh Bộ Lĩnh</text>
+                  <text x="386" y="208" fill="var(--danger)" font-size="9.5">2022 push · Absent from 2026 lists</text>
+                </g>
+              </svg>
+              <div class="insight-box">
+                <strong>Structural Takeaway:</strong> Physical density remains overwhelmingly concentrated in <strong>Bà Rịa–Vũng Tàu</strong>—enabling high student utilization for free weekly <em>Extra Lecture</em> electives—while Ho Chi Minh City relies on a single Tân Bình hub after 2022–2023 urban retrenchment.
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll(".hub-node").forEach((node) => {
+            node.addEventListener("click", () => {
+              const targetSite = node.getAttribute("data-cluster");
+              const targetFilter = node.getAttribute("data-filter");
+              state.filter = targetFilter;
+              state.selectedSiteId = targetSite;
+              syncFiltersAndRender();
+            });
+          });
+        } else {
+          title.textContent = "Geographic Expansion & Retrenchment Arc (2018–2026)";
+          let html = `<div class="timeline-track">`;
+          TIMELINE.forEach((item, idx) => {
+            const isSel = idx === state.selectedTimelineIdx;
+            const badgeClass = item.tier === "verified" ? "tier-verified" : item.tier === "claim" ? "tier-claim" : "tier-legacy";
+            const badgeText = item.tier === "verified" ? "Verified" : item.tier === "claim" ? "Founder Interview" : "Legacy Record";
+            html += `
+              <div class="tl-item ${isSel ? "active" : ""}" data-tl="${idx}">
+                <div class="tl-date">${item.date}</div>
+                <div>
+                  <div class="tl-title">
+                    ${item.title}
+                    <span class="tier-badge ${badgeClass}" style="padding:1px 6px;font-size:9px;margin-left:5px;">${badgeText}</span>
+                  </div>
+                  <div class="tl-desc">${item.desc}</div>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+          body.innerHTML = html;
+
+          body.querySelectorAll(".tl-item").forEach((el) => {
+            el.addEventListener("click", () => {
+              const idx = Number(el.getAttribute("data-tl"));
+              state.selectedTimelineIdx = idx;
+              const item = TIMELINE[idx];
+              state.filter = item.filter;
+              state.selectedSiteId = item.siteId;
+              syncFiltersAndRender();
+            });
+          });
+        }
+      }
+
+      function renderRightPanel() {
+        const listEl = document.getElementById("siteList");
+        const countEl = document.getElementById("listCount");
+        const filtered = getFilteredSites();
+        const totalListings = filtered.reduce((acc, s) => acc + s.listingCount, 0);
+
+        countEl.textContent = `(${filtered.length} entries · ${totalListings} site${totalListings === 1 ? "" : "s"})`;
+
+        if (!filtered.some((s) => s.id === state.selectedSiteId) && filtered.length > 0) {
+          state.selectedSiteId = filtered[0].id;
+        }
+
+        listEl.innerHTML = filtered
+          .map((s) => {
+            const isSel = s.id === state.selectedSiteId;
+            const chipCls = s.category === "hub" ? "chip-hub" : s.category === "secondary" ? "chip-secondary" : "chip-legacy";
+            return `
+              <div class="site-card ${isSel ? "selected" : ""}" data-site-id="${s.id}">
+                <div class="site-card-top">
+                  <span class="site-name">${s.name}</span>
+                  <span class="site-chip ${chipCls}">${s.hubLabel}</span>
+                </div>
+                <div class="site-addr">${s.address}</div>
+                <div class="site-flags">
+                  <span class="mini-flag">${s.region}</span>
+                  <span class="mini-flag ${s.onLienHe ? "yes" : ""}">/lien-he/: ${s.onLienHe ? "Yes" : "No"}</span>
+                  <span class="mini-flag ${s.onFooter ? "yes" : ""}">4-Hub Footer: ${s.onFooter ? "Yes" : "No"}</span>
+                  <span class="mini-flag ${s.onForumVn ? "warn" : ""}">theforum.vn: ${s.onForumVn ? "Listed" : "Omitted"}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".site-card").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedSiteId = el.getAttribute("data-site-id");
+            renderRightPanel();
+          });
+        });
+
+        const selected = SITES.find((s) => s.id === state.selectedSiteId) || filtered[0];
+        const drawer = document.getElementById("detailDrawer");
+        if (selected) {
+          drawer.innerHTML = `
+            <div class="drawer-head">
+              <span class="drawer-title">Audit Detail · ${selected.name}</span>
+              <span class="drawer-meta">${selected.verification}</span>
+            </div>
+            <div class="drawer-text">${selected.notes}</div>
+          `;
+        }
+      }
+
+      function syncFiltersAndRender() {
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-filter") === state.filter);
+        });
+        document.querySelectorAll(".kpi-card").forEach((card) => {
+          const k = card.getAttribute("data-kpi");
+          const match =
+            (k === "all" && state.filter === "all" && state.selectedBar !== "claim11") ||
+            (k === "claim" && (state.selectedBar === "claim11" || state.selectedBar === "claim10")) ||
+            (k === "hub" && state.filter === "hub") ||
+            (k === "legacy" && state.filter === "legacy");
+          card.classList.toggle("active", match);
+        });
+        renderLeftPanel();
+        renderRightPanel();
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderLeftPanel();
+        });
+      });
+
+      // Directory Filters
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          syncFiltersAndRender();
+        });
+      });
+
+      // KPI Card Interactions
+      document.querySelectorAll(".kpi-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const kpi = card.getAttribute("data-kpi");
+          state.tab = "reconcile";
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b.getAttribute("data-tab") === "reconcile";
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          if (kpi === "claim") {
+            state.selectedBar = "claim11";
+            state.filter = "all";
+          } else if (kpi === "all") {
+            state.selectedBar = "lienhe9";
+            state.filter = "all";
+          } else if (kpi === "hub") {
+            state.selectedBar = "hubs4";
+            state.filter = "hub";
+          } else if (kpi === "legacy") {
+            state.selectedBar = "legacy2";
+            state.filter = "legacy";
+          }
+          syncFiltersAndRender();
+        });
+      });
+
+      syncFiltersAndRender();
+    })();
+  </script>
+</body>
+</html>

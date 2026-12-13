@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Forum Center — Forensic Reputational Arc &amp; Governance Audit (2024–2026)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #f0ece3;
+      --surface-hover: #eae4d8;
+      --border: #ddd5c7;
+      --border-strong: #c6baa6;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-subtle: #78716c;
+      --accent: #9a6725;
+      --accent-soft: rgba(154, 103, 37, 0.13);
+      --copper: #b4532a;
+      --copper-soft: rgba(180, 83, 42, 0.13);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --slate: #475569;
+      --slate-soft: rgba(71, 85, 105, 0.13);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-alt: #20242c;
+      --surface-hover: #262b35;
+      --border: #2c323e;
+      --border-strong: #3e4656;
+      --text: #f3f1ec;
+      --text-muted: #b8b3a8;
+      --text-subtle: #8b867d;
+      --accent: #dfa956;
+      --accent-soft: rgba(223, 169, 86, 0.15);
+      --copper: #e07b53;
+      --copper-soft: rgba(224, 123, 83, 0.15);
+      --teal: #34d399;
+      --teal-soft: rgba(52, 211, 153, 0.14);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 600px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tier-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .t-verified { background: var(--teal-soft); color: var(--teal); border-color: color-mix(in srgb, var(--teal) 30%, transparent); }
+    .t-verified .tier-dot { background: var(--teal); }
+
+    .t-claim { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+    .t-claim .tier-dot { background: var(--accent); }
+
+    .t-scrutiny { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+    .t-scrutiny .tier-dot { background: var(--danger); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.danger { color: var(--danger); }
+    .kpi-value.teal { color: var(--teal); }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.copper { color: var(--copper); }
+
+    .kpi-tag {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
+    .kpi-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .panel-body {
+      padding: 10px 12px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Arc SVG */
+    .arc-svg {
+      width: 100%;
+      height: 178px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .arc-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .arc-node:hover circle {
+      stroke-width: 2.8;
+    }
+
+    /* Event Strip */
+    .event-rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ev-pill {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      padding: 6px 7px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ev-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .ev-pill.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ev-pill.dimmed {
+      opacity: 0.3;
+    }
+
+    .ev-date {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ev-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.28;
+    }
+
+    .event-detail {
+      margin-top: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ed-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ed-body {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.42;
+    }
+
+    .ed-meta {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Structural Diagnosis Tab (Sec 5.2) */
+    .diag-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-head {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .kpr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .kpr-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--copper);
+      border-radius: 7px;
+      background: var(--bg);
+      padding: 7px 9px;
+    }
+
+    .kpr-layer {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--copper);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpr-text {
+      font-size: 11px;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.36;
+    }
+
+    .qa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .qa-table th, .qa-table td {
+      text-align: left;
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .qa-table th {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .qa-table td:first-child {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Right Panel: Forensic Dimension Audit & Filter */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover { border-color: var(--accent); color: var(--text); }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .filter-pill.active { color: #111317; }
+
+    .dim-list {
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .dim-btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 6px 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dim-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .dim-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dim-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dim-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .status-chip {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .st-open { background: var(--danger-soft); color: var(--danger); }
+    .st-partial { background: var(--accent-soft); color: var(--accent); }
+    .st-recovered { background: var(--teal-soft); color: var(--teal); }
+
+    /* Side-by-Side Audit Drawer */
+    .audit-drawer {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      border-top: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .audit-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .audit-block.verified { border-left: 3px solid var(--teal); }
+    .audit-block.scrutiny { border-left: 3px solid var(--danger); }
+    .audit-block.response { border-left: 3px solid var(--accent); }
+
+    .audit-block.dimmed {
+      display: none;
+    }
+
+    .audit-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .audit-block.verified .audit-label { color: var(--teal); }
+    .audit-block.scrutiny .audit-label { color: var(--danger); }
+    .audit-block.response .audit-label { color: var(--accent); }
+
+    .audit-text {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.42;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    @media (max-width: 860px) {
+      .app { height: auto; min-height: 100vh; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .event-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpr-grid { grid-template-columns: 1fr; }
+      h1 { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <span class="eyebrow">Sections 5.1–5.2 · Strategic Risks, QA &amp; Institutionalization Audit</span>
+        <h1>The Forum Center — Forensic Reputational Arc &amp; Governance Audit (2024–2026)</h1>
+      </div>
+      <div class="header-actions">
+        <span class="tier-badge t-verified"><span class="tier-dot"></span>Verified Primary Facts</span>
+        <span class="tier-badge t-claim"><span class="tier-dot"></span>Company / Media Claims</span>
+        <span class="tier-badge t-scrutiny"><span class="tier-dot"></span>Public / Student Scrutiny</span>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Reputation and Governance Audit KPIs">
+      <button class="kpi-card" data-jump-dim="classroom" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value danger">4 / 16</span>
+          <span class="kpi-tag t-verified">Bench Ratio</span>
+        </div>
+        <div class="kpi-label">Public vs. Core High-Band Bench</div>
+        <div class="kpi-sub">4 senior bios on site · 16 core 8.0–8.5 (Mar 2025)</div>
+      </button>
+
+      <button class="kpi-card" data-jump-dim="credentials" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value copper">Nov 2025</span>
+          <span class="kpi-tag t-scrutiny">Peak Shock</span>
+        </div>
+        <div class="kpi-label">Converging 3-Front Backlash</div>
+        <div class="kpi-sub">Classroom QA + JD/PhD framing + 2024 DOI audit</div>
+      </button>
+
+      <button class="kpi-card" data-jump-dim="rebound" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value teal">9.0 · Top 10</span>
+          <span class="kpi-tag t-verified">2026 Pivot</span>
+        </div>
+        <div class="kpi-label">Jan 2026 9.0 &amp; iContent Finalist</div>
+        <div class="kpi-sub">UEF/HUTECH bio reset · Dec 11, 2026 gala</div>
+      </button>
+
+      <button class="kpi-card" data-jump-tab="diagnosis" type="button">
+        <div class="kpi-top">
+          <span class="kpi-value accent">0 (1 rev.)</span>
+          <span class="kpi-tag t-verified">Edu2Review</span>
+        </div>
+        <div class="kpi-label">Structured Aggregator Buffer</div>
+        <div class="kpi-sub">Single Dec 2020 review · High social volatility</div>
+      </button>
+    </section>
+
+    <main class="workspace">
+      <!-- Left Panel: 2024-2026 Reputational Arc / Section 5.2 Diagnosis -->
+      <section class="panel" aria-label="Forensic Timeline and Structural Diagnosis">
+        <div class="panel-header">
+          <span class="panel-title" id="leftTitle">24-Month Forensic Reputational Arc (2024–Dec 2026)</span>
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="arc" role="tab" aria-selected="true">2024–2026 Arc</button>
+            <button class="tab-btn" data-tab="diagnosis" role="tab" aria-selected="false">Key-Person &amp; QA Risks</button>
+          </div>
+        </div>
+        <div class="panel-body" id="leftBody"></div>
+      </section>
+
+      <!-- Right Panel: 5-Dimension Forensic Audit Ledger -->
+      <section class="panel" aria-label="Controversy vs Response Audit Ledger">
+        <div class="panel-header">
+          <span class="panel-title">Evidentiary Audit Ledger</span>
+          <div class="filter-bar" aria-label="Evidentiary Tier Filter">
+            <button class="filter-pill active" data-tier="all" type="button">All Tiers</button>
+            <button class="filter-pill" data-tier="verified" type="button">Verified Facts</button>
+            <button class="filter-pill" data-tier="scrutiny" type="button">Scrutiny</button>
+            <button class="filter-pill" data-tier="response" type="button">Response/Claims</button>
+          </div>
+        </div>
+        <div class="dim-list" id="dimList"></div>
+        <div class="audit-drawer" id="auditDrawer"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span><strong>Evidentiary Discipline:</strong> Strictly separates verified primary records (DOI <code>10.70082/esiculture.vi.1055</code>, site copy, tax dates) from social-media allegations (Threads/Reddit) and founder responses.</span>
+      <span>Click any timeline node or controversy row to cross-audit</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const TIMELINE_EVENTS = [
+        {
+          id: "ev1",
+          date: "Early–Aug 2024",
+          short: "Viral Lift & 2024 DOI Paper",
+          sentiment: 76, // directional reputational momentum index for visual arc (not an audited score)
+          tier: "verified",
+          dimId: "paper",
+          badge: "Verified Record + Early Friction",
+          summary: "Following Lunar New Year 2024 TikTok breakthrough, Huy publishes DOI 10.70082/esiculture.vi.1055 (Aug 4, 2024) on mock-IELTS correlations (r = 0.432, R² = 0.187) with Forum colleagues. Separately, TikToker Khá Tiếng Anh critiques pronunciation clips, with online reports of a threatened criminal complaint."
+        },
+        {
+          id: "ev2",
+          date: "Mar 2025",
+          short: "16-Teacher Core Bench Cited",
+          sentiment: 82,
+          tier: "response",
+          dimId: "classroom",
+          badge: "Media Profile / Company Claim",
+          summary: "March 2025 press cites a high-band teaching bench of 4 teachers at 8.5 IELTS and 12 at 8.0 (16 specialists, many alumni) supporting a marketed 9–11 center network and nationwide online cohorts—signaling emerging supply strain as viral demand outpaces QA."
+        },
+        {
+          id: "ev3",
+          date: "Jul 16, 2025",
+          short: "Parallel Entity MST 3502552955",
+          sentiment: 74,
+          tier: "verified",
+          dimId: "classroom",
+          badge: "Verified Corporate Filing",
+          summary: "Four months before the November controversy, Công ty TNHH The Forum Việt Nam (MST 3502552955) incorporates at the identical 2G3 Nguyễn Oanh HQ with 22-year-old HCMUT CS graduate & co-author Nguyễn Hoàng Anh Thư as Legal Representative."
+        },
+        {
+          id: "ev4",
+          date: "Oct 2025",
+          short: "TEDx Huế & Media Bio Peak",
+          sentiment: 52,
+          tier: "scrutiny",
+          dimId: "pr",
+          badge: "Public Scrutiny Trigger",
+          summary: "Oct 2025 Hoa Học Trò headlines '11 branches' and a University of Dayton School of Law $80k scholarship, while viral clips of Huy's Oct 2025 TEDx Talks Huế speech trigger scrutiny over spoken fluency and grammar."
+        },
+        {
+          id: "ev5",
+          date: "Nov 2025",
+          short: "Peak 3-Front Backlash",
+          sentiment: 18,
+          tier: "scrutiny",
+          dimId: "credentials",
+          badge: "Peak Crisis (Threads & Press)",
+          summary: "Three controversies converge: (1) Threads user D. alleges showcase ('làm màu') teachers & mechanical homeroom delivery ('thợ dạy'); (2) @arc3ne/@arc3R challenge 'PhD in Law' vs. U.S. JD framing & NTU directory absence; (3) academics flag DOI 10.70082/esiculture.vi.1055 conflict of interest & journal profile. Huy admits ops/management gaps on livestream and pauses external activities."
+        },
+        {
+          id: "ev6",
+          date: "Feb 8–9, 2026",
+          short: "Jan 2026 IELTS 9.0 Rebound",
+          sentiment: 66,
+          tier: "verified",
+          dimId: "rebound",
+          badge: "Credibility Recovery",
+          summary: "Huy shares a Jan 2026 IELTS 9.0 result alongside prior 9.0 certificates from Vietnam, Singapore, and Thailand (2024–2026), adopting a calmer PR tone. Press diverges on 4th 9.0 (Hoa Học Trò/2Sao, noting candid One Skill Retake disclosure) vs. 3rd 9.0 (DocNhanh/Báo Mới/UEF); Jan 2026 sub-scores remain undisclosed."
+        },
+        {
+          id: "ev7",
+          date: "May 2026",
+          short: "UEF / HUTECH Clean Bio Pivot",
+          sentiment: 78,
+          tier: "verified",
+          dimId: "credentials",
+          badge: "Institutional Reset",
+          summary: "120-min UEF mock-THPT TikTok Live and HUTECH Faculty of English talkshow drop all NTU and U.S. PhD references, introducing Huy solely as Master/MBA (Switzerland) and IELTS 9.0 Founder—though theforumcenter.com course pages still retain legacy 'NCS-TS' typos."
+        },
+        {
+          id: "ev8",
+          date: "Dec 2026",
+          short: "iContent Top 10 & Open Gaps",
+          sentiment: 84,
+          tier: "verified",
+          dimId: "rebound",
+          badge: "Mainstream Recovery · Residual Gaps",
+          summary: "Named Top 10 finalist for 'Content Creator of the Year' at Vietnam iContent Awards 2026 (Dec 11 gala won by Ninh Dương Story), with VnExpress using the clean Master/MBA bio. However, no full-faculty credential directory, QA audit, or 2024 paper erratum appears on site as of Dec 2026."
+        }
+      ];
+
+      const DIMENSIONS = [
+        {
+          id: "classroom",
+          title: "1. Classroom & Instructor Quality (Nov 2025)",
+          sub: "Showcase vs. homeroom QA & punctuality complaints",
+          status: "Unresolved on Site",
+          statusCls: "st-open",
+          verified: "Website displays only 4 named senior instructor bios across all course pages; a March 2025 press article cited a core high-band team of 4 teachers at 8.5 IELTS and 12 at 8.0 (many alumni) serving the broader center and online network.",
+          scrutiny: "Threads user D. and other enrollees alleged advertised high-band teachers taught only brief showcase sessions ('làm màu'), main homeroom teachers lacked disclosed credentials and taught mechanically ('thợ dạy'), and Huy taught only ~2h/wk while frequently arriving late and leaving early. Counter-voices argued spoken grammar scrutiny had grown overly rigid.",
+          response: "Huy publicly admitted management, operational, and student-care shortcomings on livestream, denied teaching-competence allegations, and announced a temporary pullback from external activities to fix training quality. Status (Dec 2026): No public full-faculty credential directory or QA audit report appears on theforumcenter.com."
+        },
+        {
+          id: "pr",
+          title: "2. Spoken Delivery & PR Posture (2024–Oct 2025)",
+          sub: "Pronunciation dispute & TEDx Talks Huế clips",
+          status: "PR Posture Reset",
+          statusCls: "st-recovered",
+          verified: "Huy spoke at TEDx Talks in Huế (Oct 2025); earlier YouTube descriptions cite a combined 9.0 overall IELTS score (9.0 Listening, 9.0 Reading, 8.5 Writing, 8.5 Speaking).",
+          scrutiny: "After TikToker Khá Tiếng Anh critiqued Huy's 2024 pronunciation clips, online sources reported Huy threatened a criminal complaint. In Oct 2025, clips of his TEDx Huế speech triggered viral criticism over spoken fluency and grammar.",
+          response: "Explained TEDx delivery prioritized emotional family storytelling over English demonstration. By Feb 2026, shifted to a markedly calmer PR posture framing criticism as motivation."
+        },
+        {
+          id: "credentials",
+          title: "3. U.S. 'PhD in Law' & NTU Framing (Nov 2025)",
+          sub: "JD vs. research PhD, NTU listing & legacy site copy",
+          status: "Bio Reset · Site Lag",
+          statusCls: "st-partial",
+          verified: "Active theforumcenter.com course pages list Huy as 'NCS-TS ĐH Nangyang Technology University & University of New Hampshire' (with typos 'Nangyang' and 'Swithzerland'); Oct 2025 Hoa Học Trò cited University of Dayton School of Law + $80k scholarship; Huy's TikTok referenced a Juris Doctor (JD) journey. Press profiles also conflict on minor bio points (birth year 1994 vs. 1995; Physics prize 2009 vs. 2011; HCMC Medical Univ. exam outcome).",
+          scrutiny: "Threads user @arc3ne/@arc3R and online critics argued a U.S. Juris Doctor (JD) is a 3-year graduate-entry professional law degree—distinct from a research PhD ('Tiến sĩ')—highlighting vlog title edits and absence from public NTU directories. (An unverified Reddit commenter claiming NTU staff status reported an inactive former-student account.) Defenders warned against privacy invasion.",
+          response: "Issued no direct public rebuttal. Crucially, May–Dec 2026 university bios (UEF, HUTECH) and VnExpress's iContent profile omitted all NTU and U.S. PhD claims, introducing him solely as Master/MBA (Switzerland) and IELTS 9.0 Founder. However, theforumcenter.com course pages still display outdated 'NCS-TS' text as of Dec 2026."
+        },
+        {
+          id: "paper",
+          title: "4. 2024 Scientific Paper Integrity (Nov 2025)",
+          sub: "DOI 10.70082/esiculture.vi.1055 & COI audit",
+          status: "No Erratum Published",
+          statusCls: "st-open",
+          verified: "Verified DOI 10.70082/esiculture.vi.1055: 'Predicting Academic Performance: Correlating IELTS Scores with End-of-Term Grades in Vietnamese High School Students', published Aug 4, 2024 in Evolutionary Studies in Imaginative Culture (Vol. 8.2, S2, pp. 428–441) by Nguyễn Hoàng Huy (NTU Business School), Phạm Ngọc Thắng, Ngô Trần Anh Thư, and Nguyễn Hoàng Anh Thư. Paper PDF confirms mock IELTS scores (r = 0.432, R² = 0.187).",
+          scrutiny: "Academic commenters noted missing submission/revision/acceptance dates, an undisclosed conflict of interest (mock-test dataset generated by the founder's own center and co-authored with center colleagues/legal rep), and flagged the journal's post-ownership profile on SCImago as a suspected fee-based predatory venue.",
+          response: "No formal clarification or erratum published; Feb 2026 press noted continued public caution awaiting clarity on his overseas programs and scientific paper."
+        },
+        {
+          id: "rebound",
+          title: "5. Early-2026 Credibility Rebound (Feb–Dec 2026)",
+          sub: "Jan 2026 9.0 IELTS, UEF/HUTECH & iContent Top 10",
+          status: "Mainstream Recovery",
+          statusCls: "st-recovered",
+          verified: "On Feb 8–9, 2026, Huy shared a Jan 2026 IELTS 9.0 result alongside prior 9.0 certificates taken across Vietnam, Singapore, and Thailand (2024–2026). Named Top 10 finalist for 'Content Creator of the Year' at Vietnam iContent Awards 2026 (won by Ninh Dương Story at the Dec 11, 2026 gala).",
+          scrutiny: "Press reports diverged on the cumulative tally: Hoa Học Trò and 2Sao headlined a fourth 9.0 (noting Huy candidly acknowledged using One Skill Retake on some attempts), whereas DocNhanh, Báo Mới, and UEF (May 2026) cited a third 9.0. Numerical sub-scores for the Jan 2026 exam were not disclosed in press coverage.",
+          response: "Largely neutralized doubts over core IELTS test proficiency and reopened mainstream university co-branding (UEF, HUTECH) and national digital-creator recognition."
+        }
+      ];
+
+      let state = {
+        tab: "arc",
+        tierFilter: "all",
+        selectedEventId: "ev5",
+        selectedDimId: "classroom"
+      };
+
+      // Theme management
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      const initTheme =
+        urlTheme === "dark" || urlTheme === "light"
+          ? urlTheme
+          : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      applyTheme(initTheme);
+
+      themeBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      function nodeColor(tier) {
+        if (tier === "verified") return "var(--teal)";
+        if (tier === "scrutiny") return "var(--danger)";
+        return "var(--accent)";
+      }
+
+      function renderLeftPanel() {
+        const body = document.getElementById("leftBody");
+        const title = document.getElementById("leftTitle");
+
+        if (state.tab === "arc") {
+          title.textContent = "24-Month Forensic Reputational Arc (2024–Dec 2026)";
+          const W = 540, H = 178;
+          const padL = 34, padR = 24, padT = 24, padB = 30;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+
+          const xAt = (i) => padL + (i / (TIMELINE_EVENTS.length - 1)) * plotW;
+          const yAt = (val) => padT + plotH - (val / 100) * plotH;
+
+          // Build smooth SVG path
+          const pts = TIMELINE_EVENTS.map((ev, i) => ({ x: xAt(i), y: yAt(ev.sentiment), ev }));
+          let pathD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+          for (let i = 1; i < pts.length; i++) {
+            const prev = pts[i - 1];
+            const curr = pts[i];
+            const midX = (prev.x + curr.x) / 2;
+            pathD += ` C ${midX.toFixed(1)} ${prev.y.toFixed(1)}, ${midX.toFixed(1)} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+          }
+          const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+          const nodesSvg = pts
+            .map((p, idx) => {
+              const isSel = p.ev.id === state.selectedEventId;
+              const matchTier = state.tierFilter === "all" || p.ev.tier === state.tierFilter;
+              const col = nodeColor(p.ev.tier);
+              const labelY = p.ev.sentiment < 35 ? p.y - 12 : p.y + (idx % 2 === 0 ? -11 : 17);
+              return `
+                <g class="arc-node" data-ev="${p.ev.id}" opacity="${matchTier ? 1 : 0.25}">
+                  ${isSel ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10.5" fill="${col}" fill-opacity="0.22" />` : ""}
+                  <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSel ? 6 : 4.5}" fill="${col}" stroke="var(--surface)" stroke-width="2" />
+                  <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${isSel ? "var(--accent)" : "var(--text-subtle)"}" font-size="8.2" font-weight="${isSel ? "800" : "600"}" font-family="var(--font-mono)">${p.ev.date.replace("Early–", "").replace(" 8–9", "").replace(" 16", "")}</text>
+                  ${isSel ? `<text x="${p.x.toFixed(1)}" y="${Math.max(13, Math.min(padT + plotH - 4, labelY)).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="8.8" font-weight="800">${p.ev.short}</text>` : ""}
+                </g>
+              `;
+            })
+            .join("");
+
+          const activeEv = TIMELINE_EVENTS.find((e) => e.id === state.selectedEventId) || TIMELINE_EVENTS[4];
+          const badgeCls = activeEv.tier === "verified" ? "t-verified" : activeEv.tier === "scrutiny" ? "t-scrutiny" : "t-claim";
+
+          const railHtml = TIMELINE_EVENTS.map((ev) => {
+            const isSel = ev.id === state.selectedEventId;
+            const matchTier = state.tierFilter === "all" || ev.tier === state.tierFilter;
+            const dotCol = nodeColor(ev.tier);
+            return `
+              <button class="ev-pill ${isSel ? "selected" : ""} ${matchTier ? "" : "dimmed"}" data-ev="${ev.id}" type="button">
+                <span class="ev-date"><span>${ev.date}</span><span class="tier-dot" style="background:${dotCol}"></span></span>
+                <span class="ev-name">${ev.short}</span>
+              </button>
+            `;
+          }).join("");
+
+          body.innerHTML = `
+            <svg class="arc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Directional Reputational Momentum Arc from 2024 to December 2026">
+              <!-- Shock zone -->
+              <rect x="${(xAt(3) - 10).toFixed(1)}" y="${padT}" width="${(xAt(4) - xAt(3) + 28).toFixed(1)}" height="${plotH}" fill="var(--danger-soft)" opacity="0.65" />
+              <text x="${((xAt(3) + xAt(4)) / 2 + 6).toFixed(1)}" y="${padT + 11}" text-anchor="middle" fill="var(--danger)" font-size="8.5" font-weight="800">LATE-2025 CRISIS</text>
+
+              <!-- Recovery zone -->
+              <rect x="${(xAt(5) - 10).toFixed(1)}" y="${padT}" width="${(xAt(7) - xAt(5) + 22).toFixed(1)}" height="${plotH}" fill="var(--teal-soft)" opacity="0.45" />
+              <text x="${xAt(6).toFixed(1)}" y="${padT + 11}" text-anchor="middle" fill="var(--teal)" font-size="8.5" font-weight="800">2026 INSTITUTIONAL PIVOT</text>
+
+              <!-- Horizontal reference lines -->
+              <line x1="${padL}" y1="${yAt(80).toFixed(1)}" x2="${W - padR}" y2="${yAt(80).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" />
+              <line x1="${padL}" y1="${yAt(50).toFixed(1)}" x2="${W - padR}" y2="${yAt(50).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" />
+              <line x1="${padL}" y1="${yAt(20).toFixed(1)}" x2="${W - padR}" y2="${yAt(20).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" />
+              <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--border-strong)" />
+
+              <text x="${padL - 5}" y="${(yAt(80) + 3).toFixed(1)}" text-anchor="end" fill="var(--text-subtle)" font-size="8">High</text>
+              <text x="${padL - 5}" y="${(yAt(50) + 3).toFixed(1)}" text-anchor="end" fill="var(--text-subtle)" font-size="8">Mid</text>
+              <text x="${padL - 5}" y="${(yAt(20) + 3).toFixed(1)}" text-anchor="end" fill="var(--text-subtle)" font-size="8">Low</text>
+
+              <path d="${areaD}" fill="var(--accent-soft)" opacity="0.55" />
+              <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+              ${nodesSvg}
+            </svg>
+
+            <div class="event-rail">${railHtml}</div>
+
+            <div class="event-detail">
+              <div class="ed-head">
+                <span class="ed-title">${activeEv.date} · ${activeEv.short}</span>
+                <span class="tier-badge ${badgeCls}" style="padding:1px 7px;font-size:9.5px;">${activeEv.badge}</span>
+              </div>
+              <div class="ed-body">${activeEv.summary}</div>
+              <div class="ed-meta">
+                <span>Linked Forensic Ledger: <strong>#${DIMENSIONS.findIndex((d) => d.id === activeEv.dimId) + 1} ${DIMENSIONS.find((d) => d.id === activeEv.dimId).title.replace(/^\d\.\s*/, "")}</strong></span>
+                <span>Arc axis = qualitative reputational momentum (non-audited)</span>
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll("[data-ev]").forEach((el) => {
+            el.addEventListener("click", () => {
+              const id = el.getAttribute("data-ev");
+              const ev = TIMELINE_EVENTS.find((x) => x.id === id);
+              if (!ev) return;
+              state.selectedEventId = id;
+              state.selectedDimId = ev.dimId;
+              renderLeftPanel();
+              renderRightPanel();
+            });
+          });
+        } else {
+          title.textContent = "Section 5.2 · Key-Person Risk & Multi-Campus QA Bottlenecks";
+          body.innerHTML = `
+            <div class="diag-section">
+              <div class="sub-head">1. Four-Layer Persona–Enterprise Fusion (Key-Person Risk)</div>
+              <div class="kpr-grid">
+                <div class="kpr-card">
+                  <div class="kpr-layer">Layer 1 · Organic Demand</div>
+                  <div class="kpr-text">TikTok &amp; YouTube livestreams (~2.62M aggregate followers) center almost exclusively on Huy Forum's personal persona.</div>
+                </div>
+                <div class="kpr-card">
+                  <div class="kpr-layer">Layer 2 · Product Differentiation</div>
+                  <div class="kpr-text"><em>English with Huy</em> async library and the '+2' weekly lectures inside <em>IELTS Online 4+2</em> directly sell founder airtime.</div>
+                </div>
+                <div class="kpr-card">
+                  <div class="kpr-layer">Layer 3 · Contractual Backstop</div>
+                  <div class="kpr-text">Score Guarantee policy explicitly routes free retakes to <code>englishwithhuy.com</code> rather than an institutional academy brand.</div>
+                </div>
+                <div class="kpr-card">
+                  <div class="kpr-layer">Layer 4 · External Trust &amp; Testimonials</div>
+                  <div class="kpr-text">UEF/HUTECH outreach and featured site testimonials credit <em>"anh Huy"</em> personally far more than a codified curriculum.</div>
+                </div>
+              </div>
+
+              <div class="sub-head" style="margin-top:4px;">2. Multi-Campus Specialist QA Bottleneck vs. Peer Benchmarks</div>
+              <table class="qa-table">
+                <thead>
+                  <tr>
+                    <th>Operator</th>
+                    <th>Scale</th>
+                    <th>Faculty Supply &amp; QA Architecture</th>
+                    <th>Institutional Equity Anchor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="color:var(--accent)">The Forum Center</td>
+                    <td>4 core hubs (9 listings) + nationwide online</td>
+                    <td><strong>16 core high-band teachers</strong> (4 at 8.5, 12 at 8.0 per Mar 2025 press; many alumni); only 4 bios published; viral demand triggered expectation-delivery chasm.</td>
+                    <td>Founder persona (high sensitivity to speech, bio, or fatigue shocks)</td>
+                  </tr>
+                  <tr>
+                    <td>The IELTS Workshop (TIW)</td>
+                    <td>19 centers (Sep 2026)</td>
+                    <td><strong>Three 9.0 instructors</strong>, 100% 8.0+ with pedagogical certs, transparent 9-round training pipeline, and mandatory <strong>≥4.8/5</strong> satisfaction gate.</td>
+                    <td><em>L.I.M Framework</em> + institutionalized QA standard</td>
+                  </tr>
+                  <tr>
+                    <td>DOL English</td>
+                    <td>15–20+ centers</td>
+                    <td>8.0–9.0 faculty systematically trained in standardized cognitive methodology across IELTS &amp; ĐGNL.</td>
+                    <td>Codified <em>Linearthinking</em> IP + <em>superLMS</em></td>
+                  </tr>
+                  <tr>
+                    <td>PhysicsWallah (India)</td>
+                    <td>300+ physical centers</td>
+                    <td>Banned offline "star-teacher culture"; centralized Faculty Training Programme (<strong>7,000+ faculty</strong>), HQ live video monitoring, post-every-class ratings, payroll ≤35% rev.</td>
+                    <td>Institutionalized faculty factory &amp; standardized ops</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      function renderRightPanel() {
+        const listEl = document.getElementById("dimList");
+        listEl.innerHTML = DIMENSIONS.map((d) => {
+          const isSel = d.id === state.selectedDimId;
+          return `
+            <button class="dim-btn ${isSel ? "selected" : ""}" data-dim="${d.id}" type="button">
+              <div>
+                <div class="dim-title">${d.title}</div>
+                <div class="dim-sub">${d.sub}</div>
+              </div>
+              <span class="status-chip ${d.statusCls}">${d.status}</span>
+            </button>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll(".dim-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedDimId = btn.getAttribute("data-dim");
+            const linkedEv = TIMELINE_EVENTS.find((e) => e.dimId === state.selectedDimId);
+            if (linkedEv) state.selectedEventId = linkedEv.id;
+            renderRightPanel();
+            if (state.tab === "arc") renderLeftPanel();
+          });
+        });
+
+        const dim = DIMENSIONS.find((d) => d.id === state.selectedDimId) || DIMENSIONS[0];
+        const showVerified = state.tierFilter === "all" || state.tierFilter === "verified";
+        const showScrutiny = state.tierFilter === "all" || state.tierFilter === "scrutiny";
+        const showResponse = state.tierFilter === "all" || state.tierFilter === "response";
+
+        document.getElementById("auditDrawer").innerHTML = `
+          <div class="audit-block verified ${showVerified ? "" : "dimmed"}">
+            <div class="audit-label">
+              <span>Verified Primary Facts</span>
+              <span>Primary Docs / Registries / DOI</span>
+            </div>
+            <div class="audit-text">${dim.verified}</div>
+          </div>
+
+          <div class="audit-block scrutiny ${showScrutiny ? "" : "dimmed"}">
+            <div class="audit-label">
+              <span>Public / Student Scrutiny &amp; Allegations</span>
+              <span>Threads / Reddit / Press</span>
+            </div>
+            <div class="audit-text">${dim.scrutiny}</div>
+          </div>
+
+          <div class="audit-block response ${showResponse ? "" : "dimmed"}">
+            <div class="audit-label">
+              <span>Founder / Company Response &amp; Dec 2026 Status</span>
+              <span>${dim.status}</span>
+            </div>
+            <div class="audit-text">${dim.response}</div>
+          </div>
+        `;
+      }
+
+      // Wire Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderLeftPanel();
+        });
+      });
+
+      // Wire Tier Filters
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tierFilter = btn.getAttribute("data-tier");
+          document.querySelectorAll(".filter-pill").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderLeftPanel();
+          renderRightPanel();
+        });
+      });
+
+      // Wire KPI jumps
+      document.querySelectorAll(".kpi-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const jumpDim = card.getAttribute("data-jump-dim");
+          const jumpTab = card.getAttribute("data-jump-tab");
+          if (jumpTab) {
+            state.tab = jumpTab;
+          } else if (jumpDim) {
+            state.tab = "arc";
+            state.selectedDimId = jumpDim;
+            const matchEv = TIMELINE_EVENTS.find((e) => e.dimId === jumpDim);
+            if (matchEv) state.selectedEventId = matchEv.id;
+          }
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b.getAttribute("data-tab") === state.tab;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderLeftPanel();
+          renderRightPanel();
+        });
+      });
+
+      renderLeftPanel();
+      renderRightPanel();
+    })();
+  </script>
+</body>
+</html>

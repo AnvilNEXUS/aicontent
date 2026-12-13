@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Forum Center — Creator-to-Enterprise Acquisition Funnel &amp; Revenue Sensitivity</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #f0ece3;
+      --surface-hover: #eae4d8;
+      --border: #ddd5c7;
+      --border-strong: #c6baa6;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-subtle: #78716c;
+      --accent: #9a6725;
+      --accent-soft: rgba(154, 103, 37, 0.12);
+      --copper: #b4532a;
+      --copper-soft: rgba(180, 83, 42, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --slate: #475569;
+      --slate-soft: rgba(71, 85, 105, 0.12);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.11);
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-alt: #20242c;
+      --surface-hover: #262b35;
+      --border: #2c323e;
+      --border-strong: #3e4656;
+      --text: #f3f1ec;
+      --text-muted: #b8b3a8;
+      --text-subtle: #8b867d;
+      --accent: #dfa956;
+      --accent-soft: rgba(223, 169, 86, 0.14);
+      --copper: #e07b53;
+      --copper-soft: rgba(224, 123, 83, 0.14);
+      --teal: #34d399;
+      --teal-soft: rgba(52, 211, 153, 0.13);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 600px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tier-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .tier-verified {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: color-mix(in srgb, var(--teal) 30%, transparent);
+    }
+    .tier-verified .tier-dot { background: var(--teal); }
+
+    .tier-media {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .tier-media .tier-dot { background: var(--accent); }
+
+    .tier-sim {
+      background: var(--copper-soft);
+      color: var(--copper);
+      border-color: color-mix(in srgb, var(--copper) 30%, transparent);
+    }
+    .tier-sim .tier-dot { background: var(--copper); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.teal { color: var(--teal); }
+    .kpi-value.copper { color: var(--copper); }
+
+    .kpi-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
+    .kpi-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .panel-body {
+      padding: 10px 12px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Funnel SVG + Stage Inspector */
+    .funnel-svg {
+      width: 100%;
+      height: 215px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .funnel-stage-g {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .funnel-stage-g:hover .stage-shape {
+      filter: brightness(1.06);
+    }
+
+    .stage-inspector {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .insp-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .insp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .insp-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .insp-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 2px;
+    }
+
+    .insp-text {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.38;
+    }
+
+    .platform-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .plat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .plat-name {
+      font-size: 9.5px;
+      color: var(--text-subtle);
+      display: block;
+    }
+
+    .plat-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Comparison Table (PhysicsWallah Tab) */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .comp-table th, .comp-table td {
+      text-align: left;
+      padding: 6px 7px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .comp-table th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .comp-table td:first-child {
+      font-weight: 700;
+      color: var(--text);
+      width: 24%;
+    }
+
+    .highlight-col {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .callout-note {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--teal);
+      background: var(--surface-alt);
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.42;
+      margin-top: auto;
+    }
+
+    /* THPTQG / MOET Hedge Tab */
+    .hedge-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .hedge-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hedge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hedge-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hedge-body {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .cap-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .cap-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      text-align: center;
+    }
+
+    .cap-yr {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .cap-val {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cap-sub {
+      font-size: 9.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Right Panel: Simulator */
+    .preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .preset-btn.active { color: #111317; }
+
+    .reset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .sim-svg {
+      width: 100%;
+      height: 146px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .readout-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .readout-label {
+      font-size: 9.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .readout-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .controls-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .controls-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slider-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .slider-label { font-weight: 600; color: var(--text); }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .mix-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mix-btns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .mix-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mix-btn:hover { border-color: var(--accent); color: var(--text); }
+    .mix-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .mix-bar {
+      width: 100%;
+      height: 9px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+
+    .mix-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .caveat-box {
+      margin-top: auto;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border-left: 3px solid var(--copper);
+      background: var(--surface-alt);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    @media (max-width: 840px) {
+      .app { height: auto; min-height: 100vh; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .insp-grid { grid-template-columns: 1fr; }
+      h1 { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <span class="eyebrow">Sections 3.1–3.3 · Growth Engine &amp; Creator-Led Economics</span>
+        <h1>The Forum Center — Creator-to-Enterprise Acquisition Funnel &amp; Revenue Sensitivity</h1>
+      </div>
+      <div class="header-actions">
+        <span class="tier-badge tier-verified"><span class="tier-dot"></span>Verified Mechanics</span>
+        <span class="tier-badge tier-media"><span class="tier-dot"></span>Media / Reported Volume</span>
+        <span class="tier-badge tier-sim"><span class="tier-dot"></span>Directional Model</span>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Creator Funnel Headline Metrics">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-value accent">~2.62M</span>
+          <span class="kpi-tag tier-media">2026 Press</span>
+        </div>
+        <div class="kpi-label">Aggregate Social Reach</div>
+        <div class="kpi-sub">1.4M TT · 694k FB · 311k YT · 214k IG (overlap)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-value teal">~49,000</span>
+          <span class="kpi-tag tier-media">2024–25</span>
+        </div>
+        <div class="kpi-label">Owned Group Memberships</div>
+        <div class="kpi-sub">33k FB + 6k IELTS Zalo + ~10k THPTQG Zalo</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-value accent">100–120/mo</span>
+          <span class="kpi-tag tier-media">Cadence</span>
+        </div>
+        <div class="kpi-label">Monthly Video &amp; Live Engine</div>
+        <div class="kpi-sub">Tue/Thu/Sat 9:30 PM · 1.5–4h · 1.5k–2k+ live</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-value copper" id="kpiRev">10.41B VND</span>
+          <span class="kpi-tag tier-sim" id="kpiModeTag">5% Base</span>
+        </div>
+        <div class="kpi-label">Modeled Funnel Revenue / Yr</div>
+        <div class="kpi-sub" id="kpiRevSub">2,450 enrollments × 4.25M blended ARPU</div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <!-- Left Panel: Funnel Explorer / PhysicsWallah / THPTQG Hedge -->
+      <section class="panel" aria-label="Acquisition Funnel Architecture">
+        <div class="panel-header">
+          <span class="panel-title" id="leftTitle">4-Stage Pull Funnel &amp; Alumni Feedback Loop</span>
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="funnel" role="tab" aria-selected="true">4-Stage Funnel</button>
+            <button class="tab-btn" data-tab="pw" role="tab" aria-selected="false">PhysicsWallah</button>
+            <button class="tab-btn" data-tab="hedge" role="tab" aria-selected="false">THPTQG / MOET</button>
+          </div>
+        </div>
+        <div class="panel-body" id="leftBody"></div>
+      </section>
+
+      <!-- Right Panel: Directional Revenue Sensitivity Simulator -->
+      <section class="panel" aria-label="Funnel Conversion and ARPU Sensitivity Simulator">
+        <div class="panel-header">
+          <span class="panel-title">Owned-Community Revenue Sensitivity Simulator</span>
+          <button id="resetSim" class="reset-btn" type="button">Reset Baseline</button>
+        </div>
+        <div class="panel-body">
+          <div class="preset-row">
+            <div class="preset-group" aria-label="Report Conversion Presets">
+              <button class="preset-btn" data-conv="3" type="button">3% (6.2B)</button>
+              <button class="preset-btn active" data-conv="5" type="button">5% (10.4B)</button>
+              <button class="preset-btn" data-conv="8" type="button">8% (16.7B)</button>
+              <button class="preset-btn" data-conv="12" type="button">12% (25.0B)</button>
+            </div>
+          </div>
+
+          <svg id="simSvg" class="sim-svg" viewBox="0 0 460 146" role="img" aria-label="Directional Annual Revenue Sensitivity Chart across Conversion Rates"></svg>
+
+          <div class="readout-grid">
+            <div class="readout-card">
+              <span class="readout-label">Modeled Enrollments</span>
+              <span class="readout-val" id="outEnroll">2,450</span>
+              <span class="readout-sub" id="outBasePool">of 49,000 members</span>
+            </div>
+            <div class="readout-card">
+              <span class="readout-label">Blended ARPU</span>
+              <span class="readout-val" id="outArpu">4.25M</span>
+              <span class="readout-sub" id="outArpuSub">Report baseline mix</span>
+            </div>
+            <div class="readout-card">
+              <span class="readout-label">Annual Funnel Rev</span>
+              <span class="readout-val" id="outRev" style="color:var(--copper)">10.41B</span>
+              <span class="readout-sub" id="outRevSub">VND / yr (directional)</span>
+            </div>
+          </div>
+
+          <div class="controls-box">
+            <div class="controls-head">
+              <span>Interactive Simulation Controls</span>
+              <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-subtle);">Baseline: 49k · 4.25M ARPU</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <span class="slider-label">Annual Community Conversion Rate</span>
+                <span class="slider-val" id="valConv">5.0%</span>
+              </div>
+              <input id="slConv" type="range" min="1" max="15" step="0.5" value="5" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <span class="slider-label">Unique-User Deduplication (Cross-Group Overlap)</span>
+                <span class="slider-val" id="valDedup">100% (49,000)</span>
+              </div>
+              <input id="slDedup" type="range" min="50" max="100" step="5" value="100" />
+            </div>
+
+            <div class="mix-selector">
+              <div class="slider-meta">
+                <span class="slider-label">Paid Product Tier Mix (ARPU Anchor)</span>
+                <span class="slider-val" id="valMixLabel">Report Mix · 4.25M</span>
+              </div>
+              <div class="mix-btns" id="mixBtns">
+                <button class="mix-btn" data-mix="digital" type="button">Digital-Heavy (3.30M)</button>
+                <button class="mix-btn active" data-mix="baseline" type="button">Report Mix (4.25M)</button>
+                <button class="mix-btn" data-mix="onsite" type="button">Onsite/SAT-Heavy (5.35M)</button>
+              </div>
+              <div class="mix-bar" id="mixBar"></div>
+              <div class="mix-legend" id="mixLegend"></div>
+            </div>
+          </div>
+
+          <div class="caveat-box">
+            <strong>Evidentiary Caveat:</strong> Actual revenue is privately held and undisclosed (FiinGate). This model provides directional conversion sensitivities for the ~49k reported community pool only—excluding local walk-in Vũng Tàu K–12 enrollments and onsite renewals.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span><strong>Sources:</strong> VnExpress iContent 2026 (~2.62M reach) · Thanh Niên 2024–2025 (~49k groups) · Verified Moodle / BC-IDP 19-province exam desk · PhysicsWallah FY26 filings</span>
+      <span>Click any funnel stage to audit mechanisms &amp; evidentiary tier</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STAGES = [
+        {
+          id: 1,
+          short: "STAGE 1 · MASS AWARENESS & ORGANIC REACH",
+          title: "Stage 1: Mass Awareness & Organic Reach",
+          metric: "~2.62M aggregate followers · 100–120 videos/mo",
+          tierCls: "tier-media",
+          tierLabel: "Media Profiles & Founder Statements",
+          channels: "TikTok (@theforumcenter), Facebook, YouTube, Instagram; UEF & HUTECH guest campus events; launched informally during 2024 Lunar New Year.",
+          volume: "~2.62M aggregate followers (1.4M TikTok, 694k FB, 311k YT, 214k IG — reflects cross-platform overlap). Tue/Thu/Sat 9:30–9:45 PM lives (1.5–4h, 1.5k–2k+ concurrent); ~200 live sessions & 600h YouTube archive by Sep 2024/Feb 2025.",
+          mechanism: "Relatable, humorous Gen Z pedagogy ('không giấu nghề' transparent exam tips), viral memes, and multi-subject THPTQG problem solving build para-social trust at near-zero paid ad spend (plus incremental TikTok virtual gifts).",
+          showPlatforms: true
+        },
+        {
+          id: 2,
+          short: "STAGE 2 · OWNED COMMUNITY CAPTURE",
+          title: "Stage 2: Owned Community Capture",
+          metric: "~49,000 cumulative group memberships · Print book",
+          tierCls: "tier-media",
+          tierLabel: "Press Reports (2024–2025) & Retail Listings",
+          channels: "6 IELTS Zalo groups, 11 THPTQG/ĐGNL Zalo groups, Facebook study group, website livestream handout library, and 2025 paperback book 'Viết luận chất như nước cất' (240 pages, 176k–219k VND).",
+          volume: "~49,000 cumulative group memberships: 33,000 Facebook + 6,000 IELTS Zalo (reported Sep 2024 / Feb 2025) + ~10,000 THPTQG/ĐGNL Zalo enrolled within 4 months (reported Jun 2025).",
+          mechanism: "Free post-livestream study PDFs and companion materials gated behind Zalo/FB membership migrate algorithm-dependent viewers into direct-messaging owned channels resilient to feed-algorithm shifts.",
+          showPlatforms: false
+        },
+        {
+          id: 3,
+          short: "STAGE 3 · DIAGNOSTIC & INTENT QUALIFICATION",
+          title: "Stage 3: Diagnostic & Intent Qualification",
+          metric: "Login-gated Moodle mocks · 19-province BC/IDP desk",
+          tierCls: "tier-verified",
+          tierLabel: "Verified Primary Website Mechanics",
+          channels: "Moodle Online Mock Tests (theforumcenter.com/danh-sach-bai-thi/), offline mock exams near IDP venues, and official British Council & IDP exam-registration concierge.",
+          volume: "19 cities/provinces covered on official exam desk (2026 site); 500+ annual exam registrations cited in Dec 2022 PR. Candidates face 2026 fees of 4,664,000 VND (IELTS) or 2,940,000 VND (One Skill Retake).",
+          mechanism: "Mandatory account login to unlock 4-skill mock test scores plus a 24-hour advisor callback SLA qualify purchase intent, converting exam registrants into 1-month Intensive sprints or async review bundles.",
+          showPlatforms: false
+        },
+        {
+          id: 4,
+          short: "STAGE 4 · PAID CONVERSION & ALUMNI LOOP",
+          title: "Stage 4: Paid Conversion & Alumni Social-Proof Loop",
+          metric: "4 paid margin tiers · 5,000+ claimed target-reachers",
+          tierCls: "tier-verified",
+          tierLabel: "Company Claims (Totals) & Verified Policies",
+          channels: "English with Huy (async ~1.9M), IELTS Online 4+2 (2.2M–6.66M) / Intensive, Onsite University + Extra Lecture (~5M/2-mo level), SAT Preparation, and Kid & Teenager Cambridge tracks.",
+          volume: "Homepage claims 5,000+ target-reaching students and 200+ IELTS 8.0+ scorers cumulatively. Private financial statements remain undisclosed (FiinGate).",
+          mechanism: "Multi-course bundle discounts, strict 7-day pre-start refund lock-in, guarantee retakes routed to englishwithhuy.com, and recruiting high-band alumni into the teaching bench—looping alumni & founder 9.0 milestones back to Stage 1.",
+          showPlatforms: false
+        }
+      ];
+
+      const MIX_PROFILES = {
+        digital: {
+          label: "Digital-Heavy · 3.30M",
+          asyncPct: 60,
+          onlinePct: 30,
+          onsitePct: 10,
+          arpu: 0.60 * 2.0 + 0.30 * 4.5 + 0.10 * 7.5 // 3.30M
+        },
+        baseline: {
+          label: "Report Mix · 4.25M",
+          asyncPct: 40,
+          onlinePct: 35,
+          onsitePct: 25,
+          arpu: 0.40 * 2.0 + 0.35 * 4.5 + 0.25 * 7.5 // 4.25M
+        },
+        onsite: {
+          label: "Onsite/SAT-Heavy · 5.35M",
+          asyncPct: 20,
+          onlinePct: 35,
+          onsitePct: 45,
+          arpu: 0.20 * 2.0 + 0.35 * 4.5 + 0.45 * 7.5 // 5.35M
+        }
+      };
+
+      const BASE_COMMUNITY = 49000;
+
+      let state = {
+        tab: "funnel",
+        selectedStage: 1,
+        convPct: 5.0,
+        dedupPct: 100,
+        mixKey: "baseline"
+      };
+
+      // Theme management
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      const initTheme =
+        urlTheme === "dark" || urlTheme === "light"
+          ? urlTheme
+          : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      applyTheme(initTheme);
+
+      themeBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      function renderLeftPanel() {
+        const body = document.getElementById("leftBody");
+        const title = document.getElementById("leftTitle");
+
+        if (state.tab === "funnel") {
+          title.textContent = "4-Stage Pull Funnel & Alumni Social-Proof Loop";
+          const st = STAGES.find((x) => x.id === state.selectedStage) || STAGES[0];
+
+          const shapes = [
+            { id: 1, pts: "28,16 392,16 364,58 56,58", cy: 37, fill: "var(--accent)", sub: "~2.62M followers · 100–120 vids/mo" },
+            { id: 2, pts: "62,64 358,64 332,106 88,106", cy: 85, fill: "var(--teal)", sub: "~49k FB & Zalo memberships · Book" },
+            { id: 3, pts: "94,112 326,112 302,154 118,154", cy: 133, fill: "var(--copper)", sub: "Moodle mocks · BC/IDP 19-province desk" },
+            { id: 4, pts: "124,160 296,160 278,202 142,202", cy: 181, fill: "var(--slate)", sub: "4 Paid Tiers · 5,000+ claimed reachers" }
+          ];
+
+          const svgStages = shapes
+            .map((sh, idx) => {
+              const sObj = STAGES[idx];
+              const isSel = sh.id === state.selectedStage;
+              const stroke = isSel ? "var(--text)" : "transparent";
+              const op = isSel ? "1" : "0.84";
+              return `
+                <g class="funnel-stage-g" data-stage="${sh.id}">
+                  <polygon class="stage-shape" points="${sh.pts}" fill="${sh.fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${isSel ? 2.2 : 0}" />
+                  <text x="210" y="${sh.cy - 4}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800" letter-spacing="0.03em">STAGE ${sh.id}: ${sObj.title.replace(/^Stage \d:\s*/, "").toUpperCase()}</text>
+                  <text x="210" y="${sh.cy + 11}" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="9.5" font-family="var(--font-mono)">${sh.sub}</text>
+                </g>
+              `;
+            })
+            .join("");
+
+          const platHtml = st.showPlatforms
+            ? `
+              <div class="platform-strip">
+                <div class="plat-pill"><span class="plat-name">TikTok</span><span class="plat-num">~1.40M</span></div>
+                <div class="plat-pill"><span class="plat-name">Facebook</span><span class="plat-num">~694k</span></div>
+                <div class="plat-pill"><span class="plat-name">YouTube</span><span class="plat-num">~311k</span></div>
+                <div class="plat-pill"><span class="plat-name">Instagram</span><span class="plat-num">~214k</span></div>
+              </div>
+            `
+            : "";
+
+          body.innerHTML = `
+            <svg class="funnel-svg" viewBox="0 0 490 215" role="img" aria-label="4-Stage Creator-to-Enterprise Acquisition Funnel Diagram">
+              <defs>
+                <marker id="arrowLoop" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                </marker>
+              </defs>
+              ${svgStages}
+              <!-- Alumni & 9.0 Social Proof Loop -->
+              <path d="M 300 181 C 440 181, 445 37, 398 37" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowLoop)" />
+              <rect x="378" y="88" width="104" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.2" />
+              <text x="430" y="103" text-anchor="middle" fill="var(--accent)" font-size="9" font-weight="800">TRUST LOOP</text>
+              <text x="430" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">200+ 8.0+ Alumni &amp;</text>
+              <text x="430" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">Founder 9.0 Proofs</text>
+            </svg>
+
+            <div class="stage-inspector">
+              <div class="insp-head">
+                <span class="insp-title">${st.title}</span>
+                <span class="tier-badge ${st.tierCls}" style="padding:1px 7px;font-size:9.5px;">${st.tierLabel}</span>
+              </div>
+              ${platHtml}
+              <div class="insp-grid">
+                <div class="insp-cell">
+                  <div class="insp-label">Channels &amp; Reported Volume</div>
+                  <div class="insp-text">${st.volume}</div>
+                </div>
+                <div class="insp-cell">
+                  <div class="insp-label">Conversion &amp; Retention Mechanics</div>
+                  <div class="insp-text">${st.mechanism}</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll(".funnel-stage-g").forEach((g) => {
+            g.addEventListener("click", () => {
+              state.selectedStage = Number(g.getAttribute("data-stage"));
+              renderLeftPanel();
+            });
+          });
+        } else if (state.tab === "pw") {
+          title.textContent = "CAC Arbitrage & Global PhysicsWallah (PW) Parallel";
+          body.innerHTML = `
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>Architectural Dimension</th>
+                  <th>The Forum Center (VN)</th>
+                  <th>PhysicsWallah (India Benchmark)</th>
+                  <th>Traditional VN Paid-Ad Chains</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Top-of-Funnel Engine</td>
+                  <td class="highlight-col">Founder TikTok/YT lives (100–120 videos/mo; ~2.62M followers)</td>
+                  <td>Founder Alakh Pandey free YouTube physics (~142M community)</td>
+                  <td>Google PPC, Meta Lead Ads, commission-driven telesales</td>
+                </tr>
+                <tr>
+                  <td>Marketing / CAC Share</td>
+                  <td class="highlight-col">Lean organic pull (modeled 8–15% CAC across tiers)</td>
+                  <td>&lt;10% of revenue; &gt;90% digital subscribers sourced organically</td>
+                  <td>10–20%+ of mature revenue; 25–30% CAC on single IELTS courses</td>
+                </tr>
+                <tr>
+                  <td>Scale &amp; Commercial Base</td>
+                  <td class="highlight-col">4 core hubs (9 listings); private financials undisclosed</td>
+                  <td>~$3.3–3.8B post-IPO valuation; ₹3,900 Cr FY26 rev (+35% YoY)</td>
+                  <td>15–75+ physical sites; high fixed urban lease &amp; ad burden</td>
+                </tr>
+                <tr>
+                  <td>Offline Expansion Discipline</td>
+                  <td class="highlight-col">2022–23 HCMC cost retrenchment; re-entry via Tân Bình hub</td>
+                  <td>300+ centers; ~80% offline students sourced online; 13–15% branch EBITDA</td>
+                  <td>Real-estate-first expansion funded by high-ticket upfront bundles</td>
+                </tr>
+                <tr>
+                  <td>Faculty QA Scalability</td>
+                  <td class="highlight-col">~16 core 8.0–8.5 bench (Mar 2025); QA strained late 2025</td>
+                  <td>Banned star-teacher culture offline; 7,000+ PW-trained faculty &amp; post-class ratings</td>
+                  <td>Standardized HR recruiting (≥7.5–8.0 IELTS) &amp; multi-round training</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout-note">
+              <strong>Strategic Lesson:</strong> The Forum has successfully replicated Stage 1 of the PhysicsWallah playbook (low-CAC creator acquisition), but scaling profitably beyond Bà Rịa–Vũng Tàu requires adopting PW's Stage 2 discipline—centralized faculty factories, post-every-class ratings, and online-demand-gated hub launches.
+            </div>
+          `;
+        } else {
+          title.textContent = "Beyond IELTS: THPTQG/ĐGNL Youth Capture & MOET 2026–2028 Hedge";
+          body.innerHTML = `
+            <div class="hedge-grid">
+              <div class="hedge-card">
+                <div class="hedge-head">
+                  <span class="hedge-title">1. Free THPTQG &amp; ĐGNL Expansion (2025–2026)</span>
+                  <span class="tier-badge tier-media" style="padding:1px 6px;font-size:9px;">~10k Students · 11 Zalo Groups</span>
+                </div>
+                <div class="hedge-body">
+                  Leveraging Huy's STEM profile (National Physics 2nd Prize, HCMUT Engineering), The Forum launched a 2025 free THPTQG/ĐGNL initiative staffed by volunteer Gen Z graduates from HCMUT, VNU-HCM Univ. of Science, and HUST—including <strong>Nguyễn Hoàng Anh Thư</strong> (English reading), <strong>Hoàng Phước Nguyên</strong> (Vietnamese), and <strong>Ngô Trần Anh Thư</strong> (Math)—enrolling nearly <strong>10,000 high schoolers in 4 months</strong>.
+                </div>
+              </div>
+
+              <div class="hedge-card">
+                <div class="hedge-head">
+                  <span class="hedge-title">2. May 2026 B2B2C University Co-Branding</span>
+                  <span class="tier-badge tier-verified" style="padding:1px 6px;font-size:9px;">UEF &amp; HUTECH Verified</span>
+                </div>
+                <div class="hedge-body">
+                  Hosted a 120-minute TikTok Live with <strong>UEF</strong> (where featured Forum instructor Lê Khánh Hoàng lectures) solving a 2026 mock THPT English exam for "2k8" candidates and highlighting UEF IELTS scholarships, followed by a talkshow for <strong>HUTECH's Faculty of English</strong>.
+                </div>
+              </div>
+
+              <div class="hedge-card">
+                <div class="hedge-head">
+                  <span class="hedge-title">3. MOET 2026–2028 Admissions Caps vs. 2025–2035 ESL Tailwind</span>
+                  <span class="tier-badge tier-verified" style="padding:1px 6px;font-size:9px;">Policy Headwind &amp; Offset</span>
+                </div>
+                <div class="hedge-body">
+                  While 95+ universities still converted IELTS in 2026, MOET outlawed double-counting, mandated ≥5 conversion tiers, capped bonus points at <strong>0.5/30</strong>, and tightened per-major admission methods (Dec 2026: VNU-Hanoi's Vietnam-Japan Univ. dropped standalone SAT &amp; IELTS+THPT for 2027). Offset by the Prime Minister's <strong>2025–2035 (vision 2045) English-as-Second-Language in Schools</strong> master plan.
+                </div>
+                <div class="cap-steps">
+                  <div class="cap-box"><div class="cap-yr">2026</div><div class="cap-val">Max 5 Methods</div><div class="cap-sub">No double-counting</div></div>
+                  <div class="cap-box"><div class="cap-yr">2027</div><div class="cap-val">Max 3 Methods</div><div class="cap-sub">VJU drops SAT/IELTS+</div></div>
+                  <div class="cap-box"><div class="cap-yr">2028</div><div class="cap-val">Max 2 Methods</div><div class="cap-sub">Bonus cap 0.5/30</div></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderSimulator() {
+        const mix = MIX_PROFILES[state.mixKey];
+        const effectiveMembers = Math.round(BASE_COMMUNITY * (state.dedupPct / 100));
+        const enrollments = Math.round(effectiveMembers * (state.convPct / 100));
+        const revBillion = (enrollments * mix.arpu) / 1000; // M VND * count / 1000 = B VND
+
+        const isBaseline =
+          state.convPct === 5.0 && state.dedupPct === 100 && state.mixKey === "baseline";
+
+        // Update KPI #4 & readouts
+        document.getElementById("kpiRev").textContent = `${revBillion.toFixed(2)}B VND`;
+        document.getElementById("kpiModeTag").textContent = isBaseline
+          ? "5% Base"
+          : `${state.convPct.toFixed(1)}% Sim`;
+        document.getElementById("kpiRevSub").textContent = `${enrollments.toLocaleString()} enrollments × ${mix.arpu.toFixed(2)}M ARPU`;
+
+        document.getElementById("outEnroll").textContent = enrollments.toLocaleString();
+        document.getElementById("outBasePool").textContent = `of ${effectiveMembers.toLocaleString()} members`;
+        document.getElementById("outArpu").textContent = `${mix.arpu.toFixed(2)}M`;
+        document.getElementById("outArpuSub").textContent =
+          state.mixKey === "baseline" ? "Report baseline mix" : "Simulated mix";
+        document.getElementById("outRev").textContent = `${revBillion.toFixed(2)}B`;
+
+        document.getElementById("valConv").textContent = `${state.convPct.toFixed(1)}%`;
+        document.getElementById("valDedup").textContent = `${state.dedupPct}% (${effectiveMembers.toLocaleString()})`;
+        document.getElementById("valMixLabel").textContent = mix.label;
+
+        // Mix bar & legend
+        document.getElementById("mixBar").innerHTML = `
+          <div style="width:${mix.asyncPct}%;background:var(--teal);" title="Async (2.0M): ${mix.asyncPct}%"></div>
+          <div style="width:${mix.onlinePct}%;background:var(--accent);" title="Online 4+2 (4.5M): ${mix.onlinePct}%"></div>
+          <div style="width:${mix.onsitePct}%;background:var(--copper);" title="Onsite/SAT (7.5M): ${mix.onsitePct}%"></div>
+        `;
+        document.getElementById("mixLegend").innerHTML = `
+          <span>Async 2.0M: ${mix.asyncPct}%</span>
+          <span>Online 4.5M: ${mix.onlinePct}%</span>
+          <span>Onsite/SAT 7.5M: ${mix.onsitePct}%</span>
+        `;
+
+        // Sync preset buttons
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.getAttribute("data-conv")) === state.convPct);
+        });
+        document.querySelectorAll(".mix-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-mix") === state.mixKey);
+        });
+
+        // Render SVG sensitivity bar + curve chart
+        const svg = document.getElementById("simSvg");
+        const W = 460, H = 146;
+        const padL = 42, padR = 16, padT = 18, padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxY = 35; // B VND ceiling
+
+        const xMap = (c) => padL + ((c - 1) / (15 - 1)) * plotW;
+        const yMap = (b) => padT + plotH - (Math.min(maxY, b) / maxY) * plotH;
+
+        // Baseline line (49k, 4.25M ARPU) vs Active simulated line
+        const baseY1 = yMap((BASE_COMMUNITY * 0.01 * 4.25) / 1000);
+        const baseY15 = yMap((BASE_COMMUNITY * 0.15 * 4.25) / 1000);
+
+        const simY1 = yMap((effectiveMembers * 0.01 * mix.arpu) / 1000);
+        const simY15 = yMap((effectiveMembers * 0.15 * mix.arpu) / 1000);
+
+        const curX = xMap(state.convPct);
+        const curY = yMap(revBillion);
+
+        const benchmarks = [
+          { c: 3, label: "3%: 6.2B" },
+          { c: 5, label: "5%: 10.4B" },
+          { c: 8, label: "8%: 16.7B" },
+          { c: 12, label: "12%: 25.0B" }
+        ];
+
+        const gridY = [0, 10, 20, 30];
+        const gridX = [1, 3, 5, 8, 12, 15];
+
+        svg.innerHTML = `
+          <!-- Shaded 3-5% & 8-12% Report Reference Bands -->
+          <rect x="${xMap(3).toFixed(1)}" y="${padT}" width="${(xMap(5) - xMap(3)).toFixed(1)}" height="${plotH}" fill="var(--teal-soft)" opacity="0.55" />
+          <text x="${((xMap(3) + xMap(5)) / 2).toFixed(1)}" y="${padT + 10}" text-anchor="middle" fill="var(--teal)" font-size="8.5" font-weight="700">3–5%</text>
+
+          <rect x="${xMap(8).toFixed(1)}" y="${padT}" width="${(xMap(12) - xMap(8)).toFixed(1)}" height="${plotH}" fill="var(--accent-soft)" opacity="0.55" />
+          <text x="${((xMap(8) + xMap(12)) / 2).toFixed(1)}" y="${padT + 10}" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-weight="700">8–12% Band</text>
+
+          <!-- Horizontal Grid -->
+          ${gridY
+            .map(
+              (v) => `
+              <line x1="${padL}" y1="${yMap(v).toFixed(1)}" x2="${W - padR}" y2="${yMap(v).toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${v === 0 ? "" : "2 3"}" />
+              <text x="${padL - 6}" y="${(yMap(v) + 3).toFixed(1)}" text-anchor="end" fill="var(--text-subtle)" font-size="9" font-family="var(--font-mono)">${v}B</text>
+            `
+            )
+            .join("")}
+
+          <!-- X Ticks -->
+          ${gridX
+            .map(
+              (v) => `
+              <line x1="${xMap(v).toFixed(1)}" y1="${padT + plotH}" x2="${xMap(v).toFixed(1)}" y2="${padT + plotH + 4}" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="${xMap(v).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--text-subtle)" font-size="9" font-family="var(--font-mono)">${v}%</text>
+            `
+            )
+            .join("")}
+          <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-weight="600">Annual Community Conversion Rate (B VND / Yr)</text>
+
+          <!-- Baseline Reference Line (dashed if modified) -->
+          ${
+            state.dedupPct !== 100 || state.mixKey !== "baseline"
+              ? `<line x1="${xMap(1).toFixed(1)}" y1="${baseY1.toFixed(1)}" x2="${xMap(15).toFixed(1)}" y2="${baseY15.toFixed(1)}" stroke="var(--slate)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8" />`
+              : ""
+          }
+
+          <!-- Active Sensitivity Line -->
+          <polygon points="${xMap(1).toFixed(1)},${simY1.toFixed(1)} ${xMap(15).toFixed(1)},${simY15.toFixed(1)} ${xMap(15).toFixed(1)},${(padT + plotH).toFixed(1)} ${xMap(1).toFixed(1)},${(padT + plotH).toFixed(1)}" fill="var(--accent-soft)" opacity="0.55" />
+          <line x1="${xMap(1).toFixed(1)}" y1="${simY1.toFixed(1)}" x2="${xMap(15).toFixed(1)}" y2="${simY15.toFixed(1)}" stroke="var(--accent)" stroke-width="2.3" />
+
+          <!-- Benchmark Dots on Baseline -->
+          ${benchmarks
+            .map((b) => {
+              const bx = xMap(b.c);
+              const by = yMap((BASE_COMMUNITY * (b.c / 100) * 4.25) / 1000);
+              return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5" />`;
+            })
+            .join("")}
+
+          <!-- Live Crosshair & Callout -->
+          <line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--copper)" stroke-width="1.2" stroke-dasharray="2 2" />
+          <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="var(--copper)" stroke="var(--surface)" stroke-width="2" />
+          <rect x="${Math.min(W - padR - 68, Math.max(padL + 2, curX - 34)).toFixed(1)}" y="${Math.max(padT + 2, curY - 22).toFixed(1)}" width="68" height="16" rx="4" fill="var(--text)" />
+          <text x="${Math.min(W - padR - 34, Math.max(padL + 36, curX)).toFixed(1)}" y="${Math.max(padT + 13, curY - 11).toFixed(1)}" text-anchor="middle" fill="var(--surface)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">${revBillion.toFixed(2)}B</text>
+        `;
+      }
+
+      // Wire Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          renderLeftPanel();
+        });
+      });
+
+      // Wire Simulator Controls
+      const slConv = document.getElementById("slConv");
+      const slDedup = document.getElementById("slDedup");
+
+      slConv.addEventListener("input", () => {
+        state.convPct = Number(slConv.value);
+        renderSimulator();
+      });
+
+      slDedup.addEventListener("input", () => {
+        state.dedupPct = Number(slDedup.value);
+        renderSimulator();
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.convPct = Number(btn.getAttribute("data-conv"));
+          slConv.value = String(state.convPct);
+          renderSimulator();
+        });
+      });
+
+      document.querySelectorAll(".mix-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mixKey = btn.getAttribute("data-mix");
+          renderSimulator();
+        });
+      });
+
+      document.getElementById("resetSim").addEventListener("click", () => {
+        state.convPct = 5.0;
+        state.dedupPct = 100;
+        state.mixKey = "baseline";
+        slConv.value = "5";
+        slDedup.value = "100";
+        renderSimulator();
+      });
+
+      renderLeftPanel();
+      renderSimulator();
+    })();
+  </script>
+</body>
+</html>
