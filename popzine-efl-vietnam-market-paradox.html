@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — Vietnam Market & Proficiency Paradox</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e5dfd5;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --slate: #334155;
+      --bar-bg: #ebe6dd;
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2b313e;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --slate: #94a3b8;
+      --bar-bg: #272d3a;
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 11px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 2px 0;
+      font-family: var(--font-sans);
+    }
+
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.teal { color: var(--teal); }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Main Panel Area */
+    .panel-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Bar Chart Rows */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .bar-row:hover, .bar-row.selected {
+      background: var(--surface-alt);
+    }
+
+    .bar-row.highlight {
+      background: var(--accent-soft);
+      outline: 1px solid var(--accent);
+    }
+
+    .bar-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-row.highlight .bar-name {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .bar-track {
+      height: 16px;
+      background: var(--bar-bg);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--teal);
+      transition: width 0.35s ease;
+    }
+
+    .bar-row.highlight .bar-fill {
+      background: var(--accent);
+    }
+
+    .bar-row.below .bar-fill {
+      background: var(--slate);
+      opacity: 0.65;
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .bar-row.highlight .bar-val {
+      color: var(--accent);
+    }
+
+    .inspector-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .inspector-box strong {
+      color: var(--accent);
+    }
+
+    /* Skill Breakdown + Exams */
+    .split-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .stat-pill.alert {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .stat-pill .sp-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .sp-val {
+      font-size: 16px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 1px;
+    }
+
+    .stat-pill.alert .sp-val { color: var(--accent); }
+
+    .stat-pill .sp-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .city-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .city-row:last-child { border-bottom: none; }
+
+    .city-score {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    /* Tab 2: Paradox Bars */
+    .paradox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .paradox-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .paradox-item:hover, .paradox-item.selected {
+      border-color: var(--accent);
+    }
+
+    .paradox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .paradox-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .paradox-pct {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .paradox-pct.teal { color: var(--teal); }
+
+    .p-track {
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .p-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .p-fill.teal { background: var(--teal); }
+
+    .habit-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .habit-card h4 {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--teal);
+    }
+
+    .habit-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .habit-bullets li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .habit-bullets li span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Tab 3: Policy SVG Chart & Institution Cards */
+    .svg-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-height: 245px;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .inst-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .inst-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .inst-num {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    .inst-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .warn-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      font-size: 11px;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .tab-panel.active { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 1 • Market Diagnostics (Data Through Dec 2026)</div>
+        <h1 class="title">Vietnam's Mobile EdTech Boom Masks a Severe Speaking &amp; Delivery Paradox</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <section class="kpi-grid" aria-label="Headline Market KPIs">
+      <div class="kpi-card">
+        <div class="kpi-label">Mobile Internet Reach</div>
+        <div class="kpi-value teal">96.9%</div>
+        <div class="kpi-sub">vs. 54.1% desktop • 219.93 Mbps cellular</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">IELTS Academic Speaking</div>
+        <div class="kpi-value accent">5.61</div>
+        <div class="kpi-sub">Lowest skill (down from 5.66; 6.20 overall)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Reject Online-Only English</div>
+        <div class="kpi-value accent">72%</div>
+        <div class="kpi-sub">Surveyed Vietnamese parents (InsightAsia)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vietnam E-Learning Market</div>
+        <div class="kpi-value teal">$1.20B → $3.21B</div>
+        <div class="kpi-sub">17.80% CAGR (2025–2031) • 16.4M accounts</div>
+      </div>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Market Diagnostic Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="speaking">1. Speaking Bottleneck &amp; Exams</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="paradox">2. Delivery Paradox &amp; Reading Habits</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="policy">3. HCMC 2027–2035 ESL Policy Wedge</button>
+      </div>
+      <span class="tab-hint">Click any bar or metric to inspect strategic takeaway</span>
+    </nav>
+
+    <main class="panel-stage">
+      <!-- TAB 1: SPEAKING BOTTLENECK -->
+      <section class="tab-panel active" id="panel-speaking" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">IELTS Academic Speaking: Benchmarked Asian Markets</h2>
+            <span class="card-badge">2024–2025 IELTS Data</span>
+          </div>
+          <div class="bar-list" id="ieltsBars"></div>
+          <div class="inspector-box" id="ieltsInspector">
+            <strong>Vietnam (5.61):</strong> Trails Indonesia (-0.74), Cambodia (-0.45), Thailand (-0.34), and South Korea (-0.26), ahead of only China (+0.11) and Japan (+0.14) among 9 compared Asian markets.
+          </div>
+        </div>
+
+        <div class="split-stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Vietnam IELTS Skills &amp; 2026 HS Grad Exam</h2>
+              <span class="card-badge">MOET &amp; IELTS</span>
+            </div>
+            <div class="mini-grid">
+              <div class="stat-pill">
+                <div class="sp-lbl">IELTS Listening</div>
+                <div class="sp-val">6.49</div>
+                <div class="sp-note">Strongest receptive skill</div>
+              </div>
+              <div class="stat-pill">
+                <div class="sp-lbl">IELTS Overall / Writing</div>
+                <div class="sp-val">6.20 / 6.07</div>
+                <div class="sp-note">Solid test-prep foundation</div>
+              </div>
+              <div class="stat-pill alert">
+                <div class="sp-lbl">IELTS Speaking</div>
+                <div class="sp-val">5.61</div>
+                <div class="sp-note">Slipped from 5.66 • Acute gap</div>
+              </div>
+              <div class="stat-pill alert">
+                <div class="sp-lbl">July 2026 HS Grad Exam</div>
+                <div class="sp-val">5.07 / 10</div>
+                <div class="sp-note">Down from 5.38; 50.25% (168,105) &lt;5</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card-header">
+              <h2 class="card-title">2025 EF EPI Regional Benchmarks</h2>
+              <span class="card-badge">64th of 123 • Moderate</span>
+            </div>
+            <div>
+              <div class="city-row"><span>Vietnam National Score</span><span class="city-score">500 / 800</span></div>
+              <div class="city-row"><span>Hanoi</span><span class="city-score">529 / 800</span></div>
+              <div class="city-row"><span>Da Nang</span><span class="city-score">517 / 800</span></div>
+              <div class="city-row"><span>Ho Chi Minh City</span><span class="city-score">516 / 800</span></div>
+            </div>
+            <div class="inspector-box" style="margin-top:auto;">
+              <strong>Design Mandate:</strong> Receptive literacy outpaces oral production—validating POPZINE's Beat 4 <em>Open Mic</em> voice-reply &amp; offline tabletop speaking transfer.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DELIVERY PARADOX -->
+      <section class="tab-panel" id="panel-paradox" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">The Vietnam English Delivery Paradox</h2>
+            <span class="card-badge">InsightAsia Parent Survey</span>
+          </div>
+          <div class="paradox-list" id="paradoxList"></div>
+          <div class="inspector-box" id="paradoxInspector">
+            <strong>Hybrid Imperative (72% Online-Only Rejection):</strong> Parents distrust screen-only courses for concentration, yet 53% cite poor customization at 1.5–4.0M VND/month centers. Pairing 10-min mobile zines with a 1-sheet printable A4 mini-zine resolves both objections.
+          </div>
+        </div>
+
+        <div class="split-stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Digital Spend Divergence &amp; Household Budget</h2>
+              <span class="card-badge">Ken Research / Statista</span>
+            </div>
+            <div class="habit-card">
+              <h4>Why Pure B2C Self-Study Apps Struggle</h4>
+              <ul class="habit-bullets">
+                <li><span>Standalone self-study app share (Statista)</span><span style="color:var(--accent);">4% ($15M)</span></li>
+                <li><span>Consumer e-learning CAGR (2025–2028)</span><span>8.7%</span></li>
+                <li><span>Blended ARPU (All-channel / Consumer)</span><span>$73.2 / $42</span></li>
+                <li><span>Urban household income on education</span><span>20%–25%</span></li>
+                <li><span>Internet users / Cellular connections</span><span>89.1M / 138M</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card-header">
+              <h2 class="card-title">Native Visual &amp; Serialized Reading Habits</h2>
+              <span class="card-badge">Q&amp;Me (n=300) &amp; Waka</span>
+            </div>
+            <div class="habit-card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h4>Cultural Fit for Digital Zines</h4>
+                <ul class="habit-bullets">
+                  <li><span>Interest in comics &amp; manga (Q&amp;Me)</span><span style="color:var(--teal);">85.1%</span></li>
+                  <li><span>Read comics up to 5 hrs/week</span><span>66.2%</span></li>
+                  <li><span>Willing to pay up to 50k VND/month</span><span>38.5%</span></li>
+                  <li><span>Ages 18–24 weekly digital reading (Waka)</span><span style="color:var(--teal);">13h 15m</span></li>
+                </ul>
+              </div>
+              <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); font-size:11px; color:var(--text-muted);">
+                POPZINE's 49k VND single issue sits squarely inside established comic willingness-to-pay while capturing B2B2C center budgets.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HCMC POLICY WEDGE -->
+      <section class="tab-panel" id="panel-policy" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">HCMC 2026–2035 "English as Second Language" School Targets</h2>
+            <span class="card-badge">Launched Nov 3, 2026</span>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:var(--teal);"></i>Complete English-Speaking Environment (%)</span>
+            <span><i class="legend-dot" style="background:var(--accent);"></i>Academic Subjects Taught in English / CLIL (%)</span>
+          </div>
+          <div class="svg-wrap" id="policyChartWrap"></div>
+          <div class="inspector-box" id="policyInspector">
+            <strong>2027–2028 Immediate Wedge:</strong> At least <strong>30%</strong> of HCMC schools must build English-speaking environments and <strong>15%</strong> must teach academic subjects in English—timed directly to POPZINE Phase 3 &amp; Year 2 CLIL cartridges.
+          </div>
+        </div>
+
+        <div class="split-stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ho Chi Minh City Institutional Base</h2>
+              <span class="card-badge">B2B2C Addressable Pool</span>
+            </div>
+            <div class="inst-grid">
+              <div class="inst-card">
+                <div class="inst-num">1,915</div>
+                <div class="inst-lbl">Foreign Language Centers</div>
+              </div>
+              <div class="inst-card">
+                <div class="inst-num">154</div>
+                <div class="inst-lbl">Vocational Facilities</div>
+              </div>
+              <div class="inst-card">
+                <div class="inst-num">69</div>
+                <div class="inst-lbl">International-Model Schools</div>
+              </div>
+              <div class="inst-card">
+                <div class="inst-num">64</div>
+                <div class="inst-lbl">Higher Education Institutions</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1; justify-content:space-between; gap:8px;">
+            <div class="card-header" style="margin-bottom:2px;">
+              <h2 class="card-title">National Tailwinds &amp; Macro Guardrails</h2>
+              <span class="card-badge">MOET 2026–2035</span>
+            </div>
+            <div class="habit-card">
+              <ul class="habit-bullets">
+                <li><span>Res. 249/2025/QH15 Modernization Budget</span><span style="color:var(--teal);">174T VND</span></li>
+                <li><span>Draft 7-Tier CEFR Scale (Target Jan 2027)</span><span>Adds Pre-A1</span></li>
+                <li><span>K–12 English teachers below B2 cert.</span><span style="color:var(--accent);">&gt;18% (~11,150)</span></li>
+              </ul>
+            </div>
+            <div class="warn-box">
+              <strong>Hardware Inflation Caution (EdTech Agency):</strong> Projected <strong>14%–20%</strong> smartphone &amp; PC price inflation in 2026 makes POPZINE's ultra-lightweight (&lt;2.7 MB AVIF) web player essential for older mid-range Android devices.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: Ken Research, DataReportal Digital 2027, EF EPI 2025, IELTS 2024–25, MOET July 2026, InsightAsia, Q&amp;Me, Waka, HCMC People's Committee (Nov 2026).</span>
+      <span>POPZINE Blueprint • Component 1/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme handling (URL override -> prefers-color-scheme -> toggle)
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        if (mode === "dark") {
+          themeIcon.textContent = "☀";
+          themeLabel.textContent = "Light";
+        } else {
+          themeIcon.textContent = "☾";
+          themeLabel.textContent = "Dark";
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // Tab Switching
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => {
+            p.classList.toggle("active", p.id === "panel-" + target);
+          });
+        });
+      });
+
+      // Tab 1 Data: IELTS Speaking Benchmarked Asian Markets
+      const ieltsData = [
+        { country: "Indonesia", score: 6.35, highlight: false, below: false, note: "Leads the benchmarked cohort (+0.74 above Vietnam), highlighting the regional gap in active spoken fluency." },
+        { country: "Cambodia", score: 6.06, highlight: false, below: false, note: "Outperforms Vietnam by +0.45 in Academic Speaking despite lower overall market scale." },
+        { country: "Thailand", score: 5.95, highlight: false, below: false, note: "Leads Vietnam by +0.34 in IELTS Speaking among ASEAN peers." },
+        { country: "South Korea", score: 5.87, highlight: false, below: false, note: "Leads Vietnam by +0.26 despite similarly exam-heavy secondary school systems." },
+        { country: "Vietnam", score: 5.61, highlight: true, below: false, note: "Slipped from 5.66 to 5.61—Vietnam's lowest IELTS skill (vs. 6.49 Listening, 6.07 Writing, 6.20 Overall)." },
+        { country: "China", score: 5.50, highlight: false, below: true, note: "Trails Vietnam by -0.11; one of only two compared Asian markets scoring below Vietnam." },
+        { country: "Japan", score: 5.47, highlight: false, below: true, note: "Trails Vietnam by -0.14 at the bottom of the 9-market Asian comparison." }
+      ];
+
+      const ieltsBars = document.getElementById("ieltsBars");
+      const ieltsInspector = document.getElementById("ieltsInspector");
+      const maxScore = 6.8;
+
+      ieltsData.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "bar-row" + (item.highlight ? " highlight selected" : "") + (item.below ? " below" : "");
+        const widthPct = ((item.score / maxScore) * 100).toFixed(1);
+        row.innerHTML = `
+          <div class="bar-name">${item.country}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${widthPct}%"></div></div>
+          <div class="bar-val">${item.score.toFixed(2)}</div>
+        `;
+        row.addEventListener("click", () => {
+          document.querySelectorAll("#ieltsBars .bar-row").forEach((r) => r.classList.remove("selected"));
+          row.classList.add("selected");
+          const delta = (item.score - 5.61).toFixed(2);
+          const deltaLabel = item.country === "Vietnam" ? "Baseline Focus" : (delta > 0 ? `+${delta} vs. Vietnam` : `${delta} vs. Vietnam`);
+          ieltsInspector.innerHTML = `<strong>${item.country} (${item.score.toFixed(2)} • ${deltaLabel}):</strong> ${item.note}`;
+        });
+        ieltsBars.appendChild(row);
+      });
+
+      // Tab 2 Data: Delivery Paradox
+      const paradoxData = [
+        {
+          title: "View English as Essential for Their Children",
+          pct: 87,
+          color: "teal",
+          detail: "<strong>Strong Underlying Demand (87%):</strong> English remains a top priority consuming 20%–25% of urban Vietnamese household disposable income."
+        },
+        {
+          title: "Reject Online-Only English Programs",
+          pct: 72,
+          color: "accent",
+          detail: "<strong>Online-Only Rejection (72%):</strong> Driven by concentration and discipline concerns. POPZINE bridges this via an automated single-sheet printable 8-page A4 mini-zine for classrooms and speaking tables."
+        },
+        {
+          title: "Center Courses Lack Customization / Slow Progress",
+          pct: 53,
+          color: "accent",
+          detail: "<strong>Center Friction (53%):</strong> Families paying 1.5–4.0M VND/month (VUS, ILA, Apollo, YOLA) feel locked into rigid pacing—opening a B2B2C wedge for Dual-Dial A1–B2 supplements."
+        },
+        {
+          title: "Adopt EdTech Apps Strictly as Home Supplements",
+          pct: 31,
+          color: "teal",
+          detail: "<strong>Supplementary Positioning (31%):</strong> Positioning POPZINE as a 10-minute home pre-work + offline speaking bridge aligns with actual household buying habits rather than fighting them."
+        }
+      ];
+
+      const paradoxList = document.getElementById("paradoxList");
+      const paradoxInspector = document.getElementById("paradoxInspector");
+
+      paradoxData.forEach((item, idx) => {
+        const el = document.createElement("div");
+        el.className = "paradox-item" + (idx === 1 ? " selected" : "");
+        el.innerHTML = `
+          <div class="paradox-top">
+            <span class="paradox-title">${item.title}</span>
+            <span class="paradox-pct ${item.color}">${item.pct}%</span>
+          </div>
+          <div class="p-track"><div class="p-fill ${item.color}" style="width:${item.pct}%"></div></div>
+        `;
+        el.addEventListener("click", () => {
+          document.querySelectorAll(".paradox-item").forEach((n) => n.classList.remove("selected"));
+          el.classList.add("selected");
+          paradoxInspector.innerHTML = item.detail;
+        });
+        paradoxList.appendChild(el);
+      });
+
+      // Tab 3 SVG Chart: HCMC 2027-2035 Policy Milestones
+      const milestones = [
+        {
+          period: "2027–2028",
+          env: 30,
+          clil: 15,
+          note: "<strong>2027–2028 Immediate Mandate:</strong> At least 30% of HCMC schools must create complete English-speaking environments and ≥15% must teach academic subjects in English—aligned with POPZINE Phase 3."
+        },
+        {
+          period: "2029–2030",
+          env: 40,
+          clil: 25,
+          note: "<strong>2029–2030 Mid-Term Scale:</strong> Targets rise to ≥40% English-speaking environments and ≥25% CLIL academic instruction, directly feeding POPZINE Year 2+ Science, Finance &amp; Media cartridges."
+        },
+        {
+          period: "2035 Target",
+          env: 100,
+          clil: 100,
+          note: "<strong>2035 Full Municipal Rollout (Vision to 2045):</strong> 100% target coverage across HCMC establishments, supported by Vietnam's 174T VND national modernization program."
+        }
+      ];
+
+      const policyWrap = document.getElementById("policyChartWrap");
+      const policyInspector = document.getElementById("policyInspector");
+
+      function renderPolicyChart() {
+        const W = 500, H = 220;
+        const padL = 42, padR = 20, padT = 20, padB = 38;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+        const groupW = chartW / milestones.length;
+        const barW = 42;
+
+        let gridLines = "";
+        [0, 25, 50, 75, 100].forEach((val) => {
+          const y = padT + chartH - (val / 100) * chartH;
+          gridLines += `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${val === 0 ? '' : '3 3'}" stroke-width="1"/>
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--text-muted)" font-family="var(--font-mono)">${val}%</text>
+          `;
+        });
+
+        let groups = "";
+        milestones.forEach((m, i) => {
+          const cx = padL + groupW * i + groupW / 2;
+          const hEnv = (m.env / 100) * chartH;
+          const hClil = (m.clil / 100) * chartH;
+          const yEnv = padT + chartH - hEnv;
+          const yClil = padT + chartH - hClil;
+
+          groups += `
+            <g class="policy-group" data-idx="${i}" style="cursor:pointer;">
+              <rect x="${cx - groupW * 0.42}" y="${padT - 6}" width="${groupW * 0.84}" height="${chartH + 34}" rx="8" fill="transparent" class="hit-bg"/>
+              <rect x="${cx - barW - 4}" y="${yEnv}" width="${barW}" height="${hEnv}" rx="4" fill="var(--teal)"/>
+              <text x="${cx - barW / 2 - 4}" y="${yEnv - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--teal)" font-family="var(--font-mono)">${m.env}%</text>
+
+              <rect x="${cx + 4}" y="${yClil}" width="${barW}" height="${hClil}" rx="4" fill="var(--accent)"/>
+              <text x="${cx + barW / 2 + 4}" y="${yClil - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)" font-family="var(--font-mono)">${m.clil}%</text>
+
+              <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${m.period}</text>
+            </g>
+          `;
+        });
+
+        policyWrap.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="HCMC 2027 to 2035 English as Second Language school rollout percentages">
+            ${gridLines}
+            ${groups}
+          </svg>
+        `;
+
+        policyWrap.querySelectorAll(".policy-group").forEach((g) => {
+          g.addEventListener("click", () => {
+            const idx = Number(g.dataset.idx);
+            policyInspector.innerHTML = milestones[idx].note;
+            policyWrap.querySelectorAll(".hit-bg").forEach((bg, bi) => {
+              bg.setAttribute("fill", bi === idx ? "var(--surface-alt)" : "transparent");
+            });
+          });
+        });
+      }
+
+      renderPolicyChart();
+    })();
+  </script>
+</body>
+</html>

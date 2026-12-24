@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — Studio Production Economics &amp; Season 1 Break-Even Simulator</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --slate: #475569;
+      --bar-bg: #e8e2d8;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
+      --slate: #94a3b8;
+      --bar-bg: #272d3a;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      margin: 2px 0;
+      line-height: 1.15;
+    }
+
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-val.accent { color: var(--accent); }
+
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    #panel-costs.active { grid-template-columns: 1.14fr 0.86fr; }
+    #panel-sim.active { grid-template-columns: 1.02fr 0.98fr; }
+    #panel-gtm.active { grid-template-columns: 1.04fr 0.96fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+    .badge.teal { background: var(--teal-soft); color: var(--teal); }
+
+    /* TAB 1: Production Cost Stacked Bars */
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .ms-btn {
+      padding: 3px 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ms-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .cost-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .cost-row {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .cost-row:hover { border-color: var(--text-muted); }
+
+    .cost-row.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .cr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .cr-name {
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .cr-nums {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .cr-save {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ok);
+      margin-left: 5px;
+    }
+
+    .stack-track {
+      height: 14px;
+      background: var(--bar-bg);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-art { background: var(--teal); height: 100%; transition: width 0.3s ease; }
+    .seg-id { background: var(--indigo); height: 100%; transition: width 0.3s ease; }
+    .seg-aud { background: var(--accent); height: 100%; transition: width 0.3s ease; }
+    .seg-pkg { background: var(--amber); height: 100%; transition: width 0.3s ease; }
+
+    .eff-track {
+      height: 14px;
+      background: var(--bar-bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .eff-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .eff-fill.best { background: var(--teal); }
+
+    /* Cost Inspector Right Column */
+    .split-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .detail-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .detail-panel.accent-box {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 11px;
+    }
+
+    .line-item:last-child { border-bottom: none; }
+
+    .line-item span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .bench-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 10.6px;
+      line-height: 1.38;
+      flex: 1;
+    }
+
+    .bench-box h4 {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    /* TAB 2: Break-Even Simulator */
+    .preset-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .pre-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pre-btn:hover, .pre-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sim-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .slider-grp {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .sl-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    input[type="range"].sim-rng {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sl-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .vat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+    }
+
+    .vat-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .vat-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .vat-btn.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    /* Right Financial Output */
+    .fin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .fin-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .fin-card.pos {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .fin-card.neg {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .fc-lbl {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .fc-val {
+      font-family: var(--font-mono);
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .fin-card.pos .fc-val { color: var(--ok); }
+    .fin-card.neg .fc-val { color: var(--rose); }
+
+    .fc-sub {
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .be-meter {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .be-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .be-track {
+      height: 16px;
+      background: var(--bar-bg);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      position: relative;
+    }
+
+    .be-b2c { background: var(--teal); height: 100%; transition: width 0.25s ease; }
+    .be-b2b { background: var(--accent); height: 100%; transition: width 0.25s ease; }
+
+    .be-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text);
+      z-index: 3;
+    }
+
+    .rail-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 10.7px;
+      line-height: 1.38;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* TAB 3: Pricing Ladder & GTM */
+    .ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .lad-row {
+      display: grid;
+      grid-template-columns: 148px 1fr 88px;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 10.8px;
+    }
+
+    .lad-row.pop {
+      background: var(--accent-soft);
+      outline: 1px solid var(--accent);
+      font-weight: 800;
+    }
+
+    .lad-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lad-row.pop .lad-name { color: var(--accent); }
+
+    .lad-track {
+      height: 11px;
+      background: var(--bar-bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .lad-fill {
+      height: 100%;
+      background: var(--slate);
+      opacity: 0.65;
+      border-radius: 3px;
+    }
+
+    .lad-row.pop .lad-fill {
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .lad-price {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .gtm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .gtm-btn {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gtm-btn:hover { border-color: var(--text-muted); }
+
+    .gtm-btn.active {
+      background: var(--surface);
+      border-color: var(--teal);
+    }
+
+    .gb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .gb-stat {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--teal);
+      font-weight: 800;
+    }
+
+    .gb-role {
+      font-size: 10.2px;
+      color: var(--text-muted);
+    }
+
+    .gtm-detail {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.2px;
+      line-height: 1.42;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      #panel-costs.active,
+      #panel-sim.active,
+      #panel-gtm.active { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 7 • HCMC Lean-Studio Economics, Monetization &amp; Go-to-Market</div>
+        <h1 class="title">Dual-Dial Cuts Effective Cost 67.8% &amp; Breaks Even at 71 Center Packs or 1,570 Passes</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <section class="kpi-grid" aria-label="Studio Economics Headline KPIs">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Effective Cost / CEFR Ed.</div>
+        <div class="kpi-val teal">13.30M VND</div>
+        <div class="kpi-sub">-67.8% vs. 41.30M single-CEFR ($522)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Season 1 Budget (6 Issues)</div>
+        <div class="kpi-val">359.2M VND</div>
+        <div class="kpi-sub">319.2M direct + 40.0M fixed (~$14,086)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Pure Break-Even Threshold</div>
+        <div class="kpi-val accent">71 Packs / 1,570</div>
+        <div class="kpi-sub">3.7% of 1,915 HCMC centers (8% VAT)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Year 2 Cartridge Reuse</div>
+        <div class="kpi-val teal">20.65M VND</div>
+        <div class="kpi-sub">-50.0% vs. net-new issue ($810)</div>
+      </div>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Studio Economics Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="costs">1. 5-Mode Production Cost Matrix</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sim">2. Season 1 Break-Even &amp; VAT Simulator</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="gtm">3. Vietnam Pricing Ladder &amp; 4-Channel GTM</button>
+      </div>
+      <span class="tab-hint">Analytical model • 2026 HCMC rates • 25,500 VND/USD</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: 5-MODE PRODUCTION COST MATRIX -->
+      <section class="tab-panel active" id="panel-costs" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">14-Panel Issue Production Configurations (VND)</h2>
+            <div class="mode-switch" role="group" aria-label="Toggle Total vs Effective Cost View">
+              <button type="button" class="ms-btn active" data-cmode="total">Total / Issue</button>
+              <button type="button" class="ms-btn" data-cmode="effective">Effective / CEFR Ed.</button>
+            </div>
+          </div>
+
+          <div class="legend-row" id="costLegend">
+            <span><i class="dot" style="background:var(--teal);"></i>Art &amp; SVG Layout</span>
+            <span><i class="dot" style="background:var(--indigo);"></i>ID &amp; CEFR QA</span>
+            <span><i class="dot" style="background:var(--accent);"></i>Multi-Accent Audio</span>
+            <span><i class="dot" style="background:var(--amber);"></i>Packaging &amp; Playtest</span>
+          </div>
+
+          <div class="cost-rows" id="costRows"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="costDetailTitle">Dual-Dial 4-CEFR (Recommended Hybrid)</h2>
+            <span class="badge ok" id="costDetailBadge">-67.8% Savings</span>
+          </div>
+
+          <div class="split-list">
+            <div class="detail-panel accent-box" id="costBreakdown"></div>
+
+            <div class="detail-panel" id="costRationale"></div>
+
+            <div class="bench-box">
+              <h4>2026 HCMC Labor &amp; TTS Rate Anchors</h4>
+              <div class="line-item"><span>Graphic Designers / Illustrators</span><span>15–30M/mo • 400–700k/hr</span></div>
+              <div class="line-item"><span>Instructional Designers (Jobstore)</span><span>35M/mo avg (25–45M)</span></div>
+              <div class="line-item"><span>E-Learning Voice Talent (GVAA)</span><span>$30–$55 / finished min</span></div>
+              <div class="line-item"><span>Azure Neural HD / ElevenLabs v4</span><span>$15–22/1M • $0.04–0.08/1k</span></div>
+              <div class="line-item"><span>ElevenLabs Startup Grant Option</span><span>Up to 33M chars / 12m free</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SEASON 1 BREAK-EVEN & MARGIN SIMULATOR -->
+      <section class="tab-panel" id="panel-sim" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Interactive Season 1 Mix &amp; VAT Simulator</h2>
+            <span class="badge accent">Simulation Controls</span>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Load Source Model Presets">
+            <button type="button" class="pre-btn active" data-preset="target">Blended Target (1,200 + 25)</button>
+            <button type="button" class="pre-btn" data-preset="b2c">Pure B2C Break-Even</button>
+            <button type="button" class="pre-btn" data-preset="b2b">Pure B2B2C Break-Even</button>
+          </div>
+
+          <div class="sim-block">
+            <div class="slider-grp">
+              <div class="sl-top">
+                <span>B2C Season Passes (249,000 VND • 6 Issues)</span>
+                <span class="sl-val" id="valB2c">1,200 passes</span>
+              </div>
+              <input type="range" class="sim-rng" id="rngB2c" min="0" max="2500" step="10" value="1200" aria-label="Number of B2C Season Passes" />
+              <div class="sl-sub">
+                <span id="subB2cNet">Net: 228,929 VND / pass (after 8% VAT + 1,626 VND fee)</span>
+                <span id="subB2cRev">274.7M VND</span>
+              </div>
+            </div>
+
+            <div class="slider-grp">
+              <div class="sl-top">
+                <span>B2B2C Institutional Packs (5,500,000 VND • 50 Seats)</span>
+                <span class="sl-val" id="valB2b" style="color:var(--teal);">25 packs</span>
+              </div>
+              <input type="range" class="sim-rng" id="rngB2b" min="0" max="120" step="1" value="25" aria-label="Number of B2B2C Institutional Packs" />
+              <div class="sl-sub">
+                <span id="subB2bNet">Net: 5,091,843 VND / pack (110k VND/seat)</span>
+                <span id="subB2bRev">127.3M VND</span>
+              </div>
+            </div>
+
+            <div class="vat-row">
+              <div>
+                <strong>VAT Sensitivity Mode</strong>
+                <div style="font-size:10px; color:var(--text-muted);">8% temporary rate ran through Dec 31, 2026</div>
+              </div>
+              <div class="vat-pills" role="group" aria-label="Select VAT Rate">
+                <button type="button" class="vat-btn active" data-vat="8">8% VAT (Baseline)</button>
+                <button type="button" class="vat-btn" data-vat="10">10% VAT (2027 Stress)</button>
+              </div>
+            </div>
+
+            <div style="font-size:10.5px; color:var(--text-muted); line-height:1.38; margin-top:auto;">
+              <strong>Fixed Season 1 Cost Floor (359.2M VND / ~$14,086):</strong> 6 Hybrid Audio issues (319.2M VND) + 40.0M VND overhead (Cloudflare hosting, Zalo OA Growth, QA tools, HCMC playtesting). Excludes zero-marginal-cost backlist sales in Seasons 2–3.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Live Season 1 P&amp;L &amp; Checkout Rail Telemetry</h2>
+            <span class="badge ok" id="simStatusBadge">Profitable (+10.6%)</span>
+          </div>
+
+          <div class="fin-grid">
+            <div class="fin-card">
+              <div class="fc-lbl">Total Net Revenue</div>
+              <div class="fc-val" id="outNetRev">402.0M VND</div>
+              <div class="fc-sub" id="outNetUsd">~$15,765 net of VAT &amp; fees</div>
+            </div>
+            <div class="fin-card pos" id="profitCard">
+              <div class="fc-lbl">Season 1 Net Profit</div>
+              <div class="fc-val" id="outProfit">+42.8M VND</div>
+              <div class="fc-sub" id="outMargin">10.6% net margin</div>
+            </div>
+            <div class="fin-card">
+              <div class="fc-lbl">Pure B2C / B2B Break-Even</div>
+              <div class="fc-val" style="color:var(--teal); font-size:14.5px;" id="outBeSplit">1,570 / 71</div>
+              <div class="fc-sub" id="outBeNote">Passes or Packs @ 8% VAT</div>
+            </div>
+            <div class="fin-card">
+              <div class="fc-lbl">HCMC Center Penetration</div>
+              <div class="fc-val" style="color:var(--accent);" id="outShare">1.31%</div>
+              <div class="fc-sub" id="outSeats">1,250 B2B seats • 1,915 centers</div>
+            </div>
+          </div>
+
+          <div class="be-meter">
+            <div class="be-top">
+              <span>Revenue Coverage vs. 359.2M VND Cost Floor</span>
+              <span id="bePctLabel" style="font-family:var(--font-mono); color:var(--ok);">111.9% Covered</span>
+            </div>
+            <div class="be-track">
+              <div class="be-b2c" id="barB2c" style="width:55%;"></div>
+              <div class="be-b2b" id="barB2b" style="width:25%;"></div>
+              <div class="be-line" id="beMarker" style="left:71.8%;" title="359.2M VND Break-Even Line"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:9.8px; color:var(--text-muted); margin-top:4px;">
+              <span><i class="dot" style="background:var(--teal);"></i>B2C Passes</span>
+              <span><i class="dot" style="background:var(--accent);"></i>B2B2C Packs</span>
+              <span>| Vertical bar = 359.2M VND Break-Even</span>
+            </div>
+          </div>
+
+          <div class="rail-box">
+            <div>
+              <strong>Why VietQR (payOS / SePay) Protects Margins:</strong> Vietnam credit card usage is just <strong>5.8%</strong> and e-wallets charge <strong>1.4%–2.2%</strong>. payOS Open Banking A2A transfers cost <strong>350 VND flat/tx</strong> (600 free via <code>FREE-100</code> + <code>PIONEER-500</code>) + ~<strong>400 VND</strong> automated 2026 e-invoice (HĐĐT via VNPT/Misa/Viettel).
+            </div>
+            <div style="margin-top:5px; padding-top:5px; border-top:1px dashed var(--border);">
+              <strong>Blended 80% VietQR / 20% MoMo (1.9%) Fee:</strong> Just <strong>1,626 VND (0.65%)</strong> per 249,000 VND Season Pass—preserving ~99.35% of post-VAT proceeds.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRICING LADDER & 4-CHANNEL VIETNAM GTM -->
+      <section class="tab-panel" id="panel-gtm" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Vietnam EdTech &amp; Reading Willingness-to-Pay Ladder</h2>
+            <span class="badge accent">Log-Scaled VND</span>
+          </div>
+          <div class="ladder-list" id="ladderList"></div>
+          <div style="margin-top:6px; font-size:10.3px; color:var(--text-muted); line-height:1.35;">
+            <strong>Strategic Wedge:</strong> POPZINE's <strong>249k VND Season Pass</strong> sits at &lt;50% of 6-month ELSA Pro (589k), while the <strong>5.5M VND 50-seat Pack</strong> (110k/seat) is &lt;5% of one month's mid-tier center tuition.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Vietnam Multi-Channel Distribution Playbook</h2>
+            <span class="badge teal">Select Channel</span>
+          </div>
+
+          <div class="gtm-grid" id="gtmGrid"></div>
+
+          <div class="gtm-detail" id="gtmDetail"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: ColorMe, DigiSource, Upwork HCMC, Jobstore (Oct 2026), GVAA/VoiceCrafters, Azure/ElevenLabs, Q&amp;Me, Fahasa, ELSA, PREP, payOS, Zalo OA (Jun 2026).</span>
+      <span>POPZINE Blueprint • Component 7/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // TAB 1: Exact 5 Production Configurations from Section 7 Table
+      const configs = [
+        {
+          id: "base",
+          name: "Baseline: Single CEFR Issue (B1 Only, Human Audio)",
+          art: 27.00, idCost: 7.00, aud: 4.80, pkg: 2.50,
+          total: 41.30, usd: "$1,620", eff: 41.30, effUsd: "$1,620",
+          save: "Baseline (1× reach)",
+          audNote: "4.4m finished human audio",
+          idNote: "Base B1 script only",
+          artNote: "14 panels × 1.5M + 6.0M SVG layout/QA",
+          rationale: "<strong>Baseline Reference:</strong> Builds 14 art-only panels for a single B1 audience (1× reach). Serving A1–B2 as four separate illustrated issues would cost 165.20M VND."
+        },
+        {
+          id: "human4",
+          name: "Dual-Dial 4-CEFR (100% Human Audio)",
+          art: 27.00, idCost: 12.50, aud: 17.50, pkg: 2.50,
+          total: 59.50, usd: "$2,333", eff: 14.88, effUsd: "$583",
+          save: "-64.0% vs. 4 issues",
+          audNote: "16.4m finished human audio across A1–B2",
+          idNote: "7.0M base + 5.5M adapting 3 extra CEFR lenses",
+          artNote: "Shared 14-panel visual shell (Zero re-illustration)",
+          rationale: "<strong>Highest Editorial Warmth:</strong> Full human voice casting across all four lenses achieves -64.0% effective savings per CEFR edition, ideal once Season 2+ revenue scales."
+        },
+        {
+          id: "hybrid4",
+          name: "Dual-Dial 4-CEFR (Recommended Hybrid Audio)",
+          art: 27.00, idCost: 12.50, aud: 11.20, pkg: 2.50,
+          total: 53.20, usd: "$2,086", eff: 13.30, effUsd: "$522",
+          save: "-67.8% vs. 4 issues",
+          audNote: "Human B1/B2 actors + labeled Neural HD A1/A2",
+          idNote: "7.0M base + 5.5M adapting 3 extra CEFR lenses",
+          artNote: "Shared 14-panel visual shell (4× audience reach)",
+          rationale: "<strong>Year 1 Recommended Default:</strong> Human actors deliver nuanced B1/B2 irony and global accents for adult retention, while clearly labeled Azure Neural HD / ElevenLabs v4 voices handle slow A1/A2 drills—saving 6.30M VND/issue vs. 100% human audio."
+        },
+        {
+          id: "tts4",
+          name: "Dual-Dial 4-CEFR (100% Neural TTS + Direction)",
+          art: 27.00, idCost: 12.50, aud: 2.40, pkg: 2.50,
+          total: 44.40, usd: "$1,741", eff: 11.10, effUsd: "$435",
+          save: "-73.1% (synthetic risk)",
+          audNote: "All 4 lenses (~12,500 chars) via Neural TTS + QA",
+          idNote: "7.0M base + 5.5M adapting 3 extra CEFR lenses",
+          artNote: "Shared 14-panel visual shell",
+          rationale: "<strong>Lowest Cash Floor, Higher Brand Risk:</strong> Cuts cost per CEFR edition to 11.10M VND ($435), but risks synthetic-voice fatigue among discerning adult B1/B2 learners and requires AI Law Art. 11 disclosure across every track."
+        },
+        {
+          id: "y2reuse",
+          name: "Year 2 Cross-Subject Cartridge Reuse (CLIL / Finance / Media)",
+          art: 6.15, idCost: 8.00, aud: 4.50, pkg: 2.00,
+          total: 20.65, usd: "$810", eff: 20.65, effUsd: "$810",
+          save: "-50.0% vs. net-new",
+          audNote: "1 new subject audio track",
+          idNote: "New SME curriculum script on Layer 3 slot",
+          artNote: "15% art tweak + SVG overlay (Reuses Layer 1 shell)",
+          rationale: "<strong>Multi-Subject Compounding Leverage:</strong> Mounting Financial Literacy, Media Literacy, or Applied Urban Science cartridges onto proven Layer 1 visual shells slashes per-title cost in half (20.65M VND / $810)."
+        }
+      ];
+
+      let activeCfgId = "hybrid4";
+      let costViewMode = "total"; // "total" | "effective"
+
+      function renderCosts() {
+        const container = document.getElementById("costRows");
+        container.innerHTML = "";
+        const maxVal = costViewMode === "total" ? 62 : 44;
+
+        document.getElementById("costLegend").style.display = costViewMode === "total" ? "flex" : "none";
+
+        configs.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cost-row" + (c.id === activeCfgId ? " active" : "");
+
+          let barHtml = "";
+          if (costViewMode === "total") {
+            const pArt = ((c.art / maxVal) * 100).toFixed(1);
+            const pId = ((c.idCost / maxVal) * 100).toFixed(1);
+            const pAud = ((c.aud / maxVal) * 100).toFixed(1);
+            const pPkg = ((c.pkg / maxVal) * 100).toFixed(1);
+            barHtml = `
+              <div class="stack-track">
+                <div class="seg-art" style="width:${pArt}%"></div>
+                <div class="seg-id" style="width:${pId}%"></div>
+                <div class="seg-aud" style="width:${pAud}%"></div>
+                <div class="seg-pkg" style="width:${pPkg}%"></div>
+              </div>
+            `;
+          } else {
+            const pEff = ((c.eff / maxVal) * 100).toFixed(1);
+            barHtml = `
+              <div class="eff-track">
+                <div class="eff-fill ${c.id === "hybrid4" || c.id === "tts4" ? "best" : ""}" style="width:${pEff}%"></div>
+              </div>
+            `;
+          }
+
+          const rightMetric = costViewMode === "total"
+            ? `${c.total.toFixed(2)}M (${c.usd})`
+            : `${c.eff.toFixed(2)}M / ed. (${c.effUsd})`;
+
+          btn.innerHTML = `
+            <div class="cr-top">
+              <span class="cr-name">${c.name}</span>
+              <span class="cr-nums">${rightMetric}<span class="cr-save">${c.save.split(" ")[0]}</span></span>
+            </div>
+            ${barHtml}
+          `;
+          btn.addEventListener("click", () => {
+            activeCfgId = c.id;
+            renderCosts();
+          });
+          container.appendChild(btn);
+        });
+
+        const cur = configs.find((x) => x.id === activeCfgId);
+        document.getElementById("costDetailTitle").textContent = cur.name.split(" (")[0];
+        document.getElementById("costDetailBadge").textContent = cur.save;
+        document.getElementById("costBreakdown").innerHTML = `
+          <div class="line-item"><span>Art &amp; SVG Layout (${cur.artNote.split(" (")[0]})</span><span>${cur.art.toFixed(2)}M VND</span></div>
+          <div class="line-item"><span>ID &amp; CEFR QA (${cur.idNote.split(" +")[0]})</span><span>${cur.idCost.toFixed(2)}M VND</span></div>
+          <div class="line-item"><span>Audio (${cur.audNote})</span><span>${cur.aud.toFixed(2)}M VND</span></div>
+          <div class="line-item"><span>Packaging &amp; Playtest</span><span>${cur.pkg.toFixed(2)}M VND</span></div>
+          <div class="line-item" style="font-weight:800; padding-top:5px;">
+            <span>Total / Effective per CEFR Edition</span>
+            <span style="color:var(--accent);">${cur.total.toFixed(2)}M / ${cur.eff.toFixed(2)}M VND</span>
+          </div>
+        `;
+        document.getElementById("costRationale").innerHTML = cur.rationale;
+      }
+
+      document.querySelectorAll(".ms-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          costViewMode = b.dataset.cmode;
+          document.querySelectorAll(".ms-btn").forEach((x) => x.classList.toggle("active", x.dataset.cmode === costViewMode));
+          renderCosts();
+        });
+      });
+
+      renderCosts();
+
+      // TAB 2: Season 1 Break-Even & VAT Simulator
+      const FIXED_SEASON_COST = 359200000; // 319.2M direct + 40.0M fixed
+      const B2C_GROSS = 249000;
+      const B2C_FEE = 1626.2; // 80% VietQR (350) + 20% MoMo (1.9% * 249,000 = 4,731) + 400 e-invoice
+      const B2B_GROSS = 5500000;
+      const B2B_FEE = 750; // 350 VietQR + 400 e-invoice
+      const HCMC_CENTERS = 1915;
+
+      let vatRate = 8; // 8 or 10
+      const rngB2c = document.getElementById("rngB2c");
+      const rngB2b = document.getElementById("rngB2b");
+
+      function getUnitNets() {
+        const div = 1 + vatRate / 100;
+        const b2cNet = B2C_GROSS / div - B2C_FEE;
+        const b2bNet = B2B_GROSS / div - B2B_FEE;
+        return { b2cNet, b2bNet };
+      }
+
+      function updateSimulator() {
+        const passes = Number(rngB2c.value);
+        const packs = Number(rngB2b.value);
+        const { b2cNet, b2bNet } = getUnitNets();
+
+        const b2cRev = passes * b2cNet;
+        const b2bRev = packs * b2bNet;
+        const totalRev = b2cRev + b2bRev;
+        const profit = totalRev - FIXED_SEASON_COST;
+        const margin = totalRev > 0 ? (profit / totalRev) * 100 : 0;
+
+        const pureB2cBe = Math.ceil(FIXED_SEASON_COST / b2cNet);
+        const pureB2bBe = Math.ceil(FIXED_SEASON_COST / b2bNet);
+
+        document.getElementById("valB2c").textContent = `${passes.toLocaleString()} passes`;
+        document.getElementById("valB2b").textContent = `${packs.toLocaleString()} packs`;
+        document.getElementById("subB2cNet").textContent = `Net: ${Math.round(b2cNet).toLocaleString()} VND / pass (${vatRate}% VAT + 1,626 VND fee)`;
+        document.getElementById("subB2cRev").textContent = `${(b2cRev / 1e6).toFixed(1)}M VND`;
+        document.getElementById("subB2bNet").textContent = `Net: ${Math.round(b2bNet).toLocaleString()} VND / pack (110k VND/seat)`;
+        document.getElementById("subB2bRev").textContent = `${(b2bRev / 1e6).toFixed(1)}M VND`;
+
+        document.getElementById("outNetRev").textContent = `${(totalRev / 1e6).toFixed(1)}M VND`;
+        document.getElementById("outNetUsd").textContent = `~$${Math.round(totalRev / 25500).toLocaleString()} net of ${vatRate}% VAT & fees`;
+
+        const pCard = document.getElementById("profitCard");
+        const pBadge = document.getElementById("simStatusBadge");
+        const sign = profit >= 0 ? "+" : "";
+        document.getElementById("outProfit").textContent = `${sign}${(profit / 1e6).toFixed(1)}M VND`;
+        document.getElementById("outMargin").textContent = `${margin.toFixed(1)}% net margin`;
+
+        if (profit >= 0) {
+          pCard.className = "fin-card pos";
+          pBadge.className = "badge ok";
+          pBadge.textContent = `Profitable (+${margin.toFixed(1)}%)`;
+        } else {
+          pCard.className = "fin-card neg";
+          pBadge.className = "badge accent";
+          pBadge.textContent = `Shortfall (${(profit / 1e6).toFixed(1)}M)`;
+        }
+
+        document.getElementById("outBeSplit").textContent = `${pureB2cBe.toLocaleString()} / ${pureB2bBe}`;
+        document.getElementById("outBeNote").textContent = `Pure Passes or Packs @ ${vatRate}% VAT`;
+
+        const centerShare = (packs / HCMC_CENTERS) * 100;
+        document.getElementById("outShare").textContent = `${centerShare.toFixed(2)}%`;
+        document.getElementById("outSeats").textContent = `${(packs * 50).toLocaleString()} B2B seats • 1,915 HCMC centers`;
+
+        // Coverage bar scaled to max(500M, totalRev * 1.05)
+        const scaleMax = Math.max(500e6, totalRev * 1.05);
+        const wB2c = (b2cRev / scaleMax) * 100;
+        const wB2b = (b2bRev / scaleMax) * 100;
+        const markerLeft = (FIXED_SEASON_COST / scaleMax) * 100;
+        document.getElementById("barB2c").style.width = `${wB2c.toFixed(1)}%`;
+        document.getElementById("barB2b").style.width = `${wB2b.toFixed(1)}%`;
+        document.getElementById("beMarker").style.left = `${markerLeft.toFixed(1)}%`;
+
+        const covPct = (totalRev / FIXED_SEASON_COST) * 100;
+        const beLbl = document.getElementById("bePctLabel");
+        beLbl.textContent = `${covPct.toFixed(1)}% Covered`;
+        beLbl.style.color = covPct >= 100 ? "var(--ok)" : "var(--accent)";
+      }
+
+      document.querySelectorAll(".vat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vatRate = Number(btn.dataset.vat);
+          document.querySelectorAll(".vat-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.vat) === vatRate));
+          updateSimulator();
+        });
+      });
+
+      document.querySelectorAll(".pre-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pre-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          const { b2cNet, b2bNet } = getUnitNets();
+          const p = btn.dataset.preset;
+          if (p === "target") {
+            rngB2c.value = 1200;
+            rngB2b.value = 25;
+          } else if (p === "b2c") {
+            rngB2c.value = Math.ceil(FIXED_SEASON_COST / b2cNet);
+            rngB2b.value = 0;
+          } else if (p === "b2b") {
+            rngB2c.value = 0;
+            rngB2b.value = Math.ceil(FIXED_SEASON_COST / b2bNet);
+          }
+          updateSimulator();
+        });
+      });
+
+      rngB2c.addEventListener("input", () => {
+        document.querySelectorAll(".pre-btn").forEach((b) => b.classList.remove("active"));
+        updateSimulator();
+      });
+      rngB2b.addEventListener("input", () => {
+        document.querySelectorAll(".pre-btn").forEach((b) => b.classList.remove("active"));
+        updateSimulator();
+      });
+
+      updateSimulator();
+
+      // TAB 3: Pricing Ladder & GTM Channels
+      const ladderData = [
+        { name: "POPZINE Single Issue (4-CEFR)", vnd: 49000, label: "49k VND", pop: true },
+        { name: "Q&Me VN Manga Spend Cap", vnd: 50000, label: "≤50k / mo", pop: false },
+        { name: "Fahasa Graded Reader (Print)", vnd: 87000, label: "67k–107k", pop: false },
+        { name: "POPZINE B2B2C Seat (50-Pack)", vnd: 110000, label: "110k / seat", pop: true },
+        { name: "POPZINE Season Pass (6 Issues)", vnd: 249000, label: "249k / ssn", pop: true },
+        { name: "Monkey Junior (1 Year)", vnd: 499000, label: "499k / yr", pop: false },
+        { name: "ELSA Pro (6 Months)", vnd: 589000, label: "589k / 6m", pop: false },
+        { name: "Super Duolingo (1 Year)", vnd: 730000, label: "599k–860k", pop: false },
+        { name: "VSTEPUP Prep (90 Days)", vnd: 1080000, label: "960k–1.2M", pop: false },
+        { name: "PREP Online IELTS / Centers", vnd: 3000000, label: "1.5M–4.5M", pop: false }
+      ];
+
+      const ladderEl = document.getElementById("ladderList");
+      const maxLog = Math.log10(4500000);
+      const minLog = Math.log10(30000);
+
+      ladderData.forEach((item) => {
+        const pct = Math.max(8, ((Math.log10(item.vnd) - minLog) / (maxLog - minLog)) * 100);
+        const row = document.createElement("div");
+        row.className = "lad-row" + (item.pop ? " pop" : "");
+        row.innerHTML = `
+          <span class="lad-name" title="${item.name}">${item.name}</span>
+          <div class="lad-track"><div class="lad-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <span class="lad-price">${item.label}</span>
+        `;
+        ladderEl.appendChild(row);
+      });
+
+      const gtmChannels = [
+        {
+          id: "tiktok",
+          name: "1. TikTok",
+          stat: "93.9% Weekly",
+          role: "Top-of-Funnel Discovery",
+          body: "<strong>Short-Video Story Hooks:</strong> <strong>93.9%</strong> of Vietnamese internet users watch short video weekly, and <strong>34.2%</strong> of ages 16–24 (<strong>32.1%</strong> of ages 25–34) discover brands via social feeds. Publish 25–40s animated vertical panel hooks (<em>“The Toronto barista flips the screen to 22% tip—what do you say without sounding rude?”</em>) linking directly to zero-login Issue #1.",
+          metric: "Goal: Frictionless organic traffic into Free Issue #1 (0 VND, zero login wall)."
+        },
+        {
+          id: "fb",
+          name: "2. Facebook",
+          stat: "77.6M Reach",
+          role: "Organic Comic Sharing",
+          body: "<strong>Comic &amp; Community Hub:</strong> Reaches <strong>77.6M</strong> local ad identities and serves as the discovery hub for <strong>70.4% of Vietnamese comic/manga readers</strong> (Q&amp;Me). Seed 4-panel teaser carousels in IELTS/VSTEP self-study groups, Saigon young-professional forums, and parenting communities—highlighting the free weekend A4 printable activity sheet.",
+          metric: "Goal: High-share visual carousels + parental trust via the physical print artifact."
+        },
+        {
+          id: "zalo",
+          name: "3. Zalo OA / Mini App",
+          stat: "81.3M MAU",
+          role: "Retention, CRM & Codes",
+          body: "<strong>Native Local CRM:</strong> Reaches <strong>81.3M MAU</strong> (91.2% of internet users); education OAs grew <strong>139% in 2026 to 2,325 active channels</strong>. Under Zalo's <strong>June 1, 2026</strong> tariff, start on <strong>OA Growth (Gói Tăng trưởng: 2,500,000 VND/yr, 10% VAT incl.)</strong>—unlocking OpenAPI &amp; chatbots (500 msgs/mo; 55 VND/extra). Register under a formal Enterprise or Household Business KYB license (May 2026 policy) and keep Issue #1 login-free to pass Mini App review.",
+          metric: "Goal: Automated Season Drop alerts, VietQR links &amp; anonymous seat-code delivery."
+        },
+        {
+          id: "offline",
+          name: "4. HCMC Tabletop Nights",
+          stat: "1,915 Centers",
+          role: "Hybrid Proof & B2B Wedge",
+          body: "<strong>Grassroots Offline Speaking Bridge:</strong> Co-host biweekly POPZINE Tabletop Nights at established Saigon English clubs—<strong>Buddies Club</strong> (District 3, 30k VND entry), <strong>YuMeTalk</strong> (District 1, split Elementary/Intermediate rooms), <strong>ChitChat Saigon</strong> (Binh Thanh), and university clubs—using the folded A4 mini-zine as the conversation catalyst.",
+          metric: "Goal: Live usability playtesting + grassroots community + B2B2C proof for HCMC language centers."
+        }
+      ];
+
+      let activeGtm = "zalo";
+
+      function renderGtm() {
+        const grid = document.getElementById("gtmGrid");
+        grid.innerHTML = "";
+        gtmChannels.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gtm-btn" + (c.id === activeGtm ? " active" : "");
+          btn.innerHTML = `
+            <div class="gb-top"><span>${c.name}</span><span class="gb-stat">${c.stat}</span></div>
+            <div class="gb-role">${c.role}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activeGtm = c.id;
+            renderGtm();
+          });
+          grid.appendChild(btn);
+        });
+
+        const cur = gtmChannels.find((x) => x.id === activeGtm);
+        document.getElementById("gtmDetail").innerHTML = `
+          <div>${cur.body}</div>
+          <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--teal); font-weight:700; font-size:10.8px;">${cur.metric}</div>
+        `;
+      }
+
+      renderGtm();
+    })();
+  </script>
+</body>
+</html>

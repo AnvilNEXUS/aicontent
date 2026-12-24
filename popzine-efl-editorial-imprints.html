@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — One Engine, Four Editorial Imprints</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Be+Vietnam+Pro:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Lexend:wght@400;600;700&family=Patrick+Hand&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.11);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.11);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --bar-bg: #e7e1d7;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-ui: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --bar-bg: #272d3a;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    #panel-imprints.active { grid-template-columns: 0.92fr 1.08fr; }
+    #panel-wireframe.active { grid-template-columns: 0.85fr 1.15fr; }
+    #panel-evidence.active { grid-template-columns: 1.05fr 0.95fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* TAB 1: Imprint Cards */
+    .imprint-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .imprint-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .imprint-btn:hover { border-color: var(--text-muted); }
+
+    .imprint-btn.active {
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .imp-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .imp-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .imp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .imp-cefr {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .imp-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Read Time Comparator */
+    .read-bar-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .read-bar-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .rt-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 78px;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      font-size: 10.5px;
+    }
+
+    .rt-track {
+      height: 9px;
+      background: var(--bar-bg);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .rt-core { height: 100%; }
+    .rt-ext { height: 100%; opacity: 0.45; }
+
+    /* Right Specimen & Detail Panel */
+    .specimen-box {
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .spec-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .spec-headline {
+      font-size: 20px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .spec-bubble {
+      background: var(--surface);
+      border: 1.5px solid var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 14px;
+      line-height: 1.38;
+      margin-bottom: 6px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .spec-vn-gloss {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .spec-cell {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.2px;
+      line-height: 1.38;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .spec-cell-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .license-strip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      font-size: 11px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    /* TAB 2: Phone Wireframe Inspector */
+    .wire-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .phone-frame {
+      width: 242px;
+      height: 422px;
+      border-radius: 24px;
+      border: 4px solid var(--text);
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+
+    .phone-notch {
+      width: 78px;
+      height: 13px;
+      background: var(--text);
+      border-radius: 0 0 10px 10px;
+      margin: 0 auto 4px;
+    }
+
+    .phone-viewport {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 17px);
+      overflow: hidden;
+      padding: 4px 0;
+    }
+
+    .safe-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      background: rgba(194, 65, 12, 0.18);
+      border-color: var(--accent);
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.2s;
+    }
+
+    .safe-guide.left { left: 0; border-right: 1px dashed var(--accent); }
+    .safe-guide.right { right: 0; border-left: 1px dashed var(--accent); }
+    .safe-guide.hidden { opacity: 0; }
+
+    .safe-tag {
+      position: absolute;
+      top: 6px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--accent);
+      writing-mode: vertical-rl;
+    }
+
+    .p-panel {
+      margin: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      padding: 6px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sky-zone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 52%;
+      background: rgba(15, 118, 110, 0.14);
+      border-bottom: 1px dashed var(--teal);
+      z-index: 1;
+      transition: opacity 0.2s;
+    }
+
+    .sky-zone.hidden { opacity: 0; }
+
+    .sky-lbl {
+      position: absolute;
+      right: 6px;
+      bottom: 2px;
+      font-size: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .p-bubble {
+      position: relative;
+      z-index: 3;
+      background: var(--surface);
+      border: 1.5px solid var(--text);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 9.5px;
+      line-height: 1.28;
+      max-width: 174px;
+      margin: 0 auto 4px;
+      color: var(--text);
+    }
+
+    .p-bubble.overflow-warn {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .tail-indicator {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      margin-top: -4px;
+      margin-bottom: 2px;
+    }
+
+    .tail-svg { width: 70px; height: 14px; overflow: visible; }
+
+    .p-art-band {
+      position: relative;
+      z-index: 2;
+      height: 46px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, var(--surface-alt), var(--bar-bg));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .p-gutter {
+      margin: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--teal);
+      border-left: 2px dotted var(--teal);
+      border-right: 2px dotted var(--teal);
+      background: var(--teal-soft);
+      transition: height 0.25s ease;
+    }
+
+    .wire-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .ctrl-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .ctrl-pill.on {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .rule-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+
+    .rule-item strong { color: var(--accent); }
+
+    /* TAB 3: Empirical Foundation */
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .ev-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ev-card:hover, .ev-card.selected { border-color: var(--accent); }
+
+    .ev-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1.15;
+    }
+
+    .ev-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin: 3px 0;
+    }
+
+    .ev-src {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .caveat-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+
+    .theory-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .theory-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.3px;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .theory-card h3 {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .pattern-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--teal);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      #panel-imprints.active,
+      #panel-wireframe.active,
+      #panel-evidence.active { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 2 • Product Philosophy &amp; Editorial System</div>
+        <h1 class="title">One Engine, Four Editorial Imprints &amp; Mobile Lettering Discipline</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Editorial System Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="imprints">1. Four Imprints &amp; Live VN Typography</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="wireframe">2. 390×844 Mobile Pacing Inspector</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="evidence">3. Empirical SLA &amp; Theory Basis</button>
+      </div>
+      <span class="tab-hint">One CODE-V engine + 5 archetypes • Zero baked text</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: IMPRINTS STUDIO -->
+      <section class="tab-panel active" id="panel-imprints" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Select Editorial Imprint</h2>
+            <span class="badge">Shared CODE-V Shell</span>
+          </div>
+          <div class="imprint-stack" id="imprintList"></div>
+          <div class="read-bar-wrap">
+            <div class="read-bar-title">
+              <span>Target Core Read (+ Studio Ext.)</span>
+              <span>Solid = Core • Faded = Ext.</span>
+            </div>
+            <div id="readTimeBars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="detailTitle">Folio — Editorial DNA &amp; Live Specimen</h2>
+            <span class="badge" id="detailCompression">AVIF Primary + WebP</span>
+          </div>
+
+          <div class="specimen-box" id="specimenBox">
+            <div class="spec-eyebrow">
+              <span id="specFontTag">Fraunces + Atkinson Hyperlegible Next</span>
+              <span id="specCeferTag" style="font-family:var(--font-mono);">A2–B2</span>
+            </div>
+            <div class="spec-headline" id="specHeadline">The 22% Screen — Tipping Without Guilt</div>
+            <div class="spec-bubble" id="specBubble">“Wait — I ordered at the counter. Do people still leave a tip for takeaway coffee here?”</div>
+            <div class="spec-vn-gloss">
+              <span id="specVnSample"><strong>VN Diacritic QA:</strong> Quầy gọi món • Tiếng Việt chuẩn dấu (ắ, ệ, ữ, ợ)</span>
+              <span id="specMoet" style="font-family:var(--font-mono); font-weight:700;">Dignified A2 adult wedge</span>
+            </div>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <div class="spec-cell-lbl">Visual Grammar &amp; Compression</div>
+              <div id="specVisual"></div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-cell-lbl">SIL OFL Font &amp; VN Glyph Plan</div>
+              <div id="specFonts"></div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-cell-lbl">Signature Story Stakes &amp; Pacing</div>
+              <div id="specStakes"></div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-cell-lbl">Audience &amp; MOET Alignment</div>
+              <div id="specAudience"></div>
+            </div>
+          </div>
+
+          <div class="license-strip">
+            <strong>Zero-Risk SIL OFL 1.1 Licensing (Fontsource WOFF2):</strong> Avoids commercial comic foundries like Blambot—whose free indie clause excludes interactive apps &amp; EdTech (requiring <strong>$40/family webfont</strong> or <strong>$300/family app-embedding</strong> licenses) and frequently omits stacked Vietnamese diacritics.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 390x844 MOBILE WIREFRAME INSPECTOR -->
+      <section class="tab-panel" id="panel-wireframe" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">390 × 844 CSS px Mobile Viewport</h2>
+            <span class="badge" id="wireStatus">B2 Safe (22w)</span>
+          </div>
+          <div class="wire-stage">
+            <div class="phone-frame" aria-label="Scaled 390 by 844 pixel mobile webtoon layout wireframe">
+              <div class="phone-notch"></div>
+              <div class="phone-viewport">
+                <div class="safe-guide left" id="safeLeft"><span class="safe-tag" style="left:4px;">40px SAFE</span></div>
+                <div class="safe-guide right" id="safeRight"><span class="safe-tag" style="right:4px;">40px SAFE</span></div>
+
+                <!-- Panel 1 -->
+                <div class="p-panel" style="height:158px;">
+                  <div class="sky-zone" id="sky1"><span class="sky-lbl">SKY ZONE (B2 PRE-TESTED)</span></div>
+                  <div>
+                    <div class="p-bubble" id="wireBubble1">Preset tip screens shifted tipping from rewarding service to subsidizing wages.</div>
+                    <div class="tail-indicator" id="tailWrap">
+                      <svg class="tail-svg" viewBox="0 0 70 14">
+                        <polygon points="30,0 40,0 24,13" fill="var(--surface)" stroke="var(--text)" stroke-width="1.4" />
+                        <line x1="24" y1="13" x2="46" y2="13" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 2" id="tailRule" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="p-art-band">
+                    <span>PANEL 1 (800px slice)</span>
+                    <span>Art-Only Raster</span>
+                  </div>
+                </div>
+
+                <!-- Dynamic Gutter -->
+                <div class="p-gutter" id="wireGutter" style="height:34px;">
+                  <span id="gutterLabel">SAME-SCENE GUTTER: ≥200px (at 800px width)</span>
+                </div>
+
+                <!-- Panel 2 -->
+                <div class="p-panel" style="height:142px;">
+                  <div class="sky-zone" id="sky2"><span class="sky-lbl">NO FACE OVERLAP</span></div>
+                  <div class="p-bubble" id="wireBubble2" style="max-width:155px;">Mixed-case ≥16px lettering • 8–12px padding</div>
+                  <div class="p-art-band">
+                    <span>PANEL 2 (≤2 visible)</span>
+                    <span>Cut in Gutter Only</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:10.5px; color:var(--text-muted); text-align:center;">
+              2× Illustrator Canvas: <strong>1600 px</strong> → Mobile Export: <strong>800 px × ≤1280 px</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Webtoon-Grade Mobile &amp; Spread Lettering Standards</h2>
+            <span class="badge">Toggle Overlays Live</span>
+          </div>
+          <div class="wire-controls">
+            <div class="toggle-grid">
+              <button class="ctrl-pill on" id="btnSafe" type="button"><span>≥40px Side Safe Margins</span><span>ON</span></button>
+              <button class="ctrl-pill on" id="btnSky" type="button"><span>B2 Sky-Zone Overlay</span><span>ON</span></button>
+              <button class="ctrl-pill" id="btnGutter" type="button"><span>Gutter: Same-Scene (200px)</span><span>SWAP</span></button>
+              <button class="ctrl-pill" id="btnStress" type="button"><span>Copy: B2 Cap (18–25w)</span><span>TEST 35w</span></button>
+            </div>
+
+            <div class="rule-list">
+              <div class="rule-item">
+                <strong>1. Art-Only Canvas &amp; Slicing:</strong> Work at 2× width (<strong>1600 px</strong>) with <strong>zero baked dialogue</strong>. Slice mobile exports at <strong>800 px × ≤1280 px</strong> strictly inside negative-space gutters so faces and action lines never bisect across files.
+              </div>
+              <div class="rule-item">
+                <strong>2. Vertical Scroll Pacing:</strong> Show <strong>≤2 panels simultaneously</strong> on a 390×844 CSS px viewport; enforce <strong>≥200 px</strong> vertical gutter (at 800 px canvas width) for same-scene beats and <strong>600–1000 px</strong> (optionally color-graded) for scene/time transitions.
+              </div>
+              <div class="rule-item">
+                <strong>3. Speech-Bubble Economy &amp; Legibility:</strong> Cap at <strong>≤3 bubbles/panel</strong> and <strong>18–25 words max</strong> at B2 (tighter than print's 35-word limit). Stack top-to-bottom along a downward eye line; enforce <strong>≥40 px side margins</strong>, <strong>≥16 px body</strong>, <strong>8–12 px padding</strong>, and <strong>mixed-case lettering</strong> to preserve EFL word-shape cues.
+              </div>
+              <div class="rule-item">
+                <strong>4. Tail Anchoring &amp; Sky Zones:</strong> Anchor live SVG tails from the bottom third of bubbles pointing directly to the speaker's mouth (traveling <strong>≤1/3 of panel width</strong>), pre-testing open sky zones against full B2 copy before final inking.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EMPIRICAL SLA FOUNDATION -->
+      <section class="tab-panel" id="panel-evidence" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Empirical EFL Digital-Comic Evidence Base</h2>
+            <span class="badge">2022–2026 Research</span>
+          </div>
+          <div class="ev-grid" id="evidenceGrid"></div>
+          <div class="caveat-box" id="evidenceInspector">
+            <strong>Design Guardrail From Research Caveats:</strong> A 9-study EFL content analysis notes <strong>77.8%</strong> rely on short-term pre/post designs and omit comic authoring methods, while L2 pragmatics audits show commercial graphic novels over-rely on <em>"sorry"</em>. POPZINE fixes both via explicit CODE-V retrieval/transfer and diversified speech-act templates.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Why Playable Visual Essays Outperform Disguised Worksheets</h2>
+            <span class="badge">Narrative + Interactive Theory</span>
+          </div>
+          <div class="theory-stack">
+            <div class="theory-card">
+              <h3>Multiplicative Comics — Nick Sousanis (Unflattening)</h3>
+              <p>Traditional textbook art is merely <strong>additive</strong> (meaning survives if you delete the drawing). True comics are <strong>multiplicative</strong>: text unfolds linearly while illustrations operate spatially and rhizomatically, compelling learners to actively co-construct closure across every panel gutter.</p>
+            </div>
+            <div class="theory-card">
+              <h3>Explorable Explanations — Bret Victor &amp; Nicky Case</h3>
+              <p>POPZINE extends comic gutter-closure into <em>"an environment to think in"</em>—readers manipulate assumptions, test predictions inside live story stakes, and rehearse authentic cross-cultural pragmatics instead of completing passive trailing quizzes.</p>
+              <div class="pattern-chips">
+                <span class="chip">Place Your Bets (Predict)</span>
+                <span class="chip">Puzzle It Out (Diagnose)</span>
+                <span class="chip">Role Play (Rehearse Speech Acts)</span>
+              </div>
+            </div>
+            <div class="theory-card" style="flex:0.75; border-color:var(--teal); background:var(--teal-soft);">
+              <h3 style="color:var(--teal);">2026 Systematic Reviews Consensus</h3>
+              <p>PRISMA 2020 syntheses in the <em>Journal of English Language and Education</em> and <em>EDU RESEARCH</em> confirm digital comics consistently lift reading comprehension, lower reading anxiety, and raise motivation vs. text-only materials—while dialogic reading measurably expands L2 emotional vocabulary.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: PRISMA 2020 EFL Reviews (2026), Wijaya (2025), Sousanis, Victor/Case, Fontsource SIL OFL 1.1, Blambot Licensing, Webtoon Production Standards.</span>
+      <span>POPZINE Blueprint • Component 2/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme Control
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // Imprint Data (Verbatim from Section 2 Table)
+      const imprints = [
+        {
+          id: "spark",
+          name: "Spark",
+          color: "var(--teal)",
+          soft: "var(--teal-soft)",
+          audience: "Almost-teen (~10–12)",
+          cefr: "Pre-A1–A2",
+          moet: "MOET Draft Pre-L1 to L2",
+          compressionBadge: "WebP Lossless/Lossy",
+          visual: "Isometric scenes, tactile cutaways, crisp flat icons, tap-to-inspect objects. WebP lossless/lossy (smaller than AVIF on flat vector-like art).",
+          fonts: "Display/Bubbles: Patrick Hand (warm hand-lettered, native 134 VN glyphs) + UI/Gloss: Lexend (perceptual spacing, native VN glyphs).",
+          stakes: "Everyday mechanics, mini-mysteries, school inventions, global kid life • High tap density, brisk bursts.",
+          coreMin: 10,
+          extMin: 3,
+          readLabel: "7–10m + 3m",
+          headlineFont: "'Patrick Hand', cursive, sans-serif",
+          bubbleFont: "'Lexend', sans-serif",
+          fontTag: "Patrick Hand + Lexend (SIL OFL)",
+          headline: "Why Do Airports Curve Their Walkways?",
+          bubble: "Tap the hidden sign! How many steps does this shiny corridor save—or hide?",
+          vnSample: "Biển chỉ dẫn • Khám phá sân bay quốc tế (ắ, ệ, ữ, ợ)"
+        },
+        {
+          id: "pulse",
+          name: "Pulse",
+          color: "var(--rose)",
+          soft: "var(--rose-soft)",
+          audience: "Teen & High School (13–18)",
+          cefr: "A2–B1",
+          moet: "MOET L2–L3 / Grad Exam",
+          compressionBadge: "AVIF Primary + WebP",
+          visual: "Risograph indie zine energy, 2–3 bold spot colors, expressive character panels. AVIF primary (preserves grain cleanly) + WebP fallback.",
+          fonts: "Display: Space Grotesk (indie geometry, Latin Vietnamese) + Bubbles/UI: Be Vietnam Pro (purpose-built VN Neo-Grotesk).",
+          stakes: "Peer friction, street/music/gaming culture, digital life, social media traps • Energetic webtoon scroll rhythm.",
+          coreMin: 12,
+          extMin: 4,
+          readLabel: "10–12m + 4m",
+          headlineFont: "'Space Grotesk', sans-serif",
+          bubbleFont: "'Be Vietnam Pro', sans-serif",
+          fontTag: "Space Grotesk + Be Vietnam Pro (SIL OFL)",
+          headline: "5-Star Hype or Paid Bot Swarm?",
+          bubble: "Whoa—400 glowing reviews dropped in two hours. Check the phrasing before you buy!",
+          vnSample: "Đánh giá ảo • Kiểm chứng thông tin mạng (ắ, ệ, ữ, ợ)"
+        },
+        {
+          id: "vector",
+          name: "Vector",
+          color: "var(--indigo)",
+          soft: "var(--indigo-soft)",
+          audience: "University & Young Adult (18–26)",
+          cefr: "B1–B2",
+          moet: "VSTEP L3–L4 / IELTS 5.5–6.5",
+          compressionBadge: "AVIF + Inline SVG Data",
+          visual: "Editorial magazine spreads, hybrid infographic-comic panels, sharp grid discipline. AVIF + inline SVG data cards.",
+          fonts: "Headlines: Fraunces (variable optical editorial serif, VN supported) + Bubbles/Data: Be Vietnam Pro.",
+          stakes: "Career starts, rent/budgeting, remote-team friction, media/AI literacy, ethics • Analytical pacing.",
+          coreMin: 15,
+          extMin: 5,
+          readLabel: "12–15m + 5m",
+          headlineFont: "'Fraunces', Georgia, serif",
+          bubbleFont: "'Be Vietnam Pro', sans-serif",
+          fontTag: "Fraunces + Be Vietnam Pro (SIL OFL)",
+          headline: "Pushing Back on a Friday Slack Deadline",
+          bubble: "I’m glad to prioritize the deck, though shifting scope means Tuesday is far more realistic.",
+          vnSample: "Thương lượng tiến độ • Giao tiếp nhóm toàn cầu (ắ, ệ, ữ, ợ)"
+        },
+        {
+          id: "folio",
+          name: "Folio",
+          color: "var(--accent)",
+          soft: "var(--accent-soft)",
+          audience: "Adult & Lifelong Learner (25–50+)",
+          cefr: "A2–B2",
+          moet: "Dignified A2 Adult Wedge",
+          compressionBadge: "AVIF Primary + WebP",
+          visual: "European ligne claire or calm ink-and-wash spreads, generous whitespace, observant framing. AVIF primary + WebP fallback.",
+          fonts: "Headlines: Fraunces (soft serif) + Bubbles: Atkinson Hyperlegible Next (v2.001 legibility sans; pair Be Vietnam Pro for VN glosses if glyph QA flags stacked marks).",
+          stakes: "Travel etiquette, negotiation, food/design/urban culture, unwritten global norms • Unhurried essay rhythm.",
+          coreMin: 15,
+          extMin: 5,
+          readLabel: "10–15m + 5m",
+          headlineFont: "'Fraunces', Georgia, serif",
+          bubbleFont: "'Atkinson Hyperlegible Next', 'Be Vietnam Pro', sans-serif",
+          fontTag: "Fraunces + Atkinson Hyperlegible Next (SIL OFL)",
+          headline: "The 22% Screen — Tipping Without Guilt",
+          bubble: "Wait — I ordered at the counter. Do people still leave a tip for takeaway coffee here?",
+          vnSample: "Quầy gọi món • Quy tắc ngầm văn hóa quốc tế (ắ, ệ, ữ, ợ)"
+        }
+      ];
+
+      let activeImprint = "folio";
+      const imprintList = document.getElementById("imprintList");
+      const readTimeBars = document.getElementById("readTimeBars");
+
+      function renderImprints() {
+        imprintList.innerHTML = "";
+        readTimeBars.innerHTML = "";
+
+        imprints.forEach((imp) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "imprint-btn" + (imp.id === activeImprint ? " active" : "");
+          if (imp.id === activeImprint) {
+            btn.style.borderColor = imp.color;
+          }
+          btn.innerHTML = `
+            <div class="imp-row-top">
+              <span class="imp-name"><i class="imp-dot" style="background:${imp.color};"></i>${imp.name}</span>
+              <span class="imp-cefr">${imp.cefr}</span>
+            </div>
+            <div class="imp-meta">
+              <span>${imp.audience}</span>
+              <span>${imp.compressionBadge}</span>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            activeImprint = imp.id;
+            renderImprints();
+            renderSpecimen(imp);
+          });
+          imprintList.appendChild(btn);
+
+          const totalMax = 20;
+          const corePct = ((imp.coreMin / totalMax) * 100).toFixed(1);
+          const extPct = ((imp.extMin / totalMax) * 100).toFixed(1);
+          const rt = document.createElement("div");
+          rt.className = "rt-row";
+          rt.innerHTML = `
+            <span style="font-weight:${imp.id === activeImprint ? 800 : 600}; color:${imp.id === activeImprint ? imp.color : 'var(--text-muted)'};">${imp.name}</span>
+            <div class="rt-track">
+              <div class="rt-core" style="width:${corePct}%; background:${imp.color};"></div>
+              <div class="rt-ext" style="width:${extPct}%; background:${imp.color};"></div>
+            </div>
+            <span style="font-family:var(--font-mono); text-align:right; color:var(--text-muted);">${imp.readLabel}</span>
+          `;
+          readTimeBars.appendChild(rt);
+        });
+      }
+
+      function renderSpecimen(imp) {
+        document.getElementById("detailTitle").textContent = `${imp.name} — Editorial DNA & Live Specimen`;
+        document.getElementById("detailCompression").textContent = imp.compressionBadge;
+        const box = document.getElementById("specimenBox");
+        box.style.background = imp.soft;
+        box.style.borderColor = imp.color;
+
+        document.getElementById("specFontTag").textContent = imp.fontTag;
+        document.getElementById("specCeferTag").textContent = imp.cefr;
+        const hl = document.getElementById("specHeadline");
+        hl.textContent = imp.headline;
+        hl.style.fontFamily = imp.headlineFont;
+
+        const bub = document.getElementById("specBubble");
+        bub.textContent = `“${imp.bubble}”`;
+        bub.style.fontFamily = imp.bubbleFont;
+
+        document.getElementById("specVnSample").innerHTML = `<strong>VN Diacritic QA:</strong> ${imp.vnSample}`;
+        document.getElementById("specMoet").textContent = imp.moet;
+
+        document.getElementById("specVisual").textContent = imp.visual;
+        document.getElementById("specFonts").textContent = imp.fonts;
+        document.getElementById("specStakes").textContent = imp.stakes;
+        document.getElementById("specAudience").textContent = `${imp.audience} • ${imp.cefr} (${imp.moet}). Target read: ${imp.readLabel}.`;
+      }
+
+      renderImprints();
+      renderSpecimen(imprints.find((i) => i.id === activeImprint));
+
+      // TAB 2: Wireframe Interactive Controls
+      let safeOn = true;
+      let skyOn = true;
+      let transitionGutter = false;
+      let stress35 = false;
+
+      const btnSafe = document.getElementById("btnSafe");
+      const btnSky = document.getElementById("btnSky");
+      const btnGutter = document.getElementById("btnGutter");
+      const btnStress = document.getElementById("btnStress");
+
+      btnSafe.addEventListener("click", () => {
+        safeOn = !safeOn;
+        btnSafe.classList.toggle("on", safeOn);
+        btnSafe.lastElementChild.textContent = safeOn ? "ON" : "OFF";
+        document.getElementById("safeLeft").classList.toggle("hidden", !safeOn);
+        document.getElementById("safeRight").classList.toggle("hidden", !safeOn);
+      });
+
+      btnSky.addEventListener("click", () => {
+        skyOn = !skyOn;
+        btnSky.classList.toggle("on", skyOn);
+        btnSky.lastElementChild.textContent = skyOn ? "ON" : "OFF";
+        document.getElementById("sky1").classList.toggle("hidden", !skyOn);
+        document.getElementById("sky2").classList.toggle("hidden", !skyOn);
+      });
+
+      btnGutter.addEventListener("click", () => {
+        transitionGutter = !transitionGutter;
+        btnGutter.classList.toggle("on", transitionGutter);
+        const gutter = document.getElementById("wireGutter");
+        const lbl = document.getElementById("gutterLabel");
+        if (transitionGutter) {
+          gutter.style.height = "68px";
+          lbl.textContent = "SCENE / TIME TRANSITION: 600–1000px";
+          btnGutter.firstElementChild.textContent = "Gutter: Transition (600–1000px)";
+        } else {
+          gutter.style.height = "34px";
+          lbl.textContent = "SAME-SCENE GUTTER: ≥200px (at 800px width)";
+          btnGutter.firstElementChild.textContent = "Gutter: Same-Scene (200px)";
+        }
+      });
+
+      btnStress.addEventListener("click", () => {
+        stress35 = !stress35;
+        btnStress.classList.toggle("on", stress35);
+        const b1 = document.getElementById("wireBubble1");
+        const status = document.getElementById("wireStatus");
+        if (stress35) {
+          b1.classList.add("overflow-warn");
+          b1.textContent = "Traditional 35-word print comic bubbles cram way too much dense text into a 390px smartphone viewport, forcing tiny fonts or covering character faces and crucial visual clues inside your illustrated panel art.";
+          btnStress.firstElementChild.textContent = "Copy: Print 35w (OVERFLOW)";
+          status.textContent = "Art Collision Risk!";
+        } else {
+          b1.classList.remove("overflow-warn");
+          b1.textContent = "Preset tip screens shifted tipping from rewarding service to subsidizing wages.";
+          btnStress.firstElementChild.textContent = "Copy: B2 Cap (18–25w)";
+          status.textContent = "B2 Safe (22w)";
+        }
+      });
+
+      // TAB 3: Empirical Evidence Cards
+      const evData = [
+        {
+          num: "0.8017",
+          lbl: "Elementary EFL Reading N-Gain",
+          src: "Wijaya (2025) via 2026 PRISMA Review",
+          detail: "<strong>High Short-Term Reading Lift (0.8017 N-Gain):</strong> Highlights strong comprehension gains when visual narratives scaffold early-stage EFL readers—directly supporting POPZINE's Spark &amp; A1–A2 lanes."
+        },
+        {
+          num: "+24.76 pts",
+          lbl: "Mean TOEFL Pre/Post Gain",
+          src: "9-Study Content Analysis (t=5.497, p<0.05)",
+          detail: "<strong>Statistically Significant Gains (+24.76 pts):</strong> Caveat: <strong>77.8%</strong> of reviewed trials used short-term pre/post designs and omitted authoring workflows—why POPZINE builds in Beat 6 delayed transfer &amp; transparent Zod schemas."
+        },
+        {
+          num: "4.21 / 5",
+          lbl: "Visual Comprehension Rating",
+          src: "Graphic-Novel Trial (42.4% Word Guessing)",
+          detail: "<strong>Contextual Lexical Support:</strong> Learners rated illustrations <strong>4.21/5</strong> for aiding comprehension, and <strong>42.4%</strong> credited visuals for guessing unknown vocabulary—reinforcing Dual-Dial's 95%–98% coverage target."
+        },
+        {
+          num: "6–8 vs. ≤2",
+          lbl: "Pragmatic Speech-Act Categories",
+          src: "L2 Graphic Novels vs. 22 Picturebooks",
+          detail: "<strong>Richer Speech-Act Variety:</strong> L2 graphic novels span 6–8 categories (requests, gratitude, leave-taking, apologies), whereas half of 22 picturebooks had ≤2. POPZINE corrects commercial comics' over-reliance on <em>'sorry'</em> via Beat 5 tone sliders."
+        }
+      ];
+
+      const evGrid = document.getElementById("evidenceGrid");
+      const evInspector = document.getElementById("evidenceInspector");
+
+      evData.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "ev-card" + (idx === 1 ? " selected" : "");
+        card.innerHTML = `
+          <div>
+            <div class="ev-num">${item.num}</div>
+            <div class="ev-lbl">${item.lbl}</div>
+          </div>
+          <div class="ev-src">${item.src}</div>
+        `;
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".ev-card").forEach((c) => c.classList.remove("selected"));
+          card.classList.add("selected");
+          evInspector.innerHTML = item.detail;
+        });
+        evGrid.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>

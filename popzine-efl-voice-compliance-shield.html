@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — ZERO-LMS Voice Pipeline &amp; Vietnam 2026 Regulatory Shield</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --bar-bg: #e7e1d7;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
+      --bar-bg: #272d3a;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    #panel-voice.active { grid-template-columns: 1.02fr 0.98fr; }
+    #panel-legal.active { grid-template-columns: 0.78fr 1.22fr; }
+    #panel-pwa.active { grid-template-columns: 1.08fr 0.92fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--rose-soft); color: var(--rose); }
+    .badge.teal { background: var(--teal-soft); color: var(--teal); }
+
+    /* TAB 1: Voice Pipeline Tiers */
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .tier-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .tier-btn:hover { border-color: var(--text-muted); }
+
+    .tier-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .tb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tb-name {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .tb-cost {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .tb-cost.paid {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .tb-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .tb-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .mini-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .mini-tag.shield { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+    .mini-tag.alert { border-color: var(--rose); color: var(--rose); background: var(--rose-soft); }
+
+    .detail-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--teal);
+      font-size: 11.2px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    /* Tier 3 Interactive Cost & Compliance Simulator */
+    .sim-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .sim-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sim-lbl-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.2px;
+      font-weight: 700;
+    }
+
+    .sim-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    input[type="range"].sim-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .rate-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .rt-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .rt-btn.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .out-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .out-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+
+    .oc-lbl {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .oc-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-top: 2px;
+    }
+
+    .oc-sub {
+      font-size: 9.8px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .trigger-banner {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 10.8px;
+      line-height: 1.38;
+      border: 1px solid var(--rose);
+      background: var(--rose-soft);
+      color: var(--text);
+    }
+
+    .trigger-banner.safe {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .codec-strip {
+      margin-top: auto;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    /* TAB 2: Vietnam 2026 Regulatory Shield */
+    .law-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .law-btn {
+      text-align: left;
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .law-btn:hover { border-color: var(--text-muted); }
+
+    .law-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .lb-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .lb-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .lb-date {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .lb-fine {
+      align-self: flex-start;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .moat-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .law-panel {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 9px 11px;
+      font-size: 11.4px;
+      line-height: 1.42;
+    }
+
+    .law-panel.risk {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .law-panel.shield {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      flex: 1;
+    }
+
+    .lp-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .law-panel.risk .lp-lbl { color: var(--rose); }
+    .law-panel.shield .lp-lbl { color: var(--teal); }
+
+    .fine-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .fine-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* TAB 3: iOS 7-Day Eviction Checklist & ZERO-LMS Stack */
+    .check-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .cp-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .cp-fill {
+      height: 100%;
+      background: var(--ok);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .cp-pct {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .chk-row:hover { border-color: var(--teal); }
+
+    .chk-row.checked {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .chk-box {
+      flex-shrink: 0;
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 1px;
+      background: var(--surface);
+      color: transparent;
+    }
+
+    .chk-row.checked .chk-box {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .chk-body {
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .chk-body strong { display: block; font-size: 11.5px; margin-bottom: 1px; }
+
+    /* Right Column Stack Telemetry */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .bench-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .bc-v {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    .bc-l {
+      font-size: 10.2px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .css-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .css-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 10.9px;
+      line-height: 1.36;
+    }
+
+    .css-item strong { color: var(--accent); }
+
+    .evict-warn {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      font-size: 10.6px;
+      line-height: 1.36;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      #panel-voice.active,
+      #panel-legal.active,
+      #panel-pwa.active { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 6 • Technical Architecture, Mobile Voice &amp; Vietnam Regulatory Shield</div>
+        <h1 class="title">ZERO-LMS Local-First Voice Pipeline, 2026 Compliance Moat &amp; iOS PWA Resilience</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Technical and Regulatory Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="voice">1. 3-Tier Voice Pipeline &amp; Cost Estimator</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="legal">2. Vietnam 2026 Regulatory Shield</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pwa">3. ZERO-LMS Stack &amp; iOS 7-Day Defense</button>
+      </div>
+      <span class="tab-hint">Astro 6+ / Svelte 5 • 99 Lighthouse • Zero Student PII on Servers</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: 3-TIER VOICE PIPELINE + TIER 3 ESTIMATOR -->
+      <section class="tab-panel active" id="panel-voice" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Three-Tier Progressive Speech Pipeline</h2>
+            <span class="badge ok">Click Tier to Inspect</span>
+          </div>
+          <div class="tier-list" id="tierList"></div>
+          <div class="detail-box" id="tierDetailBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Tier 3 Azure Speech Cost &amp; PDPL Trigger Simulator</h2>
+            <span class="badge">Simulation Controls</span>
+          </div>
+
+          <div class="sim-box">
+            <div style="font-size:10.8px; color:var(--text-muted); line-height:1.35;">
+              <strong>Source Baseline:</strong> Real-time Standard STT (<strong>$1.00/hr</strong>) + Pronunciation Assessment prosody add-on (<strong>$0.30/hr</strong> PAYG = <strong>$1.30/hr</strong> or ~$0.022/min; commitment tier add-on drops to <strong>$0.24/hr</strong>). Modeled FX: 25,500 VND/USD.
+            </div>
+
+            <div class="rate-toggle" role="group" aria-label="Select Azure Pricing Tier">
+              <button type="button" class="rt-btn active" id="ratePayg">Pay-As-You-Go ($1.30/hr)</button>
+              <button type="button" class="rt-btn" id="rateCommit">Commitment Add-On ($1.24/hr)</button>
+            </div>
+
+            <div class="sim-row">
+              <div class="sim-lbl-line">
+                <span>Opt-In Tier 3 Active Learners</span>
+                <span class="sim-val" id="valLearners">250 learners</span>
+              </div>
+              <input type="range" class="sim-range" id="rngLearners" min="0" max="2000" step="50" value="250" aria-label="Opt-In Tier 3 Active Learners" />
+            </div>
+
+            <div class="sim-row">
+              <div class="sim-lbl-line">
+                <span>Scored Speaking Minutes / Learner / Month</span>
+                <span class="sim-val" id="valMins">4 min/mo</span>
+              </div>
+              <input type="range" class="sim-range" id="rngMins" min="0" max="20" step="1" value="4" aria-label="Scored speaking minutes per learner per month" />
+            </div>
+
+            <div class="out-grid">
+              <div class="out-card">
+                <div class="oc-lbl">Monthly Cloud API Cost</div>
+                <div class="oc-val" id="outCostUsd">$21.67</div>
+                <div class="oc-sub" id="outCostVnd">~552,500 VND/mo</div>
+              </div>
+              <div class="out-card">
+                <div class="oc-lbl">Cost / Active Learner / Mo</div>
+                <div class="oc-val" id="outPerLearner" style="color:var(--accent);">$0.087</div>
+                <div class="oc-sub" id="outHours">16.7 total audio hrs/mo</div>
+              </div>
+            </div>
+
+            <div class="trigger-banner" id="pdplTrigger"></div>
+
+            <div class="codec-strip">
+              <strong>Cross-Browser Codec Guard:</strong> Probe <code>MediaRecorder.isTypeSupported()</code> dynamically (Android Chrome: <code>audio/webm;codecs=opus</code>; iOS Safari: <code>audio/mp4;codecs=mp4a.40.2</code>) + call <code>audioContext.resume()</code> inside tap gesture.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VIETNAM 2026 REGULATORY SHIELD -->
+      <section class="tab-panel" id="panel-legal" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Vietnam 2026 Statutory Regime</h2>
+            <span class="badge warn">Select Law</span>
+          </div>
+          <div class="law-stack" id="lawStack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="lawDetailTitle">Personal Data Protection Law (Law No. 91/2025/QH15)</h2>
+            <span class="badge teal" id="lawDateBadge">Effective Jan 1, 2026</span>
+          </div>
+
+          <div class="moat-grid">
+            <div class="law-panel">
+              <div class="lp-lbl"><span>Key Binding Obligations &amp; Statutory Penalties</span></div>
+              <div id="lawObligations"></div>
+              <div class="fine-chips" id="lawFines"></div>
+            </div>
+
+            <div class="law-panel risk">
+              <div class="lp-lbl"><span>Exposure for Account-Based Cloud EdTech</span></div>
+              <div id="lawCloudRisk"></div>
+            </div>
+
+            <div class="law-panel shield">
+              <div class="lp-lbl"><span>POPZINE ZERO-LMS Architectural Shield &amp; Compliance Protocol</span></div>
+              <div id="lawShield"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ZERO-LMS STACK & iOS 7-DAY EVICTION DEFENSE -->
+      <section class="tab-panel" id="panel-pwa" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">iOS Safari 7-Day Storage Eviction &amp; Voice Defense Checklist</h2>
+            <span class="badge ok" id="chkBadge">6 / 7 Controls Active</span>
+          </div>
+
+          <div class="check-progress">
+            <div class="cp-track"><div class="cp-fill" id="chkFill" style="width:86%;"></div></div>
+            <span class="cp-pct" id="chkPct">86% Ready</span>
+          </div>
+
+          <div class="checklist" id="defenseList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">ZERO-LMS Static Stack &amp; Baseline 2026 CSS</h2>
+            <span class="badge teal">Kanopy Labs 2026</span>
+          </div>
+
+          <div class="bench-grid">
+            <div class="bench-card">
+              <div class="bc-v">99 / 0.9s</div>
+              <div class="bc-l">Astro 6+ Mobile Lighthouse &amp; LCP</div>
+            </div>
+            <div class="bench-card">
+              <div class="bc-v">$0–$5/mo</div>
+              <div class="bc-l">Cloudflare hosting @ 500k pageviews/mo</div>
+            </div>
+            <div class="bench-card">
+              <div class="bc-v">~35 KB gz</div>
+              <div class="bc-l">App-shell JS (Svelte 5 ~2–3 KB baseline)</div>
+            </div>
+            <div class="bench-card">
+              <div class="bc-v">20%–50%</div>
+              <div class="bc-l">AVIF size savings vs. WebP (~94–95% support)</div>
+            </div>
+          </div>
+
+          <div class="css-list">
+            <div class="css-item">
+              <strong>Astro 6+ (Mar 2026) / Astro 7 (Jun 2026):</strong> Unified Vite Environment API / <code>workerd</code> runtime, Zod 4 Content Layer API, native automatic CSP (<code>security.csp: true</code>), and per-page bundle isolation after Cloudflare's Jan 2026 acquisition.
+            </div>
+            <div class="css-item">
+              <strong>Baseline 2026 Native CSS (Zero UI/Scroll Libs):</strong> CSS Container Queries (95%+ support) for mobile↔spread reflow; Scroll-Driven Animations (<code>scroll()</code>/<code>view()</code>, Oct 2026 Baseline: Chrome 115+, Safari 26, Firefox 159+) on GPU compositor with <code>@supports</code> &amp; reduced-motion guards; HTML <code>popover</code> + CSS Anchor Positioning for inline glosses.
+            </div>
+            <div class="css-item">
+              <strong>Dual Offline Storage (Workbox / Serwist):</strong> Cache Storage API (<em>Cache-First</em> for immutable media, <em>Stale-While-Revalidate</em> for catalog) + IndexedDB (<code>idb</code>/<code>Dexie.js</code>) for structured Private Evidence Vault &amp; voice Blobs (bypassing 5 MB <code>localStorage</code>).
+            </div>
+          </div>
+
+          <div class="evict-warn">
+            <strong>WebKit ITP Trap:</strong> Standard iOS Safari tabs purge <em>all</em> script-writable storage after <strong>7 days of inactivity</strong>, and iOS does <em>not</em> migrate tab storage into a newly installed Home Screen PWA (Safari 17+ PWA quotas reach up to <strong>60% of disk</strong>).
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: Astro 6/7 &amp; Kanopy Labs (2026), WebKit Storage Policy, Transformers.js v3 / Whisper-Tiny, Azure Speech Pricing, VN Laws 91/2025, 134/2025 &amp; 07/2022.</span>
+      <span>POPZINE Blueprint • Component 6/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // TAB 1: Voice Pipeline Tiers (Verbatim from Section 6)
+      const tiers = [
+        {
+          id: "t1",
+          name: "Tier 1: Local-First Studio (Default Core)",
+          cost: "$0.00 / learner",
+          paid: false,
+          desc: "Browser MediaRecorder + AnalyserNode waveform + side-by-side playback vs. 2 global-accent models + LFC self-audit checklist.",
+          tags: [
+            { text: "Zero PII Leaves Device", cls: "shield" },
+            { text: "100% Offline • Day 1", cls: "" }
+          ],
+          detail: "<strong>Deployment &amp; Privacy:</strong> Ships on <strong>100% of issues and devices</strong> from Day 1 with complete offline reliability. Complete insulation from Vietnam PDPL cross-border voice/biometric transfer rules."
+        },
+        {
+          id: "t2",
+          name: "Tier 2: On-Device Edge ASR (Opt-In Wi-Fi / Desktop)",
+          cost: "$0.00 server",
+          paid: false,
+          desc: "Transformers.js v3 + Xenova/whisper-tiny.en (q8 quantized ONNX = 40.85 MB download; 39M params; ~7.6% EN WER; 30s window) in Web Worker.",
+          tags: [
+            { text: "Zero PII Leaves Device", cls: "shield" },
+            { text: "40.85 MB ONNX / ~273 MB+ RAM", cls: "" }
+          ],
+          detail: "<strong>Deployment &amp; Hardware Guardrail:</strong> Optional <strong>Phase 3 toggle</strong> on desktop and high-RAM phones over Wi-Fi for instant local transcript self-checks. Never forced on low-RAM Android handsets due to ~273 MB+ runtime RAM footprints."
+        },
+        {
+          id: "t3",
+          name: "Tier 3: Cloud Pronunciation Pro (Optional Add-On)",
+          cost: "~$0.02 / min",
+          paid: true,
+          desc: "Microsoft Azure AI Speech Pronunciation Assessment: Standard STT ($1.00/hr) + prosody add-on ($0.30/hr PAYG = $1.30/hr; commitment add-on $0.24/hr).",
+          tags: [
+            { text: "Triggers PDPL Consent & CTIA", cls: "alert" },
+            { text: "Phase 3+ Adult / IELTS / VSTEP", cls: "" }
+          ],
+          detail: "<strong>Deployment &amp; Compliance:</strong> Strictly <strong>opt-in</strong> in Phase 3+ for adult/VSTEP/IELTS speaking add-ons. Requires separate explicit consent, cross-border TIA filing, AI Law disclosure, and immediate post-scoring server deletion."
+        }
+      ];
+
+      let activeTier = "t1";
+
+      function renderTiers() {
+        const list = document.getElementById("tierList");
+        list.innerHTML = "";
+        tiers.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tier-btn" + (t.id === activeTier ? " active" : "");
+          btn.innerHTML = `
+            <div class="tb-top">
+              <span class="tb-name">${t.name}</span>
+              <span class="tb-cost ${t.paid ? "paid" : ""}">${t.cost}</span>
+            </div>
+            <div class="tb-desc">${t.desc}</div>
+            <div class="tb-tags">
+              ${t.tags.map((tg) => `<span class="mini-tag ${tg.cls}">${tg.text}</span>`).join("")}
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            activeTier = t.id;
+            renderTiers();
+          });
+          list.appendChild(btn);
+        });
+        document.getElementById("tierDetailBox").innerHTML = tiers.find((x) => x.id === activeTier).detail;
+      }
+
+      renderTiers();
+
+      // Tier 3 Simulator
+      let hourlyRate = 1.30; // $1.00 STT + $0.30 PAYG add-on; commitment add-on drops add-on to $0.24 -> $1.24
+      const rngLearners = document.getElementById("rngLearners");
+      const rngMins = document.getElementById("rngMins");
+
+      function updateSim() {
+        const learners = Number(rngLearners.value);
+        const mins = Number(rngMins.value);
+        document.getElementById("valLearners").textContent = `${learners.toLocaleString()} learners`;
+        document.getElementById("valMins").textContent = `${mins} min/mo`;
+
+        const totalMins = learners * mins;
+        const totalHrs = totalMins / 60;
+        const usd = totalHrs * hourlyRate;
+        const vnd = Math.round(usd * 25500);
+        const perLearner = learners > 0 ? usd / learners : 0;
+
+        document.getElementById("outCostUsd").textContent = `$${usd.toFixed(2)}`;
+        document.getElementById("outCostVnd").textContent = `~${vnd.toLocaleString()} VND/mo`;
+        document.getElementById("outPerLearner").textContent = `$${perLearner.toFixed(3)}`;
+        document.getElementById("outHours").textContent = `${totalHrs.toFixed(1)} total audio hrs/mo`;
+
+        const banner = document.getElementById("pdplTrigger");
+        if (totalMins === 0) {
+          banner.className = "trigger-banner safe";
+          banner.innerHTML = "<strong>ZERO-LMS Local Mode (0 Cloud Minutes):</strong> Tiers 1–2 keep 100% of voice Blobs on-device—avoiding PDPL cross-border TIA filings and biometric voice transfer obligations.";
+        } else {
+          banner.className = "trigger-banner";
+          banner.innerHTML = `<strong>PDPL &amp; AI Law Trigger Active (${totalMins.toLocaleString()} cloud mins/mo):</strong> Streaming voice to Azure triggers explicit opt-in consent, 60-day Cross-Border TIA filing, AI Law transparency notice, and zero-retention server deletion.`;
+        }
+      }
+
+      document.getElementById("ratePayg").addEventListener("click", (e) => {
+        hourlyRate = 1.30;
+        e.target.classList.add("active");
+        document.getElementById("rateCommit").classList.remove("active");
+        updateSim();
+      });
+
+      document.getElementById("rateCommit").addEventListener("click", (e) => {
+        hourlyRate = 1.24;
+        e.target.classList.add("active");
+        document.getElementById("ratePayg").classList.remove("active");
+        updateSim();
+      });
+
+      rngLearners.addEventListener("input", updateSim);
+      rngMins.addEventListener("input", updateSim);
+      updateSim();
+
+      // TAB 2: Vietnam 2026 Regulatory Shield (Verbatim from Section 6)
+      const laws = [
+        {
+          id: "pdpl",
+          num: "LAW NO. 91/2025/QH15",
+          title: "Personal Data Protection Law (PDPL)",
+          date: "Jan 1, 2026 (+ Decrees 356/2025 & 330/2026)",
+          fineBadge: "Up to 3B VND / 5% Revenue",
+          obligations: "Requires prior, purpose-specific, verifiable consent. <strong>Decree 356/2025/ND-CP</strong> reclassifies <strong>online behavioral tracking</strong> and <strong>biometric data</strong> as <em>sensitive personal data</em>, triggering 60-day DPIA/CTIA filings, DPO appointment, 2-working-day response SLAs, and 72-hour MPS breach reporting. Children (&lt;16) require guardian consent; ages 7+ require <strong>dual consent</strong> for private-life disclosures.",
+          fines: ["30–50M VND: Missing/pre-ticked consent", "50–70M VND: Silence as consent", "Up to 3B VND: General breaches", "Up to 5% rev.: Cross-border violations"],
+          cloudRisk: "Cloud LMS apps storing student rosters, behavioral logs, and voice clips offshore face costly DPIA/CTIA dossiers and school procurement scrutiny—especially as <strong>MOET Decision 3307</strong> flags pupil name + school + class online as high-risk data.",
+          shield: "<strong>Design to Article 2 (De-identified data is NOT personal data):</strong> Keep 100% of learner responses and voice Blobs strictly local in IndexedDB; issue <strong>anonymous seat-access codes</strong> for K–12/center packs (zero names, emails, or DOB); run strictly cookieless <strong>Cloudflare Web Analytics ($0)</strong> or self-hosted <strong>Umami</strong>. Collect clean, unbundled consent solely for B2C billing/receipts."
+        },
+        {
+          id: "ailaw",
+          num: "LAW NO. 134/2025/QH15",
+          title: "Law on Artificial Intelligence",
+          date: "Mar 1, 2026 (Grace periods to Mar/Sep 2027)",
+          fineBadge: "Up to 2% Annual Revenue",
+          obligations: "Establishes a three-tier risk regime classifying <strong>education assessment/admissions AI as High-Risk</strong> (mandatory pre-market conformity assessment, National AI Database registration, human oversight, and 72-hour incident reporting). <strong>Articles 11 &amp; 18</strong> mandate clear labeling and machine-readable watermarking on AI-generated audio/images simulating human voices or real events.",
+          fines: ["High-Risk: Education grading/admissions AI", "Up to 2% rev.: Statutory ceiling", "Art. 11/18: Synthetic audio labeling", "Sep 2027: 18-mo EdTech grace cutoff"],
+          cloudRisk: "Automated AI exam-grading chatbots and unlabeled synthetic-voice tutoring apps face conformity audits, registration delays, or suspension once the 18-month education grace period closes in <strong>September 2027</strong>.",
+          shield: "<strong>Strict Low-Risk Formative Positioning:</strong> Zero automated high-stakes grading or admissions scoring. Commission <strong>human artwork</strong> and <strong>human B1/B2 voice acting</strong>; clearly label any Neural TTS A1/A2 audio tracks inside Zod 4 JSON metadata (<code>neural-tts-labeled</code>) and print colophons per Article 11."
+        },
+        {
+          id: "iplaw",
+          num: "LAW NO. 07/2022/QH15",
+          title: "Amended Intellectual Property Law",
+          date: "Effective Jan 1, 2023 (Ongoing Enforcement)",
+          fineBadge: "Art. 19, 20, 41 Rights Chain",
+          obligations: "Under <strong>Articles 19, 20, and 41</strong>, creators retain moral rights (attribution, integrity, title) and control over derivative adaptations unless economic rights and explicit adaptation permissions are transferred in writing.",
+          fines: ["Art. 19: Moral rights (attribution/integrity)", "Art. 20: Economic & derivative rights", "Art. 41: Written transfer requirement"],
+          cloudRisk: "Informal freelance arrangements or verbal commissions legally prevent publishers from adapting commissioned comic artwork into Year 2 multi-subject CLIL cartridges, translations, or printable classroom booklets.",
+          shield: "<strong>IP-Clean Bilingual Contractor Contracts:</strong> Execute written bilingual Vietnam-law agreements with every illustrator and voice actor explicitly assigning <strong>worldwide economic rights, derivative/multi-subject cartridge rights, and print-zine sublicensing</strong> while honoring creator attribution in every digital &amp; print colophon."
+        }
+      ];
+
+      let activeLaw = "pdpl";
+
+      function renderLaws() {
+        const stack = document.getElementById("lawStack");
+        stack.innerHTML = "";
+        laws.forEach((l) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "law-btn" + (l.id === activeLaw ? " active" : "");
+          btn.innerHTML = `
+            <span class="lb-num">${l.num}</span>
+            <span class="lb-title">${l.title}</span>
+            <span class="lb-date">${l.date}</span>
+            <span class="lb-fine">${l.fineBadge}</span>
+          `;
+          btn.addEventListener("click", () => {
+            activeLaw = l.id;
+            renderLaws();
+          });
+          stack.appendChild(btn);
+        });
+
+        const cur = laws.find((x) => x.id === activeLaw);
+        document.getElementById("lawDetailTitle").textContent = cur.title;
+        document.getElementById("lawDateBadge").textContent = cur.date;
+        document.getElementById("lawObligations").innerHTML = cur.obligations;
+        document.getElementById("lawCloudRisk").innerHTML = cur.cloudRisk;
+        document.getElementById("lawShield").innerHTML = cur.shield;
+
+        const fEl = document.getElementById("lawFines");
+        fEl.innerHTML = "";
+        cur.fines.forEach((f) => {
+          const sp = document.createElement("span");
+          sp.className = "fine-chip";
+          sp.textContent = f;
+          fEl.appendChild(sp);
+        });
+      }
+
+      renderLaws();
+
+      // TAB 3: Interactive iOS 7-Day Eviction & Voice Defense Checklist
+      const defenseItems = [
+        { id: "d1", checked: true, title: "Post-Issue-1 'Add to Home Screen' PWA Prompt", desc: "Trigger a crisp 2-tap install prompt after Issue #1 completion (never an intrusive landing modal) so iOS grants an eviction-exempt partition." },
+        { id: "d2", checked: true, title: "Request navigator.storage.persist() Inside Installed PWA", desc: "Qualifies Home Screen container for persistent local storage (up to 60% disk quota in Safari 17+)." },
+        { id: "d3", checked: true, title: "One-Tap Portable Zine Receipt Export (PNG + .popzine.json)", desc: "Lets learners stash zero-account progress snapshots in Zalo 'Cloud của tôi' or Google Drive for instant cross-device restore." },
+        { id: "d4", checked: true, title: "IndexedDB QuotaExceededError & storage.estimate() Guard", desc: "Wrap all Evidence Vault & voice Blob writes with graceful storage cleanup controls instead of silent write failures." },
+        { id: "d5", checked: true, title: "Runtime MediaRecorder.isTypeSupported() Codec Probing", desc: "Auto-select audio/webm;codecs=opus (Android Chrome) vs. audio/mp4;codecs=mp4a.40.2 (iOS Safari); never hardcode one MIME type." },
+        { id: "d6", checked: true, title: "Tap-Gesture audioContext.resume() + Live AnalyserNode Waveform", desc: "Visually confirms live mic signal to distinguish hardware Mute/Bluetooth routing glitches from silent playback." },
+        { id: "d7", checked: false, title: "Browser-Specific Mic Recovery + Tab Background Save", desc: "Auto-commit voice Blob on tab backgrounding and show OS recovery steps (iOS Settings → Safari → Microphone; Android Lock → Permissions)." }
+      ];
+
+      function renderDefense() {
+        const list = document.getElementById("defenseList");
+        list.innerHTML = "";
+        let count = 0;
+        defenseItems.forEach((item) => {
+          if (item.checked) count++;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chk-row" + (item.checked ? " checked" : "");
+          btn.innerHTML = `
+            <span class="chk-box">${item.checked ? "✓" : ""}</span>
+            <div class="chk-body">
+              <strong>${item.title}</strong>
+              ${item.desc}
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            item.checked = !item.checked;
+            renderDefense();
+          });
+          list.appendChild(btn);
+        });
+
+        const pct = Math.round((count / defenseItems.length) * 100);
+        document.getElementById("chkBadge").textContent = `${count} / ${defenseItems.length} Controls Active`;
+        document.getElementById("chkFill").style.width = `${pct}%`;
+        document.getElementById("chkPct").textContent = `${pct}% Ready`;
+      }
+
+      renderDefense();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — Vietnamese L1-Aware Verify Matrix &amp; Bridge Frame Explorer</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .band-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .band-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .band-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    #panel-matrix.active { grid-template-columns: 0.88fr 1.12fr; }
+    #panel-slider.active { grid-template-columns: 1.05fr 0.95fr; }
+    #panel-bridge.active { grid-template-columns: 1.02fr 0.98fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* TAB 1: 4-Pillar Matrix */
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .pillar-btn {
+      text-align: left;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pillar-btn:hover { border-color: var(--text-muted); }
+
+    .pillar-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .pl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pl-name {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .pl-stat {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+
+    .pl-sub {
+      font-size: 10.8px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .lfc-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      font-size: 10.8px;
+      line-height: 1.38;
+      flex-shrink: 0;
+    }
+
+    .detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .d-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 11.4px;
+      line-height: 1.42;
+    }
+
+    .d-box.highlight {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .d-box.cefr-box {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+    }
+
+    .d-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .d-box.highlight .d-lbl { color: var(--accent); }
+    .d-box.cefr-box .d-lbl { color: var(--teal); }
+
+    .friction-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .f-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .f-chip .err { color: var(--rose); text-decoration: line-through; }
+    .f-chip .fix { color: var(--ok); font-weight: 700; }
+
+    /* TAB 2: Interactive Tone Slider & Red-Pen Lab */
+    .scen-bar {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .scen-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scen-btn.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .slider-stage {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .bubble-compare {
+      background: var(--surface);
+      border: 2px solid var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .bc-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .bc-quote {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .move-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .m-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .m-tag.warn {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .range-wrap {
+      padding: 6px 4px;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"].tone-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .editor-note {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border-left: 3px solid var(--teal);
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+
+    /* Right Column: Chunk-Swap & Time-Lock Lab */
+    .swap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .swap-row:hover { border-color: var(--teal); }
+
+    .swap-row.fixed {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .sw-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sw-cat {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .sw-phrase {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sw-phrase .bad { color: var(--rose); }
+    .sw-phrase .good { color: var(--ok); }
+
+    .sw-pill {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .swap-row.fixed .sw-pill {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    /* TAB 3: Bridge Frame Explorer */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .arch-card {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .arch-card:hover { border-color: var(--text-muted); }
+
+    .arch-card.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .ac-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .ac-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .ac-sub {
+      font-size: 10.8px;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+
+    .ac-y2 {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      align-self: flex-start;
+    }
+
+    .bridge-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .bridge-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bf-node {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11.2px;
+      line-height: 1.36;
+    }
+
+    .bf-node.vn { border-color: var(--teal); background: var(--teal-soft); }
+    .bf-node.intl { border-color: var(--accent); background: var(--accent-soft); }
+
+    .bf-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .bf-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .t-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      #panel-matrix.active,
+      #panel-slider.active,
+      #panel-bridge.active { grid-template-columns: 1fr; }
+      .bridge-flow { grid-template-columns: 1fr; }
+      .bf-arrow { transform: rotate(90deg); }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 5 • Cultural Strategy &amp; Stealth Vietnamese L1-Aware Tuning</div>
+        <h1 class="title">Vietnamese SLA Verify Matrix, Tone Slider Lab &amp; Bridge Frame Archetypes</h1>
+      </div>
+      <div class="header-controls">
+        <div class="band-toggle" role="group" aria-label="Select CEFR Coaching Band">
+          <button class="band-btn" data-band="low" type="button">A1–A2</button>
+          <button class="band-btn active" data-band="high" type="button">B1–B2</button>
+        </div>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="L1 Tuning Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="matrix">1. 4-Pillar L1 Diagnostic Matrix</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="slider">2. Tone Slider &amp; Red-Pen Swap Lab</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="bridge">3. The Bridge Frame (4 Archetypes)</button>
+      </div>
+      <span class="tab-hint">Beat 5 (The Red Pen) • Non-shaming peer-editor notes</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: 4-PILLAR DIAGNOSTIC MATRIX -->
+      <section class="tab-panel active" id="panel-matrix" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Empirical Vietnamese SLA Pillars</h2>
+            <span class="badge">Select Pillar</span>
+          </div>
+          <div class="pillar-list" id="pillarList"></div>
+          <div class="lfc-banner">
+            <strong>Global Englishes + Jenkins LFC Standard:</strong> Mixes North American, British, Australian, Singaporean, and clear European/Asian L2 voice casts—targeting mutual international intelligibility instead of native-accent shaming.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="pillarDetailTitle">1. Phonology &amp; LFC Intelligibility</h2>
+            <span class="badge" id="pillarBandBadge">B1–B2 Coaching View</span>
+          </div>
+
+          <div class="detail-stack">
+            <div class="d-box">
+              <div class="d-lbl"><span>Root L1 Mechanism (Empirical Vietnamese SLA Findings)</span></div>
+              <div id="pillarRoot"></div>
+            </div>
+
+            <div class="d-box">
+              <div class="d-lbl"><span>Concrete Learner Friction Examples</span></div>
+              <div id="pillarFrictionText"></div>
+              <div class="friction-chips" id="pillarChips"></div>
+            </div>
+
+            <div class="d-box highlight">
+              <div class="d-lbl"><span>POPZINE Stealth Verify Coaching (Non-Shaming Editorial Framing)</span></div>
+              <div id="pillarCoaching"></div>
+            </div>
+
+            <div class="d-box cefr-box" style="flex:1;">
+              <div class="d-lbl">
+                <span id="pillarCefrLbl">B1–B2 Scaling Protocol</span>
+                <span style="font-family:var(--font-mono); font-size:9.5px;">Toggle A1–A2 / B1–B2 Top Right</span>
+              </div>
+              <div id="pillarCefrText"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INTERACTIVE TONE SLIDER & CHUNK-SWAP LAB -->
+      <section class="tab-panel" id="panel-slider" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Interactive Pragmatics “Tone Slider” (Beat 5 Demo)</h2>
+            <span class="badge">Nguyen (2005–2023)</span>
+          </div>
+
+          <div class="scen-bar" id="scenBar"></div>
+
+          <div class="slider-stage">
+            <div class="bubble-compare">
+              <div class="bc-meta">
+                <span id="toneStageLbl" style="color:var(--accent);">Level 2 • Multi-Move Hedged (B1–B2)</span>
+                <span id="toneRiskBadge" style="font-family:var(--font-mono); color:var(--ok);">Natural Mitigation</span>
+              </div>
+              <div class="bc-quote" id="toneQuote"></div>
+              <div class="move-tags" id="toneMoves"></div>
+            </div>
+
+            <div class="range-wrap">
+              <div class="range-labels">
+                <span>0 • Literal / Blunt L1 Transfer</span>
+                <span>1 • Polite Survival (A1–A2)</span>
+                <span>2 • Multi-Move Hedge (B1–B2)</span>
+              </div>
+              <input type="range" min="0" max="2" step="1" value="2" class="tone-range" id="toneSlider" aria-label="Adjust pragmatic tone mitigation level" />
+            </div>
+
+            <div class="editor-note" id="toneEditorNote"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Stealth Red-Pen Lab: Click to Swap L1 Friction</h2>
+            <span class="badge" id="swapCounter">0 / 7 Swapped</span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:7px;">
+            Interactive Beat 3/Beat 5 preview: tap any learner sentence or collocation magnet below to apply the natural chunk, time-lock badge, or LFC coda check.
+          </div>
+          <div class="swap-list" id="swapList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BRIDGE FRAME ARCHETYPES -->
+      <section class="tab-panel" id="panel-bridge" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Four Evergreen Bridge Frame Issue Archetypes</h2>
+            <span class="badge">Scales A1–B2 &amp; Year 2 CLIL</span>
+          </div>
+          <div class="arch-grid" id="archGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="bridgeDetailTitle">2. Cross-Cultural Friction (“Unwritten Rules”)</h2>
+            <span class="badge" id="bridgeY2Badge">Flagship Folio #01</span>
+          </div>
+
+          <div class="bridge-diagram">
+            <div class="bridge-flow">
+              <div class="bf-node vn">
+                <div class="bf-lbl" style="color:var(--teal);">Vietnamese Emotional Anchor</div>
+                <div id="bridgeVnAnchor"></div>
+              </div>
+              <div class="bf-arrow" aria-hidden="true">⇄</div>
+              <div class="bf-node intl">
+                <div class="bf-lbl" style="color:var(--accent);">International System Collision</div>
+                <div id="bridgeIntlNode"></div>
+              </div>
+            </div>
+
+            <div class="d-box">
+              <div class="d-lbl"><span>Concrete Issue Concepts From Blueprint</span></div>
+              <div class="topic-pills" id="bridgeTopics"></div>
+            </div>
+
+            <div class="d-box" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="d-lbl"><span>Why The Bridge Frame Beats Generic Textbooks</span></div>
+                <div id="bridgeWhy"></div>
+              </div>
+              <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); font-size:11px;">
+                <strong style="color:var(--teal);">Year 2 Non-EFL Cartridge Path:</strong> <span id="bridgeY2Path"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: Jenkins (LFC), Australian Journal of Applied Linguistics (2026, n=224 essays), VNU Mass-Count Study, VN EFL Collocation Corpus (n=104), Thi Thuy Minh Nguyen (2005–2023).</span>
+      <span>POPZINE Blueprint • Component 5/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // Global CEFR Band State
+      let activeBand = "high"; // "low" = A1-A2, "high" = B1-B2
+      let activePillarId = "phon";
+
+      // TAB 1: 4 Pillars (Verbatim from Section 5 Table)
+      const pillars = [
+        {
+          id: "phon",
+          title: "1. Phonology & LFC Intelligibility",
+          stat: "6 Final Codas / 0 Clusters",
+          sub: "Coda omission, obstruent devoicing, vowel length & tonic stress",
+          root: "Vietnamese permits only 6 unreleased word-final consonants (/p, t, k, m, n, ŋ/) and zero final clusters, triggering coda omission, obstruent devoicing (/v/→/f/, /z/→/s/), epenthetic schwas, and tonal prosodic transfer.",
+          frictionText: "Dropping or merging meaning-bearing endings, deleting final consonant clusters (-nd, -nts, -sk), and flattening vowel length contrasts.",
+          chips: [
+            { err: "card", fix: "cart" },
+            { err: "rice", fix: "rise" },
+            { err: "line / light", fix: "like" },
+            { err: "sit", fix: "seat" },
+            { err: "-nd / -nts", fix: "-sk codas" }
+          ],
+          coaching: "<strong>LFC Priority Filter:</strong> Focus model-waveform replay on meaning-critical codas, vowel length contrasts, initial /p, t, k/ aspiration, and <strong>nuclear/tonic sentence stress</strong> (<em>“My SON uses it”</em>)—deliberately skipping non-core /θ, ð/ accent shaming.",
+          low: "Minimal-pair ear check (<em>card/cart</em>) + single-word coda focus during Beat 5 audio replay.",
+          high: "Tonic-stress shift practice to highlight polite contrast and pragmatic emphasis inside realistic dialogue."
+        },
+        {
+          id: "morph",
+          title: "2. Morphosyntax & Tense-Aspect",
+          stat: "569 Verb Misforms (224 Essays)",
+          sub: "Lexical time adverbs vs. verb inflection, passive be, mass-count nouns",
+          root: "Vietnamese marks time via lexical adverbs (<em>hôm qua, đã</em>) rather than verb inflection and lacks obligatory plural -s; a 2026 <em>Australian Journal of Applied Linguistics</em> analysis of 224 Vietnamese undergraduate essays found verb misformation (569 normed instances) and regular inflection omission (-ing/-ed/-s, 196) dominated, while VNU testing found chance-level sensitivity on flexible mass-count nouns.",
+          frictionText: "Unmarked past tense despite clear time adverbs, omitted passive auxiliary 'be' in contract/receipt clauses, and uncountable/countable pluralization slips.",
+          chips: [
+            { err: "*I travel last summer", fix: "I traveled..." },
+            { err: "*The fee include in", fix: "is included in" },
+            { err: "*many advices", fix: "much advice" },
+            { err: "*charity works", fix: "charity work" }
+          ],
+          coaching: "<strong>“Time-Lock &amp; Count-Lock” Margin Badges:</strong> Visually link time cues (<em>last summer</em>) to verb inflection (<code>-ed</code>) inside speech bubbles, and highlight passive <code>be + V3</code> in real-world fine print (<em>“Service is included”</em>).",
+          low: "Visual timeline tag (<code>PAST → -ed</code>) + intuitive count/mass icon cues inside the bubble margin.",
+          high: "Contrastive present perfect vs. past simple + passive contract and policy clauses in Everyday Systems issues."
+        },
+        {
+          id: "coll",
+          title: "3. Lexical Collocations & Prepositions",
+          stat: "104-Major Corpus Top Errors",
+          sub: "Literal L1 translation, general verb overuse (do/make/get), prepositions",
+          root: "Corpus studies of Vietnamese EFL essays (including 104 English majors) identify <strong>Verb+Noun</strong>, <strong>Adj+Noun</strong>, and prepositional phrases as top lexical errors—driven by literal L1 translation (<em>đưa ra quyết định</em>), overuse of general verbs (<em>do/make/get</em>), and non-parallel preposition rules.",
+          frictionText: "Direct word-for-word Vietnamese verb mappings and intrusive prepositions after transitive English verbs.",
+          chips: [
+            { err: "*do a mistake", fix: "make a mistake" },
+            { err: "*bring out/do a decision", fix: "make a decision" },
+            { err: "*make a research", fix: "conduct research" },
+            { err: "*discuss about", fix: "discuss" },
+            { err: "*interested about", fix: "interested in" }
+          ],
+          coaching: "<strong>Chunk-Swap Bubble:</strong> Present natural 2–3 word collocation magnets in <strong>Beat 3 (Margin Cut)</strong> and <strong>Beat 5 (Red Pen)</strong> so learners replace literal L1 pairings with idiomatic chunks rather than isolated word lists.",
+          low: "High-frequency everyday chunks (<em>make a mistake, pay by card, take a bus</em>).",
+          high: "Workplace and academic collocations (<em>raise a concern, meet a deadline, address an issue</em>)."
+        },
+        {
+          id: "prag",
+          title: "4. Intercultural Pragmatics",
+          stat: "Nguyen (2005–2023) Studies",
+          sub: "Criticizing, disagreeing, requests & refusals under cognitive load",
+          root: "Interlanguage pragmatics studies of Vietnamese learners by Thi Thuy Minh Nguyen (2005–2023) document systematic divergence in <strong>criticizing, disagreeing, requests, and refusals</strong>—especially under-using softeners under cognitive load, making friendly Vietnamese directness sound abrupt.",
+          frictionText: "Abrupt work chat directives, bare refusals without cushioning, or overly personal excuses instead of clean professional boundaries.",
+          chips: [
+            { err: "This layout is wrong, fix it", fix: "Good point, though..." },
+            { err: "I cannot join tomorrow", fix: "Sorry, I can't make it" },
+            { err: "Bare deadline pushback", fix: "The timeline looks tight" }
+          ],
+          coaching: "<strong>“Tone Slider” Comparison:</strong> Display two speech bubbles side by side—one literal/blunt, one naturally mitigated with token agreement (<em>“Good point, though...”</em>), polite softeners (<em>“Would it be possible...”</em>), or depersonalized framing (<em>“The timeline looks tight”</em>).",
+          low: "Polite survival frames (<em>“Sorry, I can't make it”</em>, <em>“Could I have...”</em>).",
+          high: "Multi-move face-work (affirmation + hedge + alternative) for international email and Slack negotiation."
+        }
+      ];
+
+      function renderPillars() {
+        const listEl = document.getElementById("pillarList");
+        listEl.innerHTML = "";
+        pillars.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pillar-btn" + (p.id === activePillarId ? " active" : "");
+          btn.innerHTML = `
+            <div class="pl-top">
+              <span class="pl-name">${p.title}</span>
+              <span class="pl-stat">${p.stat}</span>
+            </div>
+            <div class="pl-sub">${p.sub}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activePillarId = p.id;
+            renderPillars();
+          });
+          listEl.appendChild(btn);
+        });
+
+        const cur = pillars.find((x) => x.id === activePillarId);
+        document.getElementById("pillarDetailTitle").textContent = cur.title;
+        document.getElementById("pillarBandBadge").textContent = activeBand === "low" ? "A1–A2 Coaching View" : "B1–B2 Coaching View";
+        document.getElementById("pillarRoot").innerHTML = cur.root;
+        document.getElementById("pillarFrictionText").textContent = cur.frictionText;
+
+        const chipsEl = document.getElementById("pillarChips");
+        chipsEl.innerHTML = "";
+        cur.chips.forEach((c) => {
+          const span = document.createElement("span");
+          span.className = "f-chip";
+          if (cur.id === "phon") {
+            span.innerHTML = `<strong>${c.err}</strong> ↔ <span class="fix">${c.fix}</span>`;
+          } else {
+            span.innerHTML = `<span class="err">${c.err}</span> → <span class="fix">${c.fix}</span>`;
+          }
+          chipsEl.appendChild(span);
+        });
+
+        document.getElementById("pillarCoaching").innerHTML = cur.coaching;
+        document.getElementById("pillarCefrLbl").textContent = activeBand === "low" ? "A1–A2 Scaling Protocol" : "B1–B2 Scaling Protocol";
+        document.getElementById("pillarCefrText").innerHTML = activeBand === "low" ? cur.low : cur.high;
+      }
+
+      document.querySelectorAll(".band-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeBand = btn.dataset.band;
+          document.querySelectorAll(".band-btn").forEach((b) => b.classList.toggle("active", b.dataset.band === activeBand));
+          renderPillars();
+        });
+      });
+
+      renderPillars();
+
+      // TAB 2: Interactive Tone Slider Scenarios
+      const toneScenarios = [
+        {
+          id: "slack",
+          label: "Work Chat Design Critique",
+          levels: [
+            {
+              stage: "Level 0 • Literal / Blunt L1 Transfer",
+              badge: "Sounds Abrupt in EN",
+              badgeColor: "var(--rose)",
+              quote: "“This layout is wrong, fix it.”",
+              moves: [{ text: "Direct Directive (No Softener)", warn: true }, { text: "Personal Critique", warn: true }],
+              note: "<strong>Peer-Editor Note:</strong> Directness that feels efficient and friendly in Vietnamese team chat can read as harsh or confrontational to international colleagues."
+            },
+            {
+              stage: "Level 1 • Polite Survival Frame (A1–A2)",
+              badge: "Clean & Respectful",
+              badgeColor: "var(--teal)",
+              quote: "“Could we change this layout a little bit? I think the text is hard to read.”",
+              moves: [{ text: "Polite Softener ('Could we...')", warn: false }, { text: "Clear Reason", warn: false }],
+              note: "<strong>Peer-Editor Note (A1–A2):</strong> Replacing an imperative with a simple <em>“Could we...”</em> survival frame keeps collaboration warm without complex grammar."
+            },
+            {
+              stage: "Level 2 • Multi-Move Hedged Face-Work (B1–B2)",
+              badge: "Natural Mitigation",
+              badgeColor: "var(--ok)",
+              quote: "“Good point on the color palette, though the spacing looks a bit tight—would it be possible to widen the margin before launch?”",
+              moves: [{ text: "Token Agreement", warn: false }, { text: "Depersonalized Framing", warn: false }, { text: "Polite Softener + Alternative", warn: false }],
+              note: "<strong>Peer-Editor Note (B1–B2):</strong> Combines token agreement (<em>“Good point, though...”</em>), depersonalized framing (<em>“the spacing looks tight”</em>), and a concrete next step."
+            }
+          ]
+        },
+        {
+          id: "refusal",
+          label: "Declining a Meeting",
+          levels: [
+            {
+              stage: "Level 0 • Bare Refusal (Literal Transfer)",
+              badge: "Abrupt Boundary",
+              badgeColor: "var(--rose)",
+              quote: "“I cannot join tomorrow.”",
+              moves: [{ text: "Bare Negative", warn: true }, { text: "No Alternative Offered", warn: true }],
+              note: "<strong>Peer-Editor Note:</strong> Under cognitive load, learners often drop refusal cushions—or swing to the opposite extreme with overly personal excuses."
+            },
+            {
+              stage: "Level 1 • Polite Survival Frame (A1–A2)",
+              badge: "Warm & Clear",
+              badgeColor: "var(--teal)",
+              quote: "“Sorry, I can't make it tomorrow. Can we talk on Thursday?”",
+              moves: [{ text: "Brief Apology Softener", warn: false }, { text: "Clean Boundary + Option", warn: false }],
+              note: "<strong>Peer-Editor Note (A1–A2):</strong> One concise <em>“Sorry, I can't make it”</em> sets a respectful boundary without over-explaining private details."
+            },
+            {
+              stage: "Level 2 • Multi-Move Hedged Negotiation (B1–B2)",
+              badge: "Professional Boundary",
+              badgeColor: "var(--ok)",
+              quote: "“Thanks for looping me in—the timeline looks tight on my side tomorrow, so would it be possible to send my notes async or sync Thursday morning?”",
+              moves: [{ text: "Affirmation", warn: false }, { text: "Depersonalized Framing", warn: false }, { text: "Actionable Alternative", warn: false }],
+              note: "<strong>Peer-Editor Note (B1–B2):</strong> Depersonalizes the conflict (<em>“the timeline looks tight”</em>) while preserving ownership and keeping the project moving."
+            }
+          ]
+        },
+        {
+          id: "tip",
+          label: "Toronto Café Tipping (Folio #01)",
+          levels: [
+            {
+              stage: "Level 0 • Literal / Blunt L1 Transfer",
+              badge: "Awkward Friction",
+              badgeColor: "var(--rose)",
+              quote: "“I don't want to tip. You didn't serve my table.”",
+              moves: [{ text: "Blunt Rejection", warn: true }, { text: "Confrontational 'You'", warn: true }],
+              note: "<strong>Peer-Editor Note:</strong> Factually accurate about counter service, yet overly confrontational when spoken face-to-face at a busy register."
+            },
+            {
+              stage: "Level 1 • Polite Survival Frame (A1–A2)",
+              badge: "Friendly & Natural",
+              badgeColor: "var(--teal)",
+              quote: "“Not today, thanks! Have a great afternoon.”",
+              moves: [{ text: "Warm Closing Phrase", warn: false }, { text: "Zero Over-Apologizing", warn: false }],
+              note: "<strong>Peer-Editor Note (A1–A2):</strong> Clean, natural counter-service exit—avoids awkward silence and avoids over-using <em>'sorry'</em>."
+            },
+            {
+              stage: "Level 2 • Cultural Comparison Hedge (B1–B2)",
+              badge: "Nuanced Stance",
+              badgeColor: "var(--ok)",
+              quote: "“I'm happy to tip for table service, though preset 22% prompts on takeaway counters feel more like interface pressure than service rewards.”",
+              moves: [{ text: "Concession / Token Agreement", warn: false }, { text: "Contrast Marker ('though')", warn: false }, { text: "Analytical Framing", warn: false }],
+              note: "<strong>Peer-Editor Note (B1–B2):</strong> Balances cultural respect with clear critical framing—ideal for Beat 4 coworker voice replies."
+            }
+          ]
+        }
+      ];
+
+      let activeScenId = "slack";
+      const scenBar = document.getElementById("scenBar");
+      const toneSlider = document.getElementById("toneSlider");
+
+      function renderToneStudio() {
+        scenBar.innerHTML = "";
+        toneScenarios.forEach((s) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "scen-btn" + (s.id === activeScenId ? " active" : "");
+          b.textContent = s.label;
+          b.addEventListener("click", () => {
+            activeScenId = s.id;
+            renderToneStudio();
+          });
+          scenBar.appendChild(b);
+        });
+
+        const scen = toneScenarios.find((s) => s.id === activeScenId);
+        const lvl = scen.levels[Number(toneSlider.value)];
+        document.getElementById("toneStageLbl").textContent = lvl.stage;
+        const badge = document.getElementById("toneRiskBadge");
+        badge.textContent = lvl.badge;
+        badge.style.color = lvl.badgeColor;
+        document.getElementById("toneQuote").textContent = lvl.quote;
+        document.getElementById("toneEditorNote").innerHTML = lvl.note;
+
+        const movesEl = document.getElementById("toneMoves");
+        movesEl.innerHTML = "";
+        lvl.moves.forEach((m) => {
+          const tag = document.createElement("span");
+          tag.className = "m-tag" + (m.warn ? " warn" : "");
+          tag.textContent = m.text;
+          movesEl.appendChild(tag);
+        });
+      }
+
+      toneSlider.addEventListener("input", renderToneStudio);
+      renderToneStudio();
+
+      // TAB 2 Right Column: Interactive Chunk-Swap & Time-Lock Lab
+      const swapItems = [
+        { id: "s1", cat: "Collocation (Verb+Noun)", bad: "*do a mistake", good: "make a mistake", note: "Beat 5 Chunk-Swap" },
+        { id: "s2", cat: "Collocation (L1 Literal)", bad: "*bring out / do a decision", good: "make a decision", note: "đưa ra quyết định" },
+        { id: "s3", cat: "Collocation (Academic)", bad: "*make a research", good: "conduct research", note: "B1–B2 Chunk" },
+        { id: "s4", cat: "Preposition Trap", bad: "*discuss about / *interested about", good: "discuss / interested in", note: "Zero extra prep" },
+        { id: "s5", cat: "Time-Lock Badge", bad: "*I travel to Toronto last summer", good: "I traveled to Toronto last summer", note: "PAST → -ed" },
+        { id: "s6", cat: "Passive Fine Print", bad: "*The fee include in the bill", good: "The fee is included in the bill", note: "be + V3" },
+        { id: "s7", cat: "LFC Coda Contrast", bad: "Dropped /d/ vs. /t/ or /s/ vs. /z/", good: "card / cart • rice / rise", note: "Meaning-critical" }
+      ];
+
+      const fixedSet = new Set();
+
+      function renderSwaps() {
+        const list = document.getElementById("swapList");
+        list.innerHTML = "";
+        swapItems.forEach((item) => {
+          const isFixed = fixedSet.has(item.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swap-row" + (isFixed ? " fixed" : "");
+          btn.innerHTML = `
+            <div class="sw-left">
+              <span class="sw-cat">${item.cat} • ${item.note}</span>
+              <span class="sw-phrase">${isFixed ? `<span class="good">✓ ${item.good}</span>` : `<span class="bad">${item.bad}</span>`}</span>
+            </div>
+            <span class="sw-pill">${isFixed ? "FIXED" : "TAP SWAP"}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (fixedSet.has(item.id)) fixedSet.delete(item.id);
+            else fixedSet.add(item.id);
+            renderSwaps();
+          });
+          list.appendChild(btn);
+        });
+        document.getElementById("swapCounter").textContent = `${fixedSet.size} / ${swapItems.length} Swapped`;
+      }
+
+      renderSwaps();
+
+      // TAB 3: Bridge Frame 4 Archetypes (Verbatim from Section 5)
+      const archetypes = [
+        {
+          id: "systems",
+          num: "ARCHETYPE 01",
+          title: "Everyday Systems (“The Fine Print”)",
+          sub: "Decoding global infrastructure, transit fares, contracts & fees.",
+          y2Badge: "Everyday Economics / Civics",
+          vnAnchor: "HCMC Metro / local Grab pricing, familiar street-food purchases, and flexible domestic booking habits.",
+          intlNode: "Strict international fare zones, non-refundable clauses, airline baggage rules, and fine-print warranty exclusions.",
+          topics: ["Singapore MRT / London Oyster vs. HCMC Metro", "Hostel cancellation clauses", "Airline baggage fees", "Warranty exclusions", "Nutrition labels"],
+          why: "Turns dense real-world rules into high-stakes visual sleuthing—naturally reinforcing passive fine print (<em>'is included'</em>) and exact lexical decoding.",
+          y2Path: "Reuses the exact ticket, invoice, and contract visual shells for Year 2 Everyday Finance & Consumer Literacy cartridges."
+        },
+        {
+          id: "friction",
+          num: "ARCHETYPE 02",
+          title: "Cross-Cultural Friction (“Unwritten Rules”)",
+          sub: "High-stakes interpersonal pragmatics across global teams & travel.",
+          y2Badge: "Flagship Folio #01",
+          vnAnchor: "Saigon coffee VietQR ease, warm Vietnamese directness in Zalo work chats, and collective group dining norms.",
+          intlNode: "Overseas Slack deadline pushback, itemized restaurant bill splitting, clean invitation refusals, tipping screens, and formal apologies.",
+          topics: ["Pushing back on a Slack deadline", "Splitting group restaurant bills", "Declining invitations cleanly", "North American POS tipping", "Apologizing professionally"],
+          why: "Tackles Vietnam's acute pragmatic gap documented by Nguyen (2005–2023)—giving adults dignified communication scripts they actually need at work and abroad.",
+          y2Path: "Expands into Global Workplace Communication & Cross-Cultural Negotiation cartridges for B2B corporate L&D packs."
+        },
+        {
+          id: "literacy",
+          num: "ARCHETYPE 03",
+          title: "Modern Literacy (“Signal vs. Noise”)",
+          sub: "Practical judgment & psychological inoculation in digital spaces.",
+          y2Badge: "Year 2 Media & Data Literacy",
+          vnAnchor: "Daily Shopee/TikTok Shop reviews, viral Facebook health/finance threads, and Zalo job-offer forwards.",
+          intlNode: "Bot review patterns, truncated-axis deceptive charts, phishing scripts, algorithmic outrage framing, and source verification.",
+          topics: ["Fake e-commerce reviews", "Truncated-axis deceptive charts", "Phishing / job-scam scripts", "Algorithmic outrage framing", "Verifying viral health/finance claims"],
+          why: "Directly engages Pulse (teen) and Vector (university) learners with authentic online skepticism rather than sanitized textbook passages.",
+          y2Path: "Direct bridge into Year 2 Media & Data Literacy prebunking cartridges (building on Roozenbeek & van der Linden inoculation design)."
+        },
+        {
+          id: "craft",
+          num: "ARCHETYPE 04",
+          title: "Craft & Big Ideas (“How Things Actually Work”)",
+          sub: "Visually unpacked curiosity essays across design, physics & cities.",
+          y2Badge: "Year 2 STEM / Urban CLIL",
+          vnAnchor: "Vietnamese coffee roasting craft, tropical urban heat in HCMC, and everyday retail price tags.",
+          intlNode: "Behavioral architecture, thermodynamics, urban heat-island engineering, and psychological pricing models.",
+          topics: ["Why airports curve walkways", "Physics of a crisp coffee roast", "How cities cool down in heatwaves", "Why prices end in 9"],
+          why: "Sparks genuine intellectual curiosity across Spark pre-teens through Folio adults—where illustrations operate multiplicatively to explain hidden mechanisms.",
+          y2Path: "Natural launchpad into Year 2 Applied Science, Urban Systems & Economics CLIL cartridges aligned to HCMC's 2027–2035 school roadmap."
+        }
+      ];
+
+      let activeArchId = "friction";
+
+      function renderBridge() {
+        const grid = document.getElementById("archGrid");
+        grid.innerHTML = "";
+        archetypes.forEach((a) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "arch-card" + (a.id === activeArchId ? " active" : "");
+          card.innerHTML = `
+            <div>
+              <div class="ac-num">${a.num}</div>
+              <div class="ac-title">${a.title}</div>
+              <div class="ac-sub">${a.sub}</div>
+            </div>
+            <span class="ac-y2">${a.y2Badge}</span>
+          `;
+          card.addEventListener("click", () => {
+            activeArchId = a.id;
+            renderBridge();
+          });
+          grid.appendChild(card);
+        });
+
+        const cur = archetypes.find((a) => a.id === activeArchId);
+        document.getElementById("bridgeDetailTitle").textContent = cur.title;
+        document.getElementById("bridgeY2Badge").textContent = cur.y2Badge;
+        document.getElementById("bridgeVnAnchor").textContent = cur.vnAnchor;
+        document.getElementById("bridgeIntlNode").textContent = cur.intlNode;
+        document.getElementById("bridgeWhy").innerHTML = cur.why;
+        document.getElementById("bridgeY2Path").textContent = cur.y2Path;
+
+        const tEl = document.getElementById("bridgeTopics");
+        tEl.innerHTML = "";
+        cur.topics.forEach((t) => {
+          const sp = document.createElement("span");
+          sp.className = "t-pill";
+          sp.textContent = t;
+          tEl.appendChild(sp);
+        });
+      }
+
+      renderBridge();
+    })();
+  </script>
+</body>
+</html>

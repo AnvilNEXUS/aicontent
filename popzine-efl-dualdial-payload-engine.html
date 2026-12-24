@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — Dual-Dial CEFR Engine &amp; Mobile Payload Simulator</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --bar-bg: #e8e2d8;
+      --code-bg: #181b22;
+      --code-text: #e4e4e7;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --bar-bg: #272d3a;
+      --code-bg: #101319;
+      --code-text: #e4e4e7;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Persistent Dual-Dial Pill Bar */
+    .dial-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .dial-fixed {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+
+    .dial-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .dial-tag.d2 {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cefr-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cefr-btn {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cefr-btn:hover { border-color: var(--accent); }
+
+    .cefr-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    #panel-dial.active { grid-template-columns: 1.04fr 0.96fr; }
+    #panel-payload.active { grid-template-columns: 1.12fr 0.88fr; }
+    #panel-layers.active { grid-template-columns: 0.94fr 1.06fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* TAB 1: Live Panel Stage */
+    .comic-stage {
+      background: linear-gradient(160deg, var(--surface-alt), var(--bg));
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .live-bubble {
+      background: var(--surface);
+      border: 2px solid var(--text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
+      position: relative;
+    }
+
+    .bubble-speaker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bubble-copy {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .gloss-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      border: 1px dashed var(--teal);
+      font-size: 11px;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .gloss-chip.hidden { display: none; }
+
+    /* Illustrated POS Tablet Mini Scene (Fixed Dial 1 Art) */
+    .pos-scene {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 9px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .pos-tablet {
+      background: var(--code-bg);
+      color: #f4f4f5;
+      border-radius: 8px;
+      padding: 7px 8px;
+      border: 2px solid var(--slate, #475569);
+      text-align: center;
+    }
+
+    .pos-header {
+      font-size: 9px;
+      color: #a1a1aa;
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .pos-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .pos-btn {
+      padding: 4px 2px;
+      border-radius: 4px;
+      background: #c2410c;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .pos-notip {
+      font-size: 8.5px;
+      color: #71717a;
+      text-decoration: underline;
+    }
+
+    .prompt-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.2px;
+      line-height: 1.35;
+    }
+
+    .prompt-row strong {
+      color: var(--teal);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+    }
+
+    /* Gauges Right Column */
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .gauge-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .g-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .g-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .g-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .g-val.teal { color: var(--teal); }
+
+    .g-track {
+      height: 7px;
+      background: var(--bar-bg);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .g-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .g-fill.teal { background: var(--teal); }
+
+    .g-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .scaffold-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .scaf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.2px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .scaf-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+    .scaf-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .scaf-pill.on {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .scaf-pill.off {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .science-note {
+      font-size: 10.8px;
+      line-height: 1.38;
+      color: var(--text-muted);
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* TAB 2: Payload & Network Simulator */
+    .sim-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .sim-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .payload-chart-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pbar-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 104px;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .pbar-row.selected {
+      background: var(--accent-soft);
+      outline: 1px solid var(--accent);
+    }
+
+    .pbar-lvl {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .pbar-stack {
+      height: 18px;
+      background: var(--bar-bg);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-art { background: var(--teal); height: 100%; transition: width 0.3s ease; }
+    .seg-aud { background: var(--accent); height: 100%; transition: width 0.3s ease; }
+    .seg-json { background: var(--indigo); height: 100%; transition: width 0.3s ease; }
+
+    .pbar-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .legend-inline {
+      display: flex;
+      gap: 12px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .net-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .net-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .net-speed {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .net-time {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--teal);
+      margin: 2px 0;
+    }
+
+    .net-sub {
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .sla-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sla-box strong { color: var(--accent); }
+
+    /* TAB 3: 4-Layer Cartridge & Zod 4 Schema */
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .layer-card {
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .layer-card:hover { border-color: var(--text-muted); }
+
+    .layer-card.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .lc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .lc-name {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .lc-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .lc-desc {
+      font-size: 10.8px;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 10.6px;
+      line-height: 1.45;
+      overflow: auto;
+      flex: 1;
+      white-space: pre;
+      border: 1px solid var(--border);
+    }
+
+    .ck-key { color: #7dd3fc; }
+    .ck-str { color: #86efac; }
+    .ck-num { color: #fdba74; }
+    .ck-bool { color: #f472b6; }
+
+    .layer-why {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--teal-soft);
+      border-left: 3px solid var(--teal);
+      font-size: 11px;
+      line-height: 1.36;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      #panel-dial.active,
+      #panel-payload.active,
+      #panel-layers.active { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 3 • Dual-Dial Engine &amp; 4-Layer Cartridge Architecture</div>
+        <h1 class="title">Calibrated Speech Rates, Fading Scaffolds &amp; Lazy Audio Keep Issues Under 3.2 MB</h1>
+      </div>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="dial-strip" aria-label="Dual-Dial Live Controls">
+      <div class="dial-fixed">
+        <span class="dial-tag">Dial 1 Fixed</span>
+        <strong>Folio • Toronto Café POS Tipping Screen</strong>
+        <span style="color:var(--text-muted);">(Identical Artwork &amp; Adult Stakes)</span>
+      </div>
+      <div class="dial-fixed">
+        <span class="dial-tag d2">Dial 2 CEFR Lens</span>
+        <div class="cefr-pills" role="group" aria-label="Select CEFR Lens">
+          <button class="cefr-btn" data-level="A1" type="button">A1</button>
+          <button class="cefr-btn" data-level="A2" type="button">A2</button>
+          <button class="cefr-btn active" data-level="B1" type="button">B1</button>
+          <button class="cefr-btn" data-level="B2" type="button">B2</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Dual-Dial Engine Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dial">1. Live Dual-Dial Panel &amp; Scaffolding</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="payload">2. Mobile Payload &amp; 4G/Bus Simulator</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="layers">3. 4-Layer Cartridge &amp; Zod 4 Schema</button>
+      </div>
+      <span class="tab-hint">48 kbps mono AAC/Opus • Lazy-loaded active lens only</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: LIVE DUAL-DIAL SIMULATOR -->
+      <section class="tab-panel active" id="panel-dial" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Same Illustrated Frame • Live HTML/SVG Bubble Swap</h2>
+            <span class="badge" id="dialBadge">B1 • 140 WPM • 15–22w</span>
+          </div>
+
+          <div class="comic-stage">
+            <div class="live-bubble">
+              <div class="bubble-speaker">
+                <span>Minh (HCMC Designer in Toronto)</span>
+                <span id="bubbleMeta" style="font-family:var(--font-mono); color:var(--text-muted);">5 lines • 16.1% phone height</span>
+              </div>
+              <div class="bubble-copy" id="liveBubbleText">
+                “The screen makes 'No tip' tiny. Feels awkward when the barista is watching.”
+              </div>
+              <div class="gloss-chip" id="liveGlossChip">
+                <span>Tap Gloss (Opt-In):</span> <span id="liveGlossText">awkward → khó xử / ngại ngùng</span>
+              </div>
+            </div>
+
+            <div class="pos-scene">
+              <div class="pos-tablet" aria-label="Countertop POS Tablet showing 18%, 22%, 25% tip presets">
+                <div class="pos-header">TOTAL: $6.50 • ADD A TIP?</div>
+                <div class="pos-btns">
+                  <div class="pos-btn">18%</div>
+                  <div class="pos-btn">22%</div>
+                  <div class="pos-btn">25%</div>
+                </div>
+                <div class="pos-notip">Custom / No tip</div>
+              </div>
+              <div class="prompt-box">
+                <div class="prompt-row">
+                  <strong>Micro-Prompt Inside Panel</strong>
+                  <span id="livePrompt">Sort 3 reasons why digital tipping creates social pressure.</span>
+                </div>
+                <div class="prompt-row">
+                  <strong>Target Learner Output</strong>
+                  <span id="liveOutput">20-sec voice reaction: tip or skip, and why?</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Synchronized CEFR Telemetry &amp; Fading Scaffolds</h2>
+            <span class="badge">Text Inspector + Cathoven QA</span>
+          </div>
+
+          <div class="gauge-grid">
+            <div class="gauge-card">
+              <div class="g-top">
+                <span class="g-lbl">Target Audio Cadence</span>
+                <span class="g-val" id="gWpmVal">140 WPM</span>
+              </div>
+              <div class="g-track"><div class="g-fill" id="gWpmFill" style="width:63%;"></div></div>
+              <div class="g-sub" id="gWpmSub">EngReel B1: 130–159 wpm (vs. 198 wpm UK avg)</div>
+            </div>
+
+            <div class="gauge-card">
+              <div class="g-top">
+                <span class="g-lbl">390×844 Bubble Height</span>
+                <span class="g-val teal" id="gHeightVal">16.1%</span>
+              </div>
+              <div class="g-track"><div class="g-fill teal" id="gHeightFill" style="width:76%;"></div></div>
+              <div class="g-sub" id="gHeightSub">5 lines @ 16px (~31 chars/line) • 15–22w cap</div>
+            </div>
+
+            <div class="gauge-card">
+              <div class="g-top">
+                <span class="g-lbl">Issue Script &amp; Audio</span>
+                <span class="g-val" id="gAudioVal">1.56 MB</span>
+              </div>
+              <div class="g-track"><div class="g-fill" id="gAudioFill" style="width:78%;"></div></div>
+              <div class="g-sub" id="gAudioSub">620 words • 4.43 min @ 48 kbps (6 KB/s)</div>
+            </div>
+
+            <div class="gauge-card">
+              <div class="g-top">
+                <span class="g-lbl">Lexical Orientation</span>
+                <span class="g-val teal" id="gLexVal">2,750–3,250</span>
+              </div>
+              <div class="g-track"><div class="g-fill teal" id="gLexFill" style="width:78%;"></div></div>
+              <div class="g-sub">Milton (2010) lemmas • 95%–98% token target</div>
+            </div>
+          </div>
+
+          <div class="scaffold-panel">
+            <div>
+              <div class="scaf-row"><span>Inline Gloss Mode</span><span class="scaf-pill" id="scafGloss">Opt-In Target Only</span></div>
+              <div class="scaf-row"><span>Sentence Starters / Rule Cards</span><span class="scaf-pill" id="scafStarter">Faded (Independent)</span></div>
+              <div class="scaf-row"><span>Audio Playback Default</span><span class="scaf-pill" id="scafAudio">On-Demand Sync</span></div>
+            </div>
+            <div class="science-note" id="scienceNote">
+              <strong>Expertise Reversal Guardrail (Kalyuga 2000/2007; 2025 meta-analysis):</strong> Novice glosses lift comprehension, but forced redundant scaffolds slow higher-proficiency readers—so POPZINE fades support automatically from A1 to B2.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MOBILE PAYLOAD & NETWORK SIMULATOR -->
+      <section class="tab-panel" id="panel-payload" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">14-Panel Mobile Issue Payload Breakdown (Active Lens Only)</h2>
+            <span class="badge" id="payloadTotalBadge">2.63 MB Total</span>
+          </div>
+
+          <div class="sim-controls" role="group" aria-label="Select Art Compression Profile">
+            <button class="sim-btn" data-art="flat" type="button">Flat Art • Spark/Vector (65 KB/panel)</button>
+            <button class="sim-btn active" data-art="avif" type="button">Textured • Pulse/Folio AVIF (75 KB/panel)</button>
+            <button class="sim-btn" data-art="webp" type="button">Textured • WebP Fallback (115 KB/panel)</button>
+          </div>
+
+          <div class="legend-inline">
+            <span><i class="dot" style="background:var(--teal);"></i>14 Art-Only Panels</span>
+            <span><i class="dot" style="background:var(--accent);"></i>Active CEFR Audio (48 kbps)</span>
+            <span><i class="dot" style="background:var(--indigo);"></i>4-Layer JSON (~45 KB gz)</span>
+          </div>
+
+          <div class="payload-chart-wrap" id="payloadBars"></div>
+
+          <div class="science-note" style="margin-top:6px;">
+            <strong>Baseline Benchmark (Report Section 3):</strong> Textured/flat AVIF B1 mobile issues total <strong>2.49–2.63 MB</strong> (~2s on weak 10 Mbps 4G; 10–11s on a congested 2 Mbps bus link). A complete <strong>12-issue offline season occupies just 31.5 MB</strong>.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Simulated Download Time (<span id="netActiveLabel">B1 • Textured AVIF</span>)</h2>
+            <span class="badge">Simulation Controls</span>
+          </div>
+
+          <div class="net-grid">
+            <div class="net-card">
+              <div class="net-speed">VN Cellular Median<br/>(219.93 Mbps)</div>
+              <div class="net-time" id="tFast">0.1 s</div>
+              <div class="net-sub">DataReportal 2027</div>
+            </div>
+            <div class="net-card">
+              <div class="net-speed">Weak 4G Link<br/>(10 Mbps)</div>
+              <div class="net-time" id="t4g">2.1 s</div>
+              <div class="net-sub">Typical urban commute</div>
+            </div>
+            <div class="net-card">
+              <div class="net-speed">Congested Bus<br/>(2 Mbps)</div>
+              <div class="net-time" id="tBus" style="color:var(--accent);">10.5 s</div>
+              <div class="net-sub">Worst-case peak hour</div>
+            </div>
+          </div>
+
+          <div class="sla-box">
+            <div>
+              <strong>Lexical Coverage Cliff (Nation 2006; Laufer 2010):</strong> Unaided authentic reading requires <strong>98%</strong> coverage (8,000–9,000 word families; 6,000–7,000 spoken) and minimal comprehension needs <strong>95%</strong> (4,000–5,000 families). Dual-Dial calibrates each lens to <strong>95%–98% known tokens</strong> (2–5 unfamiliar items per 100 words).
+            </div>
+            <div>
+              <strong>Empirical Audio Speed Evidence:</strong> Wang Li (2021) measured UK English at <strong>198 wpm</strong> (<strong>222 wpm</strong> conversation). Moderating elementary listening from 116 to <strong>98 wpm</strong> raised accuracy from <strong>64.0% to 71.5%</strong>, whereas slowing to 58 wpm gave no significant gain—anchoring POPZINE at <strong>95–165 wpm</strong>.
+            </div>
+            <div>
+              <strong>CEFR 2020 Mediation &amp; English Grammar Profile:</strong> Removes native-speaker benchmarks; revisits early grammar at higher pragmatic stakes (e.g., B2 past simple softening: <em>"I was wondering if..."</em>).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 4-LAYER CARTRIDGE & ZOD 4 SCHEMA -->
+      <section class="tab-panel" id="panel-layers" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Four Decoupled Content Cartridge Layers</h2>
+            <span class="badge">Click Layer to Inspect JSON</span>
+          </div>
+          <div class="layer-stack" id="layerStack"></div>
+          <div class="layer-why" id="layerWhy">
+            <strong>Strategic Payoff:</strong> Commission artwork once; text scaling, accessibility zoom, CEFR swaps, translations, and Year 2 subject overlays never require re-illustration.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="schemaTitle">Zod 4 Issue Manifest — Layer 1: Visual Shell</h2>
+            <span class="badge">folio-2027-01-tipping-screen</span>
+          </div>
+          <pre class="code-box" id="schemaCode"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: Nation (2006), Laufer &amp; Ravenhorst-Kalovski (2010), Milton (2010), Kalyuga et al. (2000/2007/2025), CEFR 2020, Wang Li (2021), EngReel, Astro Zod 4 Schema.</span>
+      <span>POPZINE Blueprint • Component 3/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme Control
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // Exact CEFR Data from Source Document & Section 3
+      const cefrLevels = {
+        A1: {
+          level: "A1",
+          wpm: 95,
+          wpmPct: 43,
+          wpmSub: "EngReel A1: <100 wpm (98 wpm lifted accuracy 64.0%→71.5%)",
+          wordsIssue: 320,
+          audioMin: 3.37,
+          audioMB: 1.18,
+          bubbleCap: "8–14 words",
+          lines: 3,
+          heightPct: 10.8,
+          lexRange: "<1,500",
+          lexPct: 35,
+          bubble: "“Total: $6.50. Add a tip? 18% / 22% / 25% / No tip.”",
+          prompt: "Tap the button you want. Hear and repeat one polite phrase.",
+          output: "“No tip, thank you.” / “One dollar, please.”",
+          glossVisible: true,
+          glossText: "tip → tiền boa • takeaway → mang đi (tap-to-reveal visual/VN)",
+          scafGloss: { label: "Visual + VN Micro-Glosses", state: "on" },
+          scafStarter: { label: "Sentence Starters ON", state: "on" },
+          scafAudio: { label: "Synced Slow Audio ON", state: "on" },
+          science: "<strong>Novice Support (Yeung, Jin &amp; Sweller 1998; 2025 meta-analysis):</strong> Integrated micro-glosses and synced 95 wpm audio prevent cognitive overload while preserving full adult scenario dignity."
+        },
+        A2: {
+          level: "A2",
+          wpm: 115,
+          wpmPct: 52,
+          wpmSub: "EngReel A2: 100–129 wpm (steady conversational clarity)",
+          wordsIssue: 450,
+          audioMin: 3.91,
+          audioMB: 1.38,
+          bubbleCap: "12–18 words",
+          lines: 4,
+          heightPct: 13.5,
+          lexRange: "1,500–2,500",
+          lexPct: 58,
+          bubble: "“Wait — I ordered at the counter. Do people still tip here?”",
+          prompt: "Pick the local rule card that fits takeaway coffee.",
+          output: "1-sentence explanation + polite choice aloud.",
+          glossVisible: true,
+          glossText: "counter → quầy gọi món (the desk where you pay and pick up coffee)",
+          scafGloss: { label: "Guided Inline Hints", state: "on" },
+          scafStarter: { label: "Local Rule Cards ON", state: "on" },
+          scafAudio: { label: "Synced Audio ON", state: "on" },
+          science: "<strong>Dignified A2 Adult Wedge:</strong> Real international financial/etiquette dilemmas paired with guided rule cards and 1,500–2,500 high-frequency lemmas avoid childish textbook dialogues."
+        },
+        B1: {
+          level: "B1",
+          wpm: 140,
+          wpmPct: 64,
+          wpmSub: "EngReel B1: 130–159 wpm (natural transitional pace)",
+          wordsIssue: 620,
+          audioMin: 4.43,
+          audioMB: 1.56,
+          bubbleCap: "15–22 words",
+          lines: 5,
+          heightPct: 16.1,
+          lexRange: "2,750–3,250",
+          lexPct: 78,
+          bubble: "“The screen makes 'No tip' tiny. Feels awkward when the barista is watching.”",
+          prompt: "Sort 3 reasons why digital tipping creates social pressure.",
+          output: "20-sec voice reaction: tip or skip, and why?",
+          glossVisible: true,
+          glossText: "awkward → khó xử (Opt-in target glosses only)",
+          scafGloss: { label: "Opt-In Target Only", state: "neutral" },
+          scafStarter: { label: "Faded (Independent)", state: "off" },
+          scafAudio: { label: "On-Demand Sync", state: "neutral" },
+          science: "<strong>CEFR 2020 B1 Transition:</strong> Grammatical inaccuracy naturally rises around B1 as learners leave memorized routines—so POPZINE fades sentence frames while keeping Beat 5 L1 clarity coaching gentle."
+        },
+        B2: {
+          level: "B2",
+          wpm: 165,
+          wpmPct: 76,
+          wpmSub: "EngReel B2: 160–179 wpm (approaching 198 wpm UK avg)",
+          wordsIssue: 780,
+          audioMin: 4.73,
+          audioMB: 1.66,
+          bubbleCap: "18–25 words",
+          lines: 6,
+          heightPct: 18.8,
+          lexRange: "3,250–3,750",
+          lexPct: 95,
+          bubble: "“Preset tip screens shifted tipping from rewarding service to subsidizing wages.”",
+          prompt: "Annotate the hidden framing tactic, then draft a counter-argument.",
+          output: "Nuanced hedged stance comparing Vietnam vs. North America.",
+          glossVisible: false,
+          glossText: "",
+          scafGloss: { label: "Zero Forced Glosses", state: "off" },
+          scafStarter: { label: "Zero Sentence Frames", state: "off" },
+          scafAudio: { label: "Toggle-Off (Listen-First)", state: "off" },
+          science: "<strong>Expertise Reversal Prevention (Kalyuga 2000/2007):</strong> Forced glosses and simultaneous audio-plus-text increase extraneous load for B2 readers; making audio toggleable preserves Mayer's Redundancy Principle."
+        }
+      };
+
+      const artProfiles = {
+        flat: { label: "Flat Art (65 KB/p)", kbPerPanel: 65 },
+        avif: { label: "Textured AVIF (75 KB/p)", kbPerPanel: 75 },
+        webp: { label: "Textured WebP (115 KB/p)", kbPerPanel: 115 }
+      };
+
+      let activeLevel = "B1";
+      let activeArt = "avif";
+
+      function updateDialUI() {
+        const d = cefrLevels[activeLevel];
+        document.querySelectorAll(".cefr-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.level === activeLevel);
+        });
+
+        document.getElementById("dialBadge").textContent = `${d.level} • ${d.wpm} WPM • ${d.bubbleCap}`;
+        document.getElementById("bubbleMeta").textContent = `${d.lines} lines • ${d.heightPct}% phone height`;
+        document.getElementById("liveBubbleText").textContent = d.bubble;
+
+        const gChip = document.getElementById("liveGlossChip");
+        gChip.classList.toggle("hidden", !d.glossVisible);
+        document.getElementById("liveGlossText").textContent = d.glossText;
+
+        document.getElementById("livePrompt").textContent = d.prompt;
+        document.getElementById("liveOutput").textContent = d.output;
+
+        document.getElementById("gWpmVal").textContent = `${d.wpm} WPM`;
+        document.getElementById("gWpmFill").style.width = `${d.wpmPct}%`;
+        document.getElementById("gWpmSub").textContent = d.wpmSub;
+
+        document.getElementById("gHeightVal").textContent = `${d.heightPct}%`;
+        document.getElementById("gHeightFill").style.width = `${Math.min(100, (d.heightPct / 22) * 100).toFixed(0)}%`;
+        document.getElementById("gHeightSub").textContent = `${d.lines} lines @ 16px (~31 chars/line) • ${d.bubbleCap}`;
+
+        document.getElementById("gAudioVal").textContent = `${d.audioMB.toFixed(2)} MB`;
+        document.getElementById("gAudioFill").style.width = `${((d.audioMB / 2.0) * 100).toFixed(0)}%`;
+        document.getElementById("gAudioSub").textContent = `${d.wordsIssue} words • ${d.audioMin} min @ 48 kbps (6 KB/s)`;
+
+        document.getElementById("gLexVal").textContent = d.lexRange;
+        document.getElementById("gLexFill").style.width = `${d.lexPct}%`;
+
+        setScaf("scafGloss", d.scafGloss);
+        setScaf("scafStarter", d.scafStarter);
+        setScaf("scafAudio", d.scafAudio);
+        document.getElementById("scienceNote").innerHTML = d.science;
+
+        renderPayload();
+      }
+
+      function setScaf(id, obj) {
+        const el = document.getElementById(id);
+        el.textContent = obj.label;
+        el.className = "scaf-pill" + (obj.state === "on" ? " on" : obj.state === "off" ? " off" : "");
+      }
+
+      function renderPayload() {
+        const artObj = artProfiles[activeArt];
+        const artMB = (14 * artObj.kbPerPanel) / 1024;
+        const jsonMB = 45 / 1024;
+        const maxMB = 3.5;
+
+        const container = document.getElementById("payloadBars");
+        container.innerHTML = "";
+
+        ["A1", "A2", "B1", "B2"].forEach((lvl) => {
+          const d = cefrLevels[lvl];
+          const totalMB = artMB + d.audioMB + jsonMB;
+          const artPct = ((artMB / maxMB) * 100).toFixed(1);
+          const audPct = ((d.audioMB / maxMB) * 100).toFixed(1);
+          const jsonPct = Math.max(1.5, ((jsonMB / maxMB) * 100)).toFixed(1);
+
+          const row = document.createElement("div");
+          row.className = "pbar-row" + (lvl === activeLevel ? " selected" : "");
+          row.innerHTML = `
+            <div class="pbar-lvl">${lvl}</div>
+            <div class="pbar-stack" title="Art: ${artMB.toFixed(2)} MB | Audio: ${d.audioMB.toFixed(2)} MB | JSON: 0.04 MB">
+              <div class="seg-art" style="width:${artPct}%"></div>
+              <div class="seg-aud" style="width:${audPct}%"></div>
+              <div class="seg-json" style="width:${jsonPct}%"></div>
+            </div>
+            <div class="pbar-meta">${totalMB.toFixed(2)} MB</div>
+          `;
+          row.addEventListener("click", () => {
+            activeLevel = lvl;
+            updateDialUI();
+          });
+          container.appendChild(row);
+        });
+
+        const curTotal = artMB + cefrLevels[activeLevel].audioMB + jsonMB;
+        document.getElementById("payloadTotalBadge").textContent = `${curTotal.toFixed(2)} MB Total (${activeLevel})`;
+        document.getElementById("netActiveLabel").textContent = `${activeLevel} • ${artObj.label}`;
+
+        // Download time in seconds: (MB * 8 megabits) / Mbps
+        const mbits = curTotal * 8;
+        document.getElementById("tFast").textContent = `${(mbits / 219.93).toFixed(2)} s`;
+        document.getElementById("t4g").textContent = `${(mbits / 10).toFixed(1)} s`;
+        document.getElementById("tBus").textContent = `${(mbits / 2).toFixed(1)} s`;
+      }
+
+      document.querySelectorAll(".cefr-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeLevel = btn.dataset.level;
+          updateDialUI();
+        });
+      });
+
+      document.querySelectorAll(".sim-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeArt = btn.dataset.art;
+          document.querySelectorAll(".sim-btn").forEach((b) => b.classList.toggle("active", b.dataset.art === activeArt));
+          renderPayload();
+        });
+      });
+
+      // TAB 3: 4-Layer Architecture & Verbatim Zod 4 Schema Slices
+      const layers = [
+        {
+          id: "l1",
+          name: "Layer 1: Visual Shell",
+          tag: "layer1_visualShell",
+          desc: "Art-only compressed panel assets (AVIF/WebP), aspect ratios, gutter pacing, palette tokens, hotspot bounding boxes, and empty SVG bubble anchor slots.",
+          why: "<strong>Strategic Payoff:</strong> Commission artwork <em>once</em>; text scaling, accessibility zoom, CEFR swaps, translations, and Year 2 subject overlays never require re-illustration.",
+          code: `{
+  "issueMeta": {
+    "id": "folio-2027-01-tipping-screen",
+    "imprint": "folio",
+    "bridgeArchetype": "unwritten-rules",
+    "aiDisclosure": { "art": "human-illustrated",
+      "audio": { "A1": "neural-tts-labeled", "B1": "human-voice-actor" } }
+  },
+  "layer1_visualShell": {
+    "themeTokens": { "paper": "#FAF8F3", "ink": "#18181B", "accent": "#C2410C" },
+    "panels": [{
+      "panelId": "p04", "beat": "curate", "vngRole": "peak",
+      "assets": {
+        "mobileAvif": "/issues/folio-01/p04-800.avif",
+        "mobileWebp": "/issues/folio-01/p04-800.webp",
+        "desktop2xAvif": "/issues/folio-01/p04-1600.avif"
+      },
+      "aspectRatio": "800/1040", "gutterAfterPx": 640,
+      "bubbleAnchors": [
+        { "slotId": "b04_1", "speaker": "minh", "xPct": 12, "yPct": 8,
+          "maxWPct": 76, "tailTarget": [48, 42] }
+      ],
+      "hotspots": [
+        { "id": "hs_tiny_notip", "bboxPct": [62, 74, 24, 10],
+          "factRef": "fact_dark_pattern" }
+      ]
+    }]
+  }
+}`
+        },
+        {
+          id: "l2",
+          name: "Layer 2: Semantic Graph",
+          tag: "layer2_semanticGraph",
+          desc: "Reusable character metadata, canonical scene facts, timeline relations, evidence tags, and branching consequences shared across all lenses.",
+          why: "<strong>Strategic Payoff:</strong> Keeps story logic consistent across all four CEFR lenses and lets Year 2 non-EFL cartridges reference the exact same visual clues.",
+          code: `{
+  "layer2_semanticGraph": {
+    "characters": {
+      "minh": {
+        "name": "Minh",
+        "role": "HCMC product designer visiting Toronto",
+        "voiceAccent": "vi-en-fluent"
+      },
+      "barista": {
+        "name": "Chloe",
+        "role": "Toronto café barista",
+        "voiceAccent": "en-CA"
+      }
+    },
+    "facts": {
+      "fact_dark_pattern": {
+        "concept": "UI friction hides 'No tip' option",
+        "evidenceTag": "visual-cue"
+      }
+    }
+  }
+}`
+        },
+        {
+          id: "l3",
+          name: "Layer 3: Domain Cartridges",
+          tag: "layer3_domainCartridges",
+          desc: "Swappable pedagogy packs mounted atop Layers 1–2: today's EFL Cartridge (A1–B2 bubbles, lazy audio URLs, glosses, L1 Verify targets); future Finance/Media/Science.",
+          why: "<strong>Strategic Payoff:</strong> Turns one illustrated universe into multiple courses and CLIL modules with zero frontend engine rewrites (50.0% Year 2 cost drop).",
+          code: `{
+  "layer3_domainCartridges": {
+    "efl_v1": {
+      "lenses": {
+        "A2": {
+          "targetWpm": 115,
+          "scaffolding": { "glossMode": "guided", "sentenceStarter": true, "audioDefault": "sync" },
+          "bubbles": { "b04_1": {
+            "text": "Wait — I ordered at the counter. Do people still tip here?",
+            "audioUrl": "/audio/folio-01/a2/b04_1.m4a"
+          }},
+          "l1VerifyTargets": ["final-s-plural", "polite-refusal-softener"]
+        },
+        "B2": {
+          "targetWpm": 165,
+          "scaffolding": { "glossMode": "none", "sentenceStarter": false, "audioDefault": "toggle-off" },
+          "bubbles": { "b04_1": {
+            "text": "Preset tip screens shifted tipping from rewarding service to subsidizing wages.",
+            "audioUrl": "/audio/folio-01/b2/b04_1.m4a"
+          }},
+          "l1VerifyTargets": ["pragmatic-hedging", "verb-noun-collocation"]
+        }
+      }
+    },
+    "financial_literacy_v1": {
+      "status": "year2-plugin-slot",
+      "hooks": ["fact_dark_pattern"]
+    }
+  }
+}`
+        },
+        {
+          id: "l4",
+          name: "Layer 4: Private Evidence Vault",
+          tag: "piiAllowed: false",
+          desc: "Client-side IndexedDB schema capturing clipped Field Notes, sequence states, distilled headlines, local MediaRecorder voice Blobs, self-audits, and Zine Receipts.",
+          why: "<strong>Strategic Payoff:</strong> Keeps 100% of learner responses and voice recordings off central servers, insulating schools and POPZINE from Vietnam PDPL sensitive-data liability.",
+          code: `{
+  "layer4_evidenceVaultSchema": {
+    "storageEngine": "IndexedDB-local-only",
+    "piiAllowed": false,
+    "records": [
+      "clippedFactIds",
+      "sequenceAnswers",
+      "distilledHeadline",
+      "voiceBlobRef",
+      "verifySelfAudit",
+      "validateTransferChoice",
+      "zineReceiptHash"
+    ]
+  }
+}`
+        }
+      ];
+
+      let activeLayer = "l1";
+      const layerStack = document.getElementById("layerStack");
+
+      function highlightJson(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?)/g, function (match) {
+            if (/^"/.test(match)) {
+              if (/:$/.test(match)) {
+                return '<span class="ck-key">' + match + "</span>";
+              }
+              return '<span class="ck-str">' + match + "</span>";
+            }
+            if (/true|false|null/.test(match)) {
+              return '<span class="ck-bool">' + match + "</span>";
+            }
+            return '<span class="ck-num">' + match + "</span>";
+          });
+      }
+
+      function renderLayers() {
+        layerStack.innerHTML = "";
+        layers.forEach((l) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "layer-card" + (l.id === activeLayer ? " active" : "");
+          btn.innerHTML = `
+            <div class="lc-top">
+              <span class="lc-name">${l.name}</span>
+              <span class="lc-tag">${l.tag}</span>
+            </div>
+            <div class="lc-desc">${l.desc}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activeLayer = l.id;
+            renderLayers();
+          });
+          layerStack.appendChild(btn);
+        });
+
+        const cur = layers.find((x) => x.id === activeLayer);
+        document.getElementById("schemaTitle").textContent = `Zod 4 Issue Manifest — ${cur.name}`;
+        document.getElementById("layerWhy").innerHTML = cur.why;
+        document.getElementById("schemaCode").innerHTML = highlightJson(cur.code);
+      }
+
+      updateDialUI();
+      renderLayers();
+    })();
+  </script>
+</body>
+</html>

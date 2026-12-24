@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPZINE — Gated 2027–2028+ Strategic Rollout &amp; Risk Mitigation Matrix</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd2;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-soft: rgba(194, 65, 12, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --bar-bg: #e8e2d8;
+      --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242e;
+      --border: #2c3340;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
+      --bar-bg: #272d3a;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      height: 650px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group { min-width: 0; }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+    .badge.teal { background: var(--teal-soft); color: var(--teal); }
+    .badge.warn { background: var(--rose-soft); color: var(--rose); }
+
+    /* TAB 1: 4-Phase Gated Timeline */
+    .phase-rail {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .phase-node {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .phase-node:hover { border-color: var(--text-muted); }
+
+    .phase-node.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .phase-node.cleared {
+      border-color: var(--ok);
+    }
+
+    .pn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .phase-node.cleared .pn-top { color: var(--ok); }
+
+    .pn-title {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .pn-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .deliv-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .deliv-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.4px;
+      line-height: 1.4;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .d-bullet {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .gate-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .gate-btn:hover { border-color: var(--teal); }
+
+    .gate-btn.passed {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .g-check {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--surface);
+      color: transparent;
+      margin-top: 1px;
+    }
+
+    .gate-btn.passed .g-check {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .g-metric {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .gate-btn.passed .g-metric { color: var(--ok); }
+
+    .g-desc {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    .gate-status {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 11px;
+      line-height: 1.38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gate-status.go {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--text);
+    }
+
+    /* TAB 2: Year 2 Cross-Subject CLIL */
+    .spine-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .spine-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+    }
+
+    .spine-verbs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sv-chip {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .clil-grid {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .domain-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .domain-btn {
+      text-align: left;
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .domain-btn:hover { border-color: var(--text-muted); }
+
+    .domain-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .db-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .db-name {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .db-tag {
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+
+    .db-sub {
+      font-size: 10.8px;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+
+    .clil-detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.4px;
+      line-height: 1.42;
+    }
+
+    .info-box.teal {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+    }
+
+    .info-box.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
+    .ib-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .info-box.teal .ib-lbl { color: var(--teal); }
+    .info-box.warn .ib-lbl { color: var(--amber); }
+
+    /* TAB 3: Top 5 Execution Risks */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .risk-btn {
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .risk-btn:hover { border-color: var(--text-muted); }
+
+    .risk-btn.active {
+      background: var(--surface);
+      border-color: var(--rose);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .rb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rb-name {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rb-cat {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      white-space: nowrap;
+    }
+
+    .rb-prev {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .risk-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .rd-panel {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.6px;
+      line-height: 1.45;
+    }
+
+    .rd-panel.exp {
+      background: var(--rose-soft);
+      border: 1.5px solid var(--rose);
+    }
+
+    .rd-panel.mit {
+      background: var(--ok-soft);
+      border: 1.5px solid var(--ok);
+      flex: 1;
+    }
+
+    .rd-panel.owner {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .rd-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .rd-panel.exp .rd-lbl { color: var(--rose); }
+    .rd-panel.mit .rd-lbl { color: var(--ok); }
+
+    /* TAB 4: 30-Day Launch Checklist */
+    .launch-grid {
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .prog-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .prog-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bar-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .prog-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teal);
+      white-space: nowrap;
+    }
+
+    .sprint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sprint-card {
+      text-align: left;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sprint-card:hover { border-color: var(--teal); }
+
+    .sprint-card.done {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .sc-chk {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--text-muted);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+      margin-top: 2px;
+    }
+
+    .sprint-card.done .sc-chk {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .sc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .sc-title {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sc-wk {
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .sc-desc {
+      font-size: 11px;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+
+    .playtest-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .pt-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .pt-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 9px;
+    }
+
+    .pt-v {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .pt-l {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 780px) {
+      .phase-rail { grid-template-columns: repeat(2, 1fr); }
+      .phase-grid, .clil-grid, .risk-grid, .launch-grid { grid-template-columns: 1fr; }
+      .tab-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">Section 8 • Phased Execution Roadmap (2027–2028+) &amp; Year 2 Expansion</div>
+        <h1 class="title">Gated 24-Month Rollout, Cross-Subject CLIL Cartridges &amp; Risk Mitigation</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Execution Roadmap Views">
+      <div class="tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="roadmap">1. Gated 2027–2028+ Timeline</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="clil">2. Year 2 Cross-Subject CLIL</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="risks">3. Top 5 Execution Risks</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="launch">4. 30-Day Launch Tracker</button>
+      </div>
+      <span class="tab-hint">Gate capital behind completion, conversion &amp; QA metrics</span>
+    </nav>
+
+    <main class="stage">
+      <!-- TAB 1: GATED 24-MONTH TIMELINE -->
+      <section class="tab-panel active" id="panel-roadmap" role="tabpanel">
+        <div class="phase-rail" id="phaseRail" role="tablist" aria-label="Select Rollout Phase"></div>
+
+        <div class="phase-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="phaseTitle">Phase 1: Foundation Player &amp; Vertical Slice</h2>
+              <span class="badge teal" id="phaseTime">Q1 2027 (Months 1–3)</span>
+            </div>
+            <ul class="deliv-list" id="phaseDelivList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="gateTitle">Gate 1 — Interactive Go / No-Go Scorecard</h2>
+              <span class="badge accent" id="gateBadge">0 / 3 Cleared</span>
+            </div>
+            <div style="font-size:10.8px; color:var(--text-muted); margin-bottom:7px;">
+              Click each quantitative Go / No-Go threshold below to simulate gate readiness before releasing capital to the next phase.
+            </div>
+            <div class="gate-list" id="gateList"></div>
+            <div class="gate-status" id="gateStatus"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: YEAR 2 CROSS-SUBJECT CLIL CARTRIDGES -->
+      <section class="tab-panel" id="panel-clil" role="tabpanel">
+        <div class="spine-strip">
+          <span class="spine-lbl">Domain-Agnostic CODE-V Spine (Zero Player Rewrites):</span>
+          <div class="spine-verbs">
+            <span class="sv-chip">1. Notice Evidence</span>→
+            <span class="sv-chip">2. Map Structure</span>→
+            <span class="sv-chip">3. Distill Principle</span>→
+            <span class="sv-chip">4. Articulate Stance</span>→
+            <span class="sv-chip">5. Audit Error</span>→
+            <span class="sv-chip">6. Transfer</span>
+          </div>
+        </div>
+
+        <div class="clil-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Year 2 Expansion Slate (2028+)</h2>
+              <span class="badge ok">-50.0% Shell Reuse</span>
+            </div>
+            <div class="domain-stack" id="domainStack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="clilTitle">1. Media &amp; Data Literacy (“Signal vs. Noise”)</h2>
+              <span class="badge teal" id="clilBadge">Pulse &amp; Vector Shells</span>
+            </div>
+            <div class="clil-detail-stack">
+              <div class="info-box">
+                <div class="ib-lbl">Empirical Research Foundation</div>
+                <div id="clilResearch"></div>
+              </div>
+              <div class="info-box teal">
+                <div class="ib-lbl">Layer 1 Visual Shell &amp; Layer 2 Graph Reuse</div>
+                <div id="clilReuse"></div>
+              </div>
+              <div class="info-box warn" style="flex:1;">
+                <div class="ib-lbl" id="clilGuardLbl">Instructional Guardrail &amp; HCMC 2028–2030 Mandate Fit</div>
+                <div id="clilGuard"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TOP 5 EXECUTION RISKS -->
+      <section class="tab-panel" id="panel-risks" role="tabpanel">
+        <div class="risk-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Top Five Execution Risks</h2>
+              <span class="badge warn">Select Risk</span>
+            </div>
+            <div class="risk-list" id="riskList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="riskTitle">1. iOS Safari 7-Day Local Data Loss</h2>
+              <span class="badge warn" id="riskCatBadge">PWA / Storage</span>
+            </div>
+            <div class="risk-drawer">
+              <div class="rd-panel exp">
+                <div class="rd-lbl">Root Mechanism &amp; Business Exposure</div>
+                <div id="riskMechanism"></div>
+              </div>
+              <div class="rd-panel mit">
+                <div class="rd-lbl">Concrete Architectural &amp; Operational Mitigation</div>
+                <div id="riskMitigation"></div>
+              </div>
+              <div class="rd-panel owner" id="riskAnchor"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 30-DAY LAUNCH TRACKER -->
+      <section class="tab-panel" id="panel-launch" role="tabpanel">
+        <div class="launch-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Immediate 30-Day Launch Checklist (Folio #01 Vertical Slice)</h2>
+              <span class="badge teal" id="launchBadge">0 / 4 Tracks Ready</span>
+            </div>
+            <div class="prog-row">
+              <div class="prog-track"><div class="prog-fill" id="launchFill" style="width:0%;"></div></div>
+              <span class="prog-val" id="launchPct">0% Complete</span>
+            </div>
+            <div class="sprint-list" id="sprintList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">HCMC Field Playtest Targets</h2>
+              <span class="badge accent">Before Issue #02</span>
+            </div>
+            <div class="playtest-box">
+              <div class="pt-stat-grid">
+                <div class="pt-stat">
+                  <div class="pt-v">30 Copies</div>
+                  <div class="pt-l">Single-sheet A4 folded mini-zines printed via client <code>pdf-lib</code></div>
+                </div>
+                <div class="pt-stat">
+                  <div class="pt-v">25–30 Adults</div>
+                  <div class="pt-l">Target learners across 2 HCMC speaking clubs (D1, D3, or Binh Thanh)</div>
+                </div>
+                <div class="pt-stat">
+                  <div class="pt-v">≥65% / &lt;5%</div>
+                  <div class="pt-l">Beat 1–6 completion floor &amp; mobile voice-capture failure ceiling</div>
+                </div>
+                <div class="pt-stat">
+                  <div class="pt-v">≥4.2 / 5</div>
+                  <div class="pt-l">Adult "dignified, non-patronizing tone" playtest rating gate</div>
+                </div>
+              </div>
+
+              <div class="info-box teal" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="ib-lbl">Issue #02 Greenlight Criteria</div>
+                  Verify end-to-end Beat 1–6 completion, cross-browser iOS/Android <code>MediaRecorder</code> stability, B2 bubble legibility on 390 px viewports, and spontaneous spoken transfer at live speaking tables <em>before</em> commissioning Issue #02.
+                </div>
+                <div style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--teal); font-size:10.5px; font-weight:700;">
+                  3-Issue Inked Buffer Rule: Hold 3 inked issues ready before opening a 6-issue Season Drop.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Sources: POPZINE Blueprint Sec. 8, HCMC ESL Plan (Nov 2026), Roozenbeek &amp; van der Linden (Bad News), GFLEC (2024), Farinella (2018), Hosler &amp; Boomer (2011).</span>
+      <span>POPZINE Blueprint • Component 8/8</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeIcon.textContent = mode === "dark" ? "☀" : "☾";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === t;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + t));
+        });
+      });
+
+      // TAB 1: 4-Phase Gated Rollout (Verbatim from Section 8 Table)
+      const phases = [
+        {
+          id: "p1",
+          code: "PHASE 1",
+          time: "Q1 2027 (Months 1–3)",
+          shortTime: "Q1 2027",
+          title: "Foundation Player & Vertical Slice",
+          shortTitle: "Player & Folio Slice",
+          deliverables: [
+            "Ship Astro 6+ / Svelte 5 ZERO-LMS PWA shell, live HTML/SVG bubble renderer, and WCAG 2.2 AA 5-archetype library.",
+            "Deploy cross-browser MediaRecorder Tier 1 voice studio and client-side pdf-lib 8-page A4 mini-zine generator.",
+            "Release 2 flagship Folio issues (B1 first) and run 4 live Ho Chi Minh City café/club playtests."
+          ],
+          gateNum: "Gate 1",
+          gates: [
+            { id: "g1a", metric: "≥65% Beat 1–6 Completion", desc: "End-to-end completion rate verified on mid-range Android + iOS Safari devices.", passed: false },
+            { id: "g1b", metric: "<5% Mobile Voice-Capture Failure", desc: "MediaRecorder codec probing & mic-recovery stability across iOS Safari & Android Chrome.", passed: false },
+            { id: "g1c", metric: "≥4.2 / 5 Adult Tone Rating", desc: "HCMC playtest score confirming 'dignified, non-patronizing' editorial quality.", passed: false }
+          ]
+        },
+        {
+          id: "p2",
+          code: "PHASE 2",
+          time: "Q2 2027 (Months 4–6)",
+          shortTime: "Q2 2027",
+          title: "Dual-Dial Activation & Imprint #2",
+          shortTitle: "Dual-Dial & Imprint #2",
+          deliverables: [
+            "Activate live A1–B2 Dual-Dial lens switching with fading scaffolds and lazy-loaded Hybrid multi-accent audio on Folio issues.",
+            "Lock Text Inspector & Cathoven quantitative CEFR QA gate across all scripted lenses.",
+            "Launch Imprint #2 (Pulse for Teens/HS or Vector for University/VSTEP) on the same engine; integrate payOS VietQR + Zalo OA Growth."
+          ],
+          gateNum: "Gate 2",
+          gates: [
+            { id: "g2a", metric: "≥8% Free-to-Paid Conversion", desc: "Conversion from free zero-login Issue #1 into Single Issue (49k) or Season Pass (249k).", passed: false },
+            { id: "g2b", metric: "<2.7 MB AVIF Mobile Load", desc: "Validated active-lens payload ensuring ~2s load on 10 Mbps 4G and smooth bus commutes.", passed: false },
+            { id: "g2c", metric: "≥3 Paid B2B2C Pilot Packs", desc: "Early paid institutional club/center packs closed in Ho Chi Minh City.", passed: false }
+          ]
+        },
+        {
+          id: "p3",
+          code: "PHASE 3",
+          time: "Q3–Q4 2027 (Months 7–12)",
+          shortTime: "Q3–Q4 2027",
+          title: "Season Cadence & Educator Bridge",
+          shortTitle: "Season Drops & Bridge",
+          deliverables: [
+            "Establish predictable monthly/biweekly Season Drop cadence (6 issues/season) backed by a 3-issue inked launch buffer.",
+            "Add Educator Facilitation Cards (20-min speaking-table lesson guide tied to the folded A4 zine) and opt-in Tier 2 desktop Whisper-Tiny EN transcript assist.",
+            "Launch Imprints #3–#4 (Spark with MOET Pre-A1 hook + remaining track) timed to HCMC's 2027–2028 ESL school rollout."
+          ],
+          gateNum: "Gate 3",
+          gates: [
+            { id: "g3a", metric: "≥1,200 B2C + ≥25 B2B2C Packs", desc: "Positive Season 1 unit economics (402.0M VND net revenue vs. 359.2M VND cost floor).", passed: false },
+            { id: "g3b", metric: "≥40% Season-to-Season Renewal", desc: "Durable subscriber & center cohort retention entering Season 2.", passed: false },
+            { id: "g3c", metric: "Clean PDPL & AI Law Audit", desc: "Completed prior to Vietnam AI Law's September 2027 education grace-period cutoff.", passed: false }
+          ]
+        },
+        {
+          id: "p4",
+          code: "PHASE 4",
+          time: "2028+ (Year 2)",
+          shortTime: "2028+ (Yr 2)",
+          title: "Cross-Subject CLIL Cartridge Expansion",
+          shortTitle: "Year 2 CLIL Cartridges",
+          deliverables: [
+            "Mount non-EFL Domain Cartridges onto proven Layer 1 Visual Shells & Layer 2 Semantic Graphs with zero engine rewrites.",
+            "Release initial expansion slate: Media & Data Literacy, Everyday Finance, and Applied Urban Science.",
+            "Publish in Vietnamese and as English-Medium CLIL modules aligned to HCMC's 2028–2030 school mandates (25% CLIL target)."
+          ],
+          gateNum: "Gate 4",
+          gates: [
+            { id: "g4a", metric: "≥45% Per-Title Cost Reduction", desc: "Visual-shell reuse cost compression (modeled 50.0% drop to 20.65M VND / $810).", passed: false },
+            { id: "g4b", metric: "Validated Pre/Post Transfer Gains", desc: "Demonstrated conceptual & misconception-correction gains across CLIL pilots.", passed: false },
+            { id: "g4c", metric: "Multi-School DOET / Private Deals", desc: "First multi-school or private-network CLIL licensing agreements signed.", passed: false }
+          ]
+        }
+      ];
+
+      let activePhaseId = "p1";
+
+      function renderRoadmap() {
+        const rail = document.getElementById("phaseRail");
+        rail.innerHTML = "";
+
+        phases.forEach((p) => {
+          const passedCnt = p.gates.filter((g) => g.passed).length;
+          const allCleared = passedCnt === p.gates.length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "phase-node" + (p.id === activePhaseId ? " active" : "") + (allCleared ? " cleared" : "");
+          btn.innerHTML = `
+            <div class="pn-top"><span>${p.code} • ${p.shortTime}</span><span>${allCleared ? "✓ GO" : `${passedCnt}/${p.gates.length}`}</span></div>
+            <div class="pn-title">${p.shortTitle}</div>
+            <div class="pn-sub">${p.gateNum} ${allCleared ? "Cleared" : "Gated"}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activePhaseId = p.id;
+            renderRoadmap();
+          });
+          rail.appendChild(btn);
+        });
+
+        const cur = phases.find((x) => x.id === activePhaseId);
+        document.getElementById("phaseTitle").textContent = `${cur.code}: ${cur.title}`;
+        document.getElementById("phaseTime").textContent = cur.time;
+
+        const dList = document.getElementById("phaseDelivList");
+        dList.innerHTML = "";
+        cur.deliverables.forEach((d, i) => {
+          const li = document.createElement("li");
+          li.className = "deliv-item";
+          li.innerHTML = `<span class="d-bullet">0${i + 1}</span><span>${d}</span>`;
+          dList.appendChild(li);
+        });
+
+        const passedCnt = cur.gates.filter((g) => g.passed).length;
+        const allCleared = passedCnt === cur.gates.length;
+        document.getElementById("gateTitle").textContent = `${cur.gateNum} — Interactive Go / No-Go Scorecard`;
+        const gBadge = document.getElementById("gateBadge");
+        gBadge.textContent = allCleared ? "ALL CLEARED — GO" : `${passedCnt} / ${cur.gates.length} Cleared`;
+        gBadge.className = "badge " + (allCleared ? "ok" : "accent");
+
+        const gList = document.getElementById("gateList");
+        gList.innerHTML = "";
+        cur.gates.forEach((g) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gate-btn" + (g.passed ? " passed" : "");
+          btn.innerHTML = `
+            <span class="g-check">${g.passed ? "✓" : ""}</span>
+            <div>
+              <span class="g-metric">${g.metric}</span>
+              <span class="g-desc">${g.desc}</span>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            g.passed = !g.passed;
+            renderRoadmap();
+          });
+          gList.appendChild(btn);
+        });
+
+        const st = document.getElementById("gateStatus");
+        if (allCleared) {
+          st.className = "gate-status go";
+          st.innerHTML = `<strong>${cur.gateNum} Status: GO</strong><span>All quantitative thresholds satisfied — greenlight next phase capital.</span>`;
+        } else {
+          st.className = "gate-status";
+          st.innerHTML = `<strong>${cur.gateNum} Status: HOLD (${cur.gates.length - passedCnt} remaining)</strong><span>Click thresholds above to test phase readiness.</span>`;
+        }
+      }
+
+      renderRoadmap();
+
+      // TAB 2: Year 2 Cross-Subject CLIL Cartridges
+      const domains = [
+        {
+          id: "media",
+          name: "1. Media & Data Literacy (“Signal vs. Noise”)",
+          tag: "Prebunking RCTs",
+          sub: "Interactive chart-framing, fake-review & deepfake audits",
+          badge: "Pulse & Vector Shells",
+          research: "Builds on <strong>Roozenbeek &amp; van der Linden's</strong> psychological inoculation (<em>prebunking</em>) trials (<em>Bad News</em>), demonstrating that interactive play exposing manipulation tactics builds durable cross-cultural resistance to misinformation.",
+          reuse: "Existing <strong>Pulse</strong> and <strong>Vector</strong> social-feed, e-commerce, and messaging visual shells adapt cleanly into interactive truncated-axis chart audits, fake-review sleuthing, and deepfake checks—zero player code rewrites.",
+          guardLbl: "Instructional Guardrail & Market Alignment",
+          guard: "Applies Beat 5 (Verify) to spot emotional framing and statistical distortion directly inside everyday Vietnamese Shopee/TikTok/Facebook feeds—deployable in Vietnamese or English-Medium CLIL classrooms."
+        },
+        {
+          id: "finance",
+          name: "2. Everyday Finance & Behavioral Economics",
+          tag: "+0.15–0.20 SD RCTs",
+          sub: "Interactive APR, compounding & BNPL dissectors",
+          badge: "Folio & Vector Shells",
+          research: "Builds on <strong>GFLEC's 2024 synthesis</strong> of financial-education RCT meta-analyses showing causal improvements of <strong>15%–20% of a standard deviation</strong> in financial literacy plus measurable shifts in saving and debt behavior.",
+          reuse: "Existing café, apartment-lease, and subscription panels convert directly into interactive APR, compounding, and Buy-Now-Pay-Later (BNPL) dissectors at roughly <strong>half the cost of a net-new issue (20.65M VND / -50.0%)</strong>.",
+          guardLbl: "Instructional Guardrail & Unit Leverage",
+          guard: "Anchors abstract math inside realistic personal-budget dilemmas (deposits, hidden fees, credit interest), allowing schools and corporate wellness programs to license multi-subject packs on the same ZERO-LMS shell."
+        },
+        {
+          id: "science",
+          name: "3. Applied Science & Urban Systems (CLIL / EMI)",
+          tag: "HCMC 2028–2030 CLIL",
+          sub: "Physics, coffee chemistry & urban heat-island cooling",
+          badge: "Spark & Folio Shells",
+          research: "Builds on science-comics research by <strong>Farinella (2018)</strong> and <strong>Hosler &amp; Boomer (2011)</strong> confirming strong conceptual engagement gains for non-majors through visual narrative inquiry.",
+          reuse: "Reuses <em>Craft &amp; Big Ideas</em> cutaway scenes (airport design, coffee roasting physics, city heatwave cooling) to deliver turnkey English-medium STEM/STEAM modules aligned with HCMC's <strong>2027–2035 school roadmap</strong> (15%→25%→100% CLIL targets).",
+          guardLbl: "Neutralizing 4 Documented Science-Comic Pitfalls",
+          guard: "Explicitly guards against <strong>faulty deductions, stereotyping, moral personification, and oversimplification</strong> by designing <strong>Beat 5 (Verify)</strong> to expose and stress-test common physical misconceptions before Beat 6 transfer."
+        }
+      ];
+
+      let activeDomain = "media";
+
+      function renderClil() {
+        const stack = document.getElementById("domainStack");
+        stack.innerHTML = "";
+        domains.forEach((d) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "domain-btn" + (d.id === activeDomain ? " active" : "");
+          btn.innerHTML = `
+            <div class="db-top">
+              <span class="db-name">${d.name}</span>
+              <span class="db-tag">${d.tag}</span>
+            </div>
+            <div class="db-sub">${d.sub}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activeDomain = d.id;
+            renderClil();
+          });
+          stack.appendChild(btn);
+        });
+
+        const cur = domains.find((x) => x.id === activeDomain);
+        document.getElementById("clilTitle").textContent = cur.name;
+        document.getElementById("clilBadge").textContent = cur.badge;
+        document.getElementById("clilResearch").innerHTML = cur.research;
+        document.getElementById("clilReuse").innerHTML = cur.reuse;
+        document.getElementById("clilGuardLbl").textContent = cur.guardLbl;
+        document.getElementById("clilGuard").innerHTML = cur.guard;
+      }
+
+      renderClil();
+
+      // TAB 3: Top Five Execution Risks (Verbatim from Section 8 Table)
+      const risks = [
+        {
+          id: "r1",
+          name: "1. iOS Safari 7-Day Local Data Loss",
+          cat: "PWA / Storage",
+          prev: "WebKit ITP purges IndexedDB & Cache after 7 inactive days...",
+          mechanism: "WebKit ITP purges <strong>IndexedDB</strong> and <strong>Cache Storage</strong> after <strong>7 days of inactivity</strong> in standard Safari tabs, risking total loss of learner Zine Shelves and recorded voice takes.",
+          mitigation: "Prompt post-Issue-1 <strong>“Add to Home Screen”</strong> PWA install (eviction-exempt partition) + call <code>navigator.storage.persist()</code> + offer one-tap portable <strong>Zine Receipt</strong> PNG/JSON export to Zalo Cloud or Google Drive.",
+          anchor: "<strong>Blueprint Enforcement:</strong> Phase 1 PWA Shell + Section 6 Storage Resilience Protocol."
+        },
+        {
+          id: "r2",
+          name: "2. B2 Text Overflow / Art Collision",
+          cat: "Dual-Dial UX",
+          prev: "Live B2 bubbles expand to ~178 chars (6 lines / 18.8% height)...",
+          mechanism: "Live B2 bubbles expand up to <strong>~178 characters</strong> (6 lines / <strong>~18.8%</strong> of an 844 px phone screen height), risking character face overlap and obscured visual clues if artwork is composed around short A1 copy.",
+          mitigation: "Mandate <strong>“B2-First Layout Stress-Testing”</strong>: approve panel thumbnails only after verifying reserved sky and margin zones hold maximum <strong>25-word B2 copy</strong> cleanly on a 390 px mobile viewport.",
+          anchor: "<strong>Blueprint Enforcement:</strong> Week 2 Scripting Gate + Section 2 Sky-Zone Composition Standard."
+        },
+        {
+          id: "r3",
+          name: "3. Illustrator & Studio Bottleneck",
+          cat: "Production Ops",
+          prev: "Hand-illustrating 14 bespoke panels risks breaking release cadence...",
+          mechanism: "Hand-illustrating 14 bespoke panels per issue risks slipping release schedules—and serialized webtoon retention drops sharply whenever publication cadence breaks.",
+          mitigation: "Maintain a <strong>3-issue inked launch buffer</strong> before opening a 6-issue Season, standardize reusable Imprint character sheets, and <strong>forbid bespoke one-off UI coding</strong> outside the 5 locked panel archetypes.",
+          anchor: "<strong>Blueprint Enforcement:</strong> Phase 3 Season Drop Cadence + Section 7 Template Economics."
+        },
+        {
+          id: "r4",
+          name: "4. Online-Only Churn & Parent Skepticism",
+          cat: "GTM / Demand",
+          prev: "72% of VN parents reject online-only; standalone apps = 4% share...",
+          mechanism: "<strong>72%</strong> of surveyed Vietnamese parents reject online-only courses over concentration concerns, and standalone self-study apps capture only a tiny share (<strong>4%</strong>) of household EdTech spend.",
+          mitigation: "Lead institutional and family pitches with the <strong>hybrid artifact</strong>: every 10-minute mobile read outputs a physical <strong>8-page folded mini-zine</strong> (via client-side <code>pdf-lib</code>) and a <strong>20-minute speaking-table facilitation guide</strong>.",
+          anchor: "<strong>Blueprint Enforcement:</strong> Section 4 A4 Mini-Zine Imposition + HCMC Tabletop Nights."
+        },
+        {
+          id: "r5",
+          name: "5. Vietnam PDPL & AI Law Regulatory Drift",
+          cat: "Legal / 2026 Laws",
+          prev: "Fines up to 3B VND / 5% rev. (PDPL) & 2% rev. (AI Law)...",
+          mechanism: "Statutory fines (up to <strong>3B VND / 5% revenue</strong> under PDPL Law 91/2025; up to <strong>2% revenue</strong> under AI Law 134/2025) penalize cloud behavioral tracking, unconsented child data, high-risk exam AI, or unlabeled synthetic audio.",
+          mitigation: "Enforce strictly local-first storage (<strong>ZERO-LMS</strong>), cookieless analytics (Cloudflare/Umami), anonymous K–12 access codes, clear <strong>Article 11 colophon disclosures</strong> on Neural TTS tracks, and zero automated high-stakes exam grading.",
+          anchor: "<strong>Blueprint Enforcement:</strong> Gate 3 Pre-September 2027 Compliance Audit + Section 6 Shield."
+        }
+      ];
+
+      let activeRisk = "r1";
+
+      function renderRisks() {
+        const list = document.getElementById("riskList");
+        list.innerHTML = "";
+        risks.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "risk-btn" + (r.id === activeRisk ? " active" : "");
+          btn.innerHTML = `
+            <div class="rb-top">
+              <span class="rb-name">${r.name}</span>
+              <span class="rb-cat">${r.cat}</span>
+            </div>
+            <div class="rb-prev">${r.prev}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activeRisk = r.id;
+            renderRisks();
+          });
+          list.appendChild(btn);
+        });
+
+        const cur = risks.find((x) => x.id === activeRisk);
+        document.getElementById("riskTitle").textContent = cur.name;
+        document.getElementById("riskCatBadge").textContent = cur.cat;
+        document.getElementById("riskMechanism").innerHTML = cur.mechanism;
+        document.getElementById("riskMitigation").innerHTML = cur.mitigation;
+        document.getElementById("riskAnchor").innerHTML = cur.anchor;
+      }
+
+      renderRisks();
+
+      // TAB 4: 30-Day Launch Checklist (Verbatim from Section 8)
+      const sprintTracks = [
+        {
+          id: "w1",
+          wk: "WEEK 1",
+          done: false,
+          title: "1. Lock Zod 4 Issue Schema & Astro 6+ / Svelte 5 Shell",
+          desc: "Implement the 4-layer JSON contract, <picture> AVIF/WebP asset cascade, live SVG bubble anchor renderer, and WCAG 2.2 AA single-pointer mechanics for all five reusable panel archetypes."
+        },
+        {
+          id: "w2",
+          wk: "WEEK 2",
+          done: false,
+          title: "2. Script & Profile Folio Issue #01 (“The 22% Screen”) Across A1–B2",
+          desc: "Draft all four CEFR lenses concurrently, run lexical and syntactic audits via Text Inspector and Cathoven, and test maximum 25-word B2 bubbles on a 390 px mobile viewport before final inking begins."
+        },
+        {
+          id: "w3",
+          wk: "WEEK 3",
+          done: false,
+          title: "3. Execute IP-Clean Contractor Agreements",
+          desc: "Onboard HCMC illustrator and B1/B2 voice actors under written Vietnam IP Law 2022 agreements explicitly assigning worldwide economic rights, Year 2 multi-subject cartridge reuse, and printable mini-zine rights."
+        },
+        {
+          id: "w4",
+          wk: "WEEK 4",
+          done: false,
+          title: "4. Ship Client-Side pdf-lib Mini-Zine Export & Run Live HCMC Playtests",
+          desc: "Print 30 single-sheet A4 copies of Issue #01 and playtest with 25–30 adult learners across two Ho Chi Minh City speaking clubs (D1, D3, or Binh Thanh) to verify Beat 1–6 completion, MediaRecorder stability, and spoken transfer."
+        }
+      ];
+
+      function renderLaunch() {
+        const list = document.getElementById("sprintList");
+        list.innerHTML = "";
+        let doneCount = 0;
+
+        sprintTracks.forEach((s) => {
+          if (s.done) doneCount++;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sprint-card" + (s.done ? " done" : "");
+          btn.innerHTML = `
+            <span class="sc-chk">${s.done ? "✓" : ""}</span>
+            <div style="flex:1; min-width:0;">
+              <div class="sc-top">
+                <span class="sc-title">${s.title}</span>
+                <span class="sc-wk">${s.wk}</span>
+              </div>
+              <div class="sc-desc">${s.desc}</div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            s.done = !s.done;
+            renderLaunch();
+          });
+          list.appendChild(btn);
+        });
+
+        const pct = Math.round((doneCount / sprintTracks.length) * 100);
+        document.getElementById("launchBadge").textContent = `${doneCount} / ${sprintTracks.length} Tracks Ready`;
+        document.getElementById("launchFill").style.width = `${pct}%`;
+        document.getElementById("launchPct").textContent = `${pct}% Complete`;
+      }
+
+      renderLaunch();
+    })();
+  </script>
+</body>
+</html>
