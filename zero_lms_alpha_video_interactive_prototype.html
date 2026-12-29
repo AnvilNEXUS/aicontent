@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-LMS Alpha-Video Interactive Prototype</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Zero-Dependency Dark-Slate EdTech Studio UI)
+       ========================================================================= */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-elevated: #273549;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* =========================================================================
+       APP LAYOUT
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+      gap: 14px;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
+      border-color: rgba(129, 140, 248, 0.4);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #818cf8, var(--accent-indigo));
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #fff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, var(--accent-emerald));
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, var(--accent-rose), #e11d48);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fff;
+    }
+
+    .btn-rose:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fb7185, var(--accent-rose));
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .pill.state-PROMPTING { color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.4); }
+    .pill.state-PROMPTING .dot { background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue); }
+
+    .pill.state-LISTENING_LOOP { color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4); }
+    .pill.state-LISTENING_LOOP .dot { background: var(--accent-amber); animation: pulse 1.4s infinite; }
+
+    .pill.state-RECORDING { color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.5); }
+    .pill.state-RECORDING .dot { background: var(--accent-rose); animation: pulse 0.8s infinite; }
+
+    .pill.state-REVIEW_CUE, .pill.state-FINAL_REVIEW { color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4); }
+    .pill.state-REVIEW_CUE .dot, .pill.state-FINAL_REVIEW .dot { background: var(--accent-emerald); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================================
+       STAGE CONTAINER (LAYER 1 + LAYER 2 + LAYER 3 + TIMELINE)
+       ========================================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 420px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Transparency Proof Checkerboard Backdrop */
+    .stage-viewport.checkerboard-mode .layer-background {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    }
+
+    .stage-viewport.checkerboard-mode .slide-content {
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    /* LAYER 1: Live Interactive HTML/SVG Background */
+    .layer-background {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 20% 20%, #172554 0%, #0f172a 55%, #090d16 100%);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.3s ease;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .slide-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding-right: 34%; /* Leave breathing room for alpha presenter on right */
+      transition: opacity 0.25s ease;
+    }
+
+    @media (max-width: 720px) {
+      .slide-content {
+        padding-right: 0;
+      }
+    }
+
+    .diagram-card {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .diagram-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #f8fafc;
+    }
+
+    .diagram-card p.diagram-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .diagram-info-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12.5px;
+      color: #e0f2fe;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Interactive SVG parts */
+    .svg-interactive {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease, transform 0.18s ease;
+    }
+    .svg-interactive:hover {
+      filter: brightness(1.25) drop-shadow(0 0 6px rgba(56, 189, 248, 0.7));
+    }
+
+    .temp-controls, .gate-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* LAYER 2: WebGL Luma-Matte Alpha Presenter Canvas */
+    .layer-presenter {
+      position: absolute;
+      right: 12px;
+      bottom: 0;
+      width: 40%;
+      max-width: 380px;
+      height: 88%;
+      z-index: 2;
+      pointer-events: none; /* Allows clicking interactive Layer 1 background behind transparent pixels */
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #webgl-presenter {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Debug PiP: Raw Stacked Texture (Top RGB + Bottom Matte) */
+    .debug-pip {
+      position: absolute;
+      top: 54px;
+      right: 14px;
+      z-index: 15;
+      width: 132px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .debug-pip.visible {
+      display: flex;
+    }
+
+    .debug-pip-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    #debug-raw-canvas {
+      width: 100%;
+      aspect-ratio: 1 / 2;
+      border-radius: 4px;
+      background: #000;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* LAYER 3: Response HUD & Start Overlay */
+    .layer-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+    }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: auto;
+    }
+
+    .start-card {
+      max-width: 480px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .start-card h1 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .start-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .start-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .start-feature {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .start-feature strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    /* Live Caption Banner during PROMPTING */
+    .caption-banner {
+      align-self: flex-start;
+      max-width: 62%;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      pointer-events: auto;
+      display: none;
+      animation: slideUp 0.22s ease;
+    }
+
+    .caption-banner.visible {
+      display: block;
+    }
+
+    .caption-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .caption-text {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #f8fafc;
+    }
+
+    /* Response Recorder HUD Card */
+    .response-hud {
+      width: min(560px, 64%);
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      pointer-events: auto;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.24s ease;
+    }
+
+    @media (max-width: 760px) {
+      .response-hud, .caption-banner {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    .response-hud.visible {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hud-question-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .hud-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .recorder-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .visualizer-wrap {
+      flex: 1;
+      min-width: 160px;
+      height: 40px;
+      background: #0b1120;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    #audio-visualizer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .duration-bar-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.15);
+    }
+
+    .duration-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-rose);
+      transition: width 0.1s linear;
+    }
+
+    .transcript-box {
+      width: 100%;
+      min-height: 66px;
+      max-height: 110px;
+      resize: vertical;
+      background: #0b1120;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .transcript-box:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .hud-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audio-preview-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #0b1120;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .audio-preview-row.visible {
+      display: flex;
+    }
+
+    .audio-preview-row audio {
+      height: 32px;
+      flex: 1;
+    }
+
+    /* =========================================================================
+       VISUAL TIMELINE BAR
+       ========================================================================= */
+    .timeline-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 24px;
+      background: #0b1120;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .tl-segment {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 1px solid rgba(11, 17, 32, 0.7);
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .tl-segment:hover {
+      filter: brightness(1.2);
+    }
+
+    .tl-prompt {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+    }
+
+    .tl-idle {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 158, 11, 0.22),
+        rgba(245, 158, 11, 0.22) 6px,
+        rgba(245, 158, 11, 0.1) 6px,
+        rgba(245, 158, 11, 0.1) 12px
+      );
+      color: #fde68a;
+    }
+
+    .tl-segment.completed {
+      background: rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
+    }
+
+    .tl-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       FINAL REVIEW & ZERO-LMS SUBMIT OVERLAY (Inside Stage Column)
+       ========================================================================= */
+    .final-review-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .final-review-panel.visible {
+      display: flex;
+    }
+
+    .review-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .review-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .review-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .review-telemetry span {
+      background: rgba(15, 23, 42, 0.65);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .review-transcript {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent-indigo);
+    }
+
+    /* =========================================================================
+       RIGHT SIDEBAR: DEVELOPER INSPECTOR (IndexedDB + Manifest)
+       ========================================================================= */
+    .inspector-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: calc(100vh - 110px);
+    }
+
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .inspector-tab {
+      flex: 1;
+      padding: 11px 10px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .inspector-tab.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .inspector-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspector-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inspector-section.active {
+      display: flex;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .idb-record {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .idb-record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      font-family: var(--font-mono);
+    }
+
+    .json-pre {
+      background: #0b1120;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      animation: slideUp 0.2s ease;
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">αL</div>
+        <div>
+          <div class="brand-title">Zero-LMS Alpha-Video Learning Studio</div>
+          <div class="brand-sub">WebGL Luma-Matte Shader &bull; Timeline State Machine &bull; MediaRecorder &bull; IndexedDB</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span id="state-pill" class="pill state-READY"><span class="dot"></span><span id="state-text">READY</span></span>
+        <button id="btn-toggle-tts" class="btn btn-sm btn-active" title="Toggle synthetic presenter speech synthesis">🔊 Voice: ON</button>
+        <button id="btn-toggle-backdrop" class="btn btn-sm" title="Switch between live interactive slide and checkerboard transparency proof">🏁 Checkerboard</button>
+        <button id="btn-toggle-pip" class="btn btn-sm" title="Inspect raw stacked RGB + Grayscale Alpha texture">🔍 Raw Texture PiP</button>
+        <label class="btn btn-sm" for="video-upload-input" title="Upload a real vertically-stacked RGB + Luma Matte MP4/WebM">📁 Load Stacked Video</label>
+        <input id="video-upload-input" class="hidden-file-input" type="file" accept="video/*" />
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: STAGE + TIMELINE + FINAL REVIEW -->
+      <section class="stage-column">
+        <!-- 3-LAYER INTERACTIVE STAGE -->
+        <div id="stage-viewport" class="stage-viewport">
+          <!-- LAYER 1: Live Interactive HTML/SVG Background -->
+          <div class="layer-background" id="layer-background">
+            <div class="slide-header">
+              <span id="slide-tag" class="slide-tag">Module 1 &bull; Cell Biology</span>
+              <span id="source-badge" class="pill" style="font-size:10px;">Source: Synthetic Stacked Canvas</span>
+            </div>
+            <div class="slide-content" id="slide-content">
+              <!-- Populated dynamically per cue -->
+            </div>
+            <div style="font-size:11px; color: var(--text-muted); z-index:2;">
+              Layer 1 (Interactive HTML/SVG) &bull; Layer 2 (WebGL Luma-Matte Alpha Canvas) &bull; Layer 3 (Audio &amp; Transcript HUD)
+            </div>
+          </div>
+
+          <!-- LAYER 2: WebGL Luma-Matte Transparent Presenter -->
+          <div class="layer-presenter">
+            <canvas id="webgl-presenter" width="480" height="480"></canvas>
+          </div>
+
+          <!-- DEBUG PIP: Raw Stacked RGB (Top) + Grayscale Matte (Bottom) -->
+          <div id="debug-pip" class="debug-pip">
+            <div class="debug-pip-label">Top: RGB / Bot: Matte</div>
+            <canvas id="debug-raw-canvas" width="240" height="480"></canvas>
+          </div>
+
+          <!-- LAYER 3: HUD & Captions -->
+          <div class="layer-hud">
+            <!-- Prompting Caption -->
+            <div id="caption-banner" class="caption-banner">
+              <div class="caption-label" id="caption-label">Presenter Speaking &bull; Cue 1</div>
+              <div class="caption-text" id="caption-text"></div>
+            </div>
+
+            <!-- Active Response Recorder HUD -->
+            <div id="response-hud" class="response-hud">
+              <div class="hud-question-header">
+                <div>
+                  <div class="caption-label" id="hud-cue-badge">Question 1 of 3 &bull; Idle Listening Loop Active</div>
+                  <div class="hud-question-title" id="hud-question-text">Why does a cell membrane need cholesterol?</div>
+                </div>
+                <div class="hud-meta" id="hud-timer">00:00 / 01:00</div>
+              </div>
+
+              <!-- Recorder Controls + Live Waveform -->
+              <div class="recorder-row">
+                <button id="btn-record" class="btn btn-rose">🎙️ Record</button>
+                <button id="btn-sim-record" class="btn btn-amber btn-sm" title="Generate a real playable WAV blob without needing a physical microphone">✨ Simulate Voice</button>
+                <div class="visualizer-wrap">
+                  <canvas id="audio-visualizer" width="320" height="40"></canvas>
+                  <div class="duration-bar-bg"><div id="duration-bar-fill" class="duration-bar-fill"></div></div>
+                </div>
+              </div>
+
+              <!-- Audio Playback Preview (shown after recording) -->
+              <div id="audio-preview-row" class="audio-preview-row">
+                <audio id="cue-audio-player" controls></audio>
+                <span id="cue-blob-info" style="font-size:11px; font-family:var(--font-mono); color:var(--text-secondary);"></span>
+              </div>
+
+              <!-- Editable Transcript / Type Fallback -->
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <label for="transcript-input" style="font-size:11px; font-weight:700; color:var(--text-secondary);">
+                    Live Transcript / Type Response Fallback
+                  </label>
+                  <span id="stt-status" style="font-size:10.5px; color:var(--accent-blue);"></span>
+                </div>
+                <textarea id="transcript-input" class="transcript-box" placeholder="Speak to auto-transcribe (where supported), or type your response directly here..."></textarea>
+              </div>
+
+              <!-- HUD Action Footer -->
+              <div class="hud-footer">
+                <button id="btn-replay-prompt" class="btn btn-sm">↺ Replay Prompt</button>
+                <div style="display:flex; gap:8px;">
+                  <button id="btn-save-continue" class="btn btn-emerald" disabled>Save &amp; Continue &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- START ACTIVITY OVERLAY (Unlocks AudioContext & SpeechSynthesis) -->
+          <div id="start-overlay" class="start-overlay">
+            <div class="start-card">
+              <h1>Cell Membrane Interactive Check</h1>
+              <p>Experience a zero-LMS alpha-transparent presenter overlaid on live interactive HTML diagrams, with local IndexedDB audio persistence.</p>
+              <div class="start-features">
+                <div class="start-feature"><strong>WebGL Luma-Matte</strong>Real fragment shader compositing stacked RGB + Alpha.</div>
+                <div class="start-feature"><strong>Idle Listening Loop</strong>Presenter nods &amp; breathes while you think—no frozen statue.</div>
+                <div class="start-feature"><strong>MediaRecorder + Sim</strong>Live mic waveform or 1-click simulated WAV voice clip.</div>
+                <div class="start-feature"><strong>IndexedDB + Export</strong>Auto-saves blobs locally &amp; exports offline grader HTML.</div>
+              </div>
+              <button id="btn-start-activity" class="btn btn-primary" style="width:100%; padding:12px; font-size:15px;">
+                ▶ Start Interactive Activity
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISUAL TIMELINE BAR -->
+        <div class="timeline-panel">
+          <div class="timeline-header">
+            <div>
+              <strong>Timeline Cue Controller</strong> &bull;
+              <span id="timeline-time" style="font-family:var(--font-mono); color:var(--text-primary);">00.00s / 25.50s</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span><span style="color:#38bdf8;">■</span> Prompt</span>
+              <span><span style="color:#f59e0b;">■</span> Idle Loop</span>
+              <span><span style="color:#10b981;">■</span> Saved</span>
+              <button id="btn-open-final-review" class="btn btn-sm btn-emerald" style="display:none;">📋 Final Review</button>
+            </div>
+          </div>
+          <div id="timeline-track" class="timeline-track">
+            <!-- Segments rendered dynamically from activityManifest -->
+            <div id="timeline-playhead" class="tl-playhead" style="left:0%;"></div>
+          </div>
+        </div>
+
+        <!-- FINAL REVIEW & ZERO-LMS SUBMIT SCREEN -->
+        <div id="final-review-panel" class="final-review-panel">
+          <div class="review-header">
+            <div>
+              <h2 style="font-size:18px;">Final Review &amp; Zero-LMS Submission</h2>
+              <p style="font-size:12.5px; color:var(--text-secondary);">All audio blobs, transcripts, and telemetry are persisted locally in IndexedDB.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-export-html" class="btn btn-emerald">📥 Export Instructor Review (.html)</button>
+              <button id="btn-export-json" class="btn btn-primary">📄 Download JSON Payload</button>
+            </div>
+          </div>
+          <div id="final-review-list" style="display:flex; flex-direction:column; gap:12px;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: DEVELOPER INSPECTOR -->
+      <aside class="inspector-panel">
+        <div class="inspector-tabs">
+          <button class="inspector-tab active" data-tab="idb">IndexedDB Storage</button>
+          <button class="inspector-tab" data-tab="manifest">Cue Manifest JSON</button>
+        </div>
+        <div class="inspector-body">
+          <!-- TAB 1: IndexedDB Inspector -->
+          <div id="tab-idb" class="inspector-section active">
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">Saved Cues</div>
+                <div class="stat-value" id="stat-saved-count">0 / 3</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Audio Size</div>
+                <div class="stat-value" id="stat-total-bytes">0 KB</div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">DB: ZeroLMS_AlphaProto_DB</span>
+              <button id="btn-clear-idb" class="btn btn-sm btn-rose">🗑 Clear IndexedDB &amp; Reset</button>
+            </div>
+
+            <div id="idb-records-list" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:12px; color:var(--text-muted); text-align:center; padding:18px 8px;">
+                No responses stored yet. Complete a cue to inspect live IndexedDB blobs.
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Cue Manifest JSON -->
+          <div id="tab-manifest" class="inspector-section">
+            <div style="font-size:12px; color:var(--text-secondary);">
+              Single JSON manifest driving timeline cues, idle listening loops, and Layer 1 slides:
+            </div>
+            <pre id="manifest-json-view" class="json-pre"></pre>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Hidden Video Element for Custom Uploaded Stacked Luma-Matte MP4/WebM -->
+  <video id="custom-video" playsinline muted style="display:none;"></video>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    /* =========================================================================
+       1. DATA-DRIVEN CUE MANIFEST
+       ========================================================================= */
+    const activityManifest = {
+      activityId: "bio-cell-membrane-01",
+      title: "Cell Membrane Structure & Transport",
+      totalDurationSec: 25.5,
+      cues: [
+        {
+          id: "q1",
+          label: "Q1: Cholesterol",
+          promptStart: 0.0,
+          promptEnd: 5.5,
+          idleLoopStart: 5.5,
+          idleLoopEnd: 8.5,
+          spokenPrompt: "Look at the phospholipid bilayer beside me. Why does a cell membrane need cholesterol?",
+          questionText: "Why does a cell membrane need cholesterol?",
+          maxDurationSec: 60,
+          slideId: "slide-bilayer"
+        },
+        {
+          id: "q2",
+          label: "Q2: Fluidity",
+          promptStart: 8.5,
+          promptEnd: 14.0,
+          idleLoopStart: 14.0,
+          idleLoopEnd: 17.0,
+          spokenPrompt: "Now try adjusting the temperature controls. How does temperature affect membrane fluidity?",
+          questionText: "How does temperature affect membrane fluidity?",
+          maxDurationSec: 60,
+          slideId: "slide-fluidity"
+        },
+        {
+          id: "q3",
+          label: "Q3: Permeability",
+          promptStart: 17.0,
+          promptEnd: 22.5,
+          idleLoopStart: 22.5,
+          idleLoopEnd: 25.5,
+          spokenPrompt: "Finally, test the molecules at the membrane gate. Give an everyday analogy for selective permeability.",
+          questionText: "Give an everyday analogy for selective permeability.",
+          maxDurationSec: 60,
+          slideId: "slide-permeability"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       2. GLOBAL APPLICATION STATE
+       ========================================================================= */
+    const AppState = {
+      phase: "READY", // READY | PROMPTING | LISTENING_LOOP | RECORDING | REVIEW_CUE | FINAL_REVIEW
+      currentCueIndex: 0,
+      currentTime: 0.0,
+      useCustomVideo: false,
+      ttsEnabled: true,
+      showRawPiP: false,
+      checkerboardMode: false,
+
+      // Telemetry & current cue working draft
+      promptEndedAtMs: null,
+      thinkTimeSec: 0,
+      recordStartedAtMs: null,
+      speakingDurationSec: 0,
+      retakeCount: 0,
+      draftBlob: null,
+      draftMimeType: "",
+      draftObjectUrl: null,
+      usedSimulatedAudio: false,
+
+      // Hydrated responses from IndexedDB: { [cueId]: record }
+      savedResponses: {},
+      objectUrls: [] // tracked for cleanup
+    };
+
+    /* =========================================================================
+       3. TOAST HELPER (No alert() / confirm())
+       ========================================================================= */
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    /* =========================================================================
+       4. REAL INDEXEDDB PERSISTENCE LAYER (ZeroLMS_AlphaProto_DB)
+       ========================================================================= */
+    const DB_NAME = "ZeroLMS_AlphaProto_DB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "responses";
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "cueId" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveResponseToIDB(record) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllResponsesFromIDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearAllIDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /* =========================================================================
+       5. WEBGL LUMA-MATTE ALPHA VIDEO PLAYER (Real Fragment Shader)
+       ========================================================================= */
+    const webglCanvas = document.getElementById("webgl-presenter");
+    const gl = webglCanvas.getContext("webgl", {
+      alpha: true,
+      premultipliedAlpha: false,
+      antialias: true
+    });
+
+    const VERTEX_SHADER_SRC = `
+      attribute vec2 a_position;
+      varying vec2 v_texCoord;
+      void main() {
+        gl_Position = vec4(a_position, 0.0, 1.0);
+        // Map clip space (-1..1) to texture space (0..1), with y=0 at top
+        v_texCoord = vec2((a_position.x + 1.0) * 0.5, (1.0 - a_position.y) * 0.5);
+      }
+    `;
+
+    // Real Luma-Matte Fragment Shader:
+    // Top half (y: 0.0 -> 0.5) = RGB Color
+    // Bottom half (y: 0.5 -> 1.0) = Grayscale Alpha Matte (.r channel)
+    const FRAGMENT_SHADER_SRC = `
+      precision mediump float;
+      uniform sampler2D u_texture;
+      varying vec2 v_texCoord;
+      void main() {
+        vec2 rgbCoord = vec2(v_texCoord.x, v_texCoord.y * 0.5);
+        vec2 alphaCoord = vec2(v_texCoord.x, 0.5 + v_texCoord.y * 0.5);
+        vec3 color = texture2D(u_texture, rgbCoord).rgb;
+        float alpha = texture2D(u_texture, alphaCoord).r;
+        gl_FragColor = vec4(color, alpha);
+      }
+    `;
+
+    let glProgram = null;
+    let glTexture = null;
+
+    function initWebGL() {
+      if (!gl) {
+        showToast("WebGL unavailable in this browser.");
+        return;
+      }
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error("Shader compile error:", gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
+      glProgram = gl.createProgram();
+      gl.attachShader(glProgram, vs);
+      gl.attachShader(glProgram, fs);
+      gl.linkProgram(glProgram);
+      gl.useProgram(glProgram);
+
+      // Fullscreen quad
+      const posBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+
+      const posLoc = gl.getAttribLocation(glProgram, "a_position");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      // Texture setup (non-power-of-two safe)
+      glTexture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, glTexture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      // Alpha blending
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+    }
+
+    function renderWebGLFrame(sourceElement) {
+      if (!gl || !glProgram) return;
+      gl.viewport(0, 0, webglCanvas.width, webglCanvas.height);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindTexture(gl.TEXTURE_2D, glTexture);
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceElement);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      } catch (e) {
+        // Video frame may not be ready yet on initial seek
+      }
+    }
+
+    /* =========================================================================
+       6. SYNTHETIC STACKED LUMA-MATTE PRESENTER (Top: RGB, Bottom: Grayscale)
+       ========================================================================= */
+    const synthCanvas = document.createElement("canvas");
+    synthCanvas.width = 480;
+    synthCanvas.height = 960; // Top 480x480 RGB, Bottom 480x480 Grayscale Alpha Matte
+    const sCtx = synthCanvas.getContext("2d");
+    const debugRawCanvas = document.getElementById("debug-raw-canvas");
+    const dCtx = debugRawCanvas.getContext("2d");
+
+    function drawPresenterFigure(ctx, offsetY, isMatte, t, isSpeaking, isRecording) {
+      ctx.save();
+      ctx.translate(0, offsetY);
+
+      // Clip to 480x480 half-frame
+      ctx.beginPath();
+      ctx.rect(0, 0, 480, 480);
+      ctx.clip();
+
+      // Background of each half:
+      // Top RGB gets dark chroma-safe fill; Bottom Matte gets pure black (alpha=0)
+      ctx.fillStyle = isMatte ? "#000000" : "#0b1120";
+      ctx.fillRect(0, 0, 480, 480);
+
+      // Smooth motion parameters
+      const breath = Math.sin(t * 2.1) * 3.5;
+      const nod = isSpeaking ? Math.sin(t * 5.2) * 3.0 : Math.sin(t * 1.6) * 4.5;
+      const sway = Math.sin(t * 1.1) * 4.0;
+      const blinkCycle = t % 3.8;
+      const isBlinking = blinkCycle > 3.62 && blinkCycle < 3.76;
+      const mouthOpen = isSpeaking ? Math.abs(Math.sin(t * 14.5)) * 11 + 3 : 0;
+
+      // Apply subtle feathering on the matte for smooth anti-aliased edges
+      if (isMatte) {
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 4;
+      }
+
+      // 1. Torso / Lab Coat Shoulders
+      ctx.save();
+      ctx.translate(240 + sway * 0.5, 485 + breath);
+      ctx.beginPath();
+      ctx.moveTo(-140, 10);
+      ctx.quadraticCurveTo(-132, -110, -58, -135);
+      ctx.lineTo(58, -135);
+      ctx.quadraticCurveTo(132, -110, 140, 10);
+      ctx.closePath();
+      ctx.fillStyle = isMatte ? "#ffffff" : "#e2e8f0";
+      ctx.fill();
+
+      if (!isMatte) {
+        // Inner shirt (indigo)
+        ctx.beginPath();
+        ctx.moveTo(-42, -135);
+        ctx.lineTo(0, -45);
+        ctx.lineTo(42, -135);
+        ctx.closePath();
+        ctx.fillStyle = "#4f46e5";
+        ctx.fill();
+
+        // Lab coat lapels
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-46, -132);
+        ctx.lineTo(-10, -42);
+        ctx.moveTo(46, -132);
+        ctx.lineTo(10, -42);
+        ctx.stroke();
+
+        // Subtle name badge
+        ctx.fillStyle = isRecording ? "#f43f5e" : "#38bdf8";
+        ctx.beginPath();
+        ctx.roundRect(38, -82, 46, 18, 4);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Neck
+      ctx.fillStyle = isMatte ? "#ffffff" : "#eab696";
+      ctx.beginPath();
+      ctx.roundRect(216 + sway * 0.7, 305 + breath, 48, 62, 16);
+      ctx.fill();
+
+      // 3. Head Group
+      ctx.save();
+      ctx.translate(240 + sway, 228 + breath + nod);
+      ctx.rotate(Math.sin(t * 1.2) * 0.025);
+
+      // Back Hair
+      ctx.fillStyle = isMatte ? "#ffffff" : "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 92, 102, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears
+      ctx.fillStyle = isMatte ? "#ffffff" : "#eab696";
+      ctx.beginPath();
+      ctx.ellipse(-78, 6, 14, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(78, 6, 14, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Face oval
+      ctx.fillStyle = isMatte ? "#ffffff" : "#f5c6a5";
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 76, 92, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front Hair Swoop
+      ctx.fillStyle = isMatte ? "#ffffff" : "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(-78, -22);
+      ctx.quadraticCurveTo(-20, -95, 78, -28);
+      ctx.quadraticCurveTo(56, -78, 0, -92);
+      ctx.quadraticCurveTo(-65, -80, -78, -22);
+      ctx.fill();
+
+      if (!isMatte) {
+        // Eyebrows
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = "round";
+        const browLift = isSpeaking ? -3 : (isRecording ? -4 : 0);
+        ctx.beginPath();
+        ctx.moveTo(-44, -22 + browLift);
+        ctx.quadraticCurveTo(-28, -28 + browLift, -14, -22 + browLift);
+        ctx.moveTo(14, -22 + browLift);
+        ctx.quadraticCurveTo(28, -28 + browLift, 44, -22 + browLift);
+        ctx.stroke();
+
+        // Eyes
+        if (isBlinking) {
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-40, -4); ctx.lineTo(-18, -4);
+          ctx.moveTo(18, -4); ctx.lineTo(40, -4);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.ellipse(-29, -4, 7.5, 9, 0, 0, Math.PI * 2);
+          ctx.ellipse(29, -4, 7.5, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Eye highlights
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(-26, -7, 2.5, 0, Math.PI * 2);
+          ctx.arc(32, -7, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Glasses frames (modern educator look)
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-52, -20, 44, 30, 8);
+        ctx.roundRect(8, -20, 44, 30, 8);
+        ctx.moveTo(-8, -6); ctx.lineTo(8, -6);
+        ctx.stroke();
+
+        // Nose
+        ctx.strokeStyle = "#d99b78";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.lineTo(-4, 22);
+        ctx.lineTo(6, 24);
+        ctx.stroke();
+
+        // Mouth (Lip-sync when speaking, warm smile when listening)
+        if (isSpeaking && mouthOpen > 1) {
+          ctx.fillStyle = "#9f1239";
+          ctx.beginPath();
+          ctx.ellipse(0, 46, 18, mouthOpen, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-10, 46 - mouthOpen * 0.7, 20, 4);
+        } else {
+          ctx.strokeStyle = "#9f1239";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 38, 18, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function updateSyntheticStackedFrame(t) {
+      const isSpeaking = AppState.phase === "PROMPTING";
+      const isRecording = AppState.phase === "RECORDING";
+      // Top half: RGB
+      drawPresenterFigure(sCtx, 0, false, t, isSpeaking, isRecording);
+      // Bottom half: Grayscale Alpha Matte
+      drawPresenterFigure(sCtx, 480, true, t, isSpeaking, isRecording);
+    }
+
+    /* =========================================================================
+       7. LAYER 1 INTERACTIVE BIOLOGY SLIDES
+       ========================================================================= */
+    function renderSlideForCue(cue) {
+      const container = document.getElementById("slide-content");
+      const tag = document.getElementById("slide-tag");
+
+      if (cue.slideId === "slide-bilayer") {
+        tag.textContent = "Cue 1 of 3 • Phospholipid Bilayer";
+        container.innerHTML = `
+          <div class="diagram-card">
+            <h2>Phospholipid Bilayer &amp; Cholesterol</h2>
+            <p class="diagram-hint">Click any highlighted structure in the diagram behind the presenter to inspect its role:</p>
+            <svg viewBox="0 0 460 150" style="width:100%; height:auto; display:block;">
+              <!-- Top Hydrophilic Heads -->
+              <g class="svg-interactive" data-info="Hydrophilic Phosphate Heads: Polar and water-loving, facing the extracellular fluid and cytoplasm.">
+                ${[30,70,110,150,210,250,290,330,370,410].map(x => `<circle cx="${x}" cy="26" r="14" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>`).join("")}
+              </g>
+              <!-- Hydrophobic Tails -->
+              <g class="svg-interactive" data-info="Hydrophobic Fatty Acid Tails: Nonpolar interior barrier that blocks water-soluble ions from freely crossing.">
+                ${[30,70,110,150,210,250,290,330,370,410].map(x => `
+                  <path d="M${x-5},40 Q${x-10},58 ${x-4},72 M${x+5},40 Q${x+10},58 ${x+4},72" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+                  <path d="M${x-5},110 Q${x-10},92 ${x-4},78 M${x+5},110 Q${x+10},92 ${x+4},78" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+                `).join("")}
+              </g>
+              <!-- Cholesterol Wedges -->
+              <g class="svg-interactive" data-info="Cholesterol Molecules: Tucked between tails, acting as a fluidity buffer—preventing freezing in cold and excess melting in heat.">
+                <polygon points="175,38 188,50 183,74 172,74 168,50" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+                <polygon points="175,112 188,100 183,76 172,76 168,100" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+                <text x="180" y="144" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">Cholesterol</text>
+              </g>
+              <!-- Bottom Hydrophilic Heads -->
+              <g class="svg-interactive" data-info="Hydrophilic Phosphate Heads: Polar and water-loving, facing the extracellular fluid and cytoplasm.">
+                ${[30,70,110,150,210,250,290,330,370,410].map(x => `<circle cx="${x}" cy="124" r="14" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>`).join("")}
+              </g>
+            </svg>
+            <div id="diagram-info-box" class="diagram-info-box">Tip: Click the blue heads, gray tails, or amber cholesterol molecules.</div>
+          </div>
+        `;
+        container.querySelectorAll(".svg-interactive").forEach(el => {
+          el.addEventListener("click", () => {
+            document.getElementById("diagram-info-box").textContent = el.getAttribute("data-info");
+          });
+        });
+      } else if (cue.slideId === "slide-fluidity") {
+        tag.textContent = "Cue 2 of 3 • Temperature & Fluidity";
+        container.innerHTML = `
+          <div class="diagram-card">
+            <h2>Temperature &amp; Membrane Fluidity</h2>
+            <p class="diagram-hint">Select a temperature state to observe lipid packing:</p>
+            <div id="fluidity-visual" style="display:flex; justify-content:center; gap:14px; padding:18px 0; transition:gap 0.3s ease;">
+              ${Array.from({ length: 8 }).map(() => `
+                <div style="display:flex; flex-direction:column; align-items:center;">
+                  <div style="width:20px; height:20px; border-radius:50%; background:#38bdf8;"></div>
+                  <div style="width:4px; height:36px; background:#94a3b8; margin:2px 0; border-radius:2px;"></div>
+                  <div style="width:20px; height:20px; border-radius:50%; background:#38bdf8;"></div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="temp-controls">
+              <button class="btn btn-sm" data-temp="cold">❄️ Cold (4°C)</button>
+              <button class="btn btn-sm btn-active" data-temp="optimal">✅ Optimal (37°C)</button>
+              <button class="btn btn-sm" data-temp="hot">🔥 Hot (60°C)</button>
+            </div>
+            <div id="diagram-info-box" class="diagram-info-box">Optimal (37°C): Phospholipids move laterally with balanced spacing—flexible yet intact.</div>
+          </div>
+        `;
+        const vis = document.getElementById("fluidity-visual");
+        const info = document.getElementById("diagram-info-box");
+        container.querySelectorAll("[data-temp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            container.querySelectorAll("[data-temp]").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            const mode = btn.getAttribute("data-temp");
+            if (mode === "cold") {
+              vis.style.gap = "3px";
+              info.textContent = "Cold (4°C): Kinetic energy drops; phospholipids pack tightly and risk becoming rigid/viscous.";
+            } else if (mode === "optimal") {
+              vis.style.gap = "14px";
+              info.textContent = "Optimal (37°C): Phospholipids move laterally with balanced spacing—flexible yet intact.";
+            } else {
+              vis.style.gap = "28px";
+              info.textContent = "Hot (60°C): High kinetic energy pushes lipids apart, making the membrane overly fluid and leaky.";
+            }
+          });
+        });
+      } else {
+        tag.textContent = "Cue 3 of 3 • Selective Permeability";
+        container.innerHTML = `
+          <div class="diagram-card">
+            <h2>Selective Permeability Gate</h2>
+            <p class="diagram-hint">Click a molecule to test whether it crosses the membrane freely:</p>
+            <div class="gate-controls">
+              <button class="btn btn-sm btn-emerald" data-mol="o2">O₂ (Small Nonpolar)</button>
+              <button class="btn btn-sm btn-amber" data-mol="h2o">H₂O (Small Polar)</button>
+              <button class="btn btn-sm btn-rose" data-mol="glucose">Glucose (Large Polar)</button>
+            </div>
+            <div id="diagram-info-box" class="diagram-info-box" style="margin-top:14px;">Select a molecule above to test membrane permeability.</div>
+          </div>
+        `;
+        const info = document.getElementById("diagram-info-box");
+        container.querySelectorAll("[data-mol]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const m = btn.getAttribute("data-mol");
+            if (m === "o2") info.textContent = "✅ O₂ passes straight through the hydrophobic core effortlessly (simple diffusion).";
+            if (m === "h2o") info.textContent = "⚠️ H₂O crosses slowly on its own, or rapidly through aquaporin protein channels.";
+            if (m === "glucose") info.textContent = "⛔ Glucose is too large and polar—blocked unless assisted by a specific transport protein.";
+          });
+        });
+      }
+    }
+
+    /* =========================================================================
+       8. TIMELINE CUE CONTROLLER & STATE MACHINE
+       ========================================================================= */
+    const customVideo = document.getElementById("custom-video");
+    let lastRafMs = 0;
+
+    function setPhase(newPhase) {
+      AppState.phase = newPhase;
+      const pill = document.getElementById("state-pill");
+      pill.className = `pill state-${newPhase}`;
+      document.getElementById("state-text").textContent = newPhase;
+    }
+
+    function speakPrompt(text) {
+      if (!AppState.ttsEnabled || AppState.useCustomVideo || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.04;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore TTS restrictions
+      }
+    }
+
+    function renderTimelineTrack() {
+      const track = document.getElementById("timeline-track");
+      const total = activityManifest.totalDurationSec;
+      // Preserve playhead
+      track.innerHTML = `<div id="timeline-playhead" class="tl-playhead" style="left:0%;"></div>`;
+
+      activityManifest.cues.forEach((cue, idx) => {
+        const isDone = Boolean(AppState.savedResponses[cue.id]);
+
+        // Prompt segment
+        const pEl = document.createElement("div");
+        pEl.className = `tl-segment tl-prompt ${isDone ? "completed" : ""}`;
+        pEl.style.left = `${(cue.promptStart / total) * 100}%`;
+        pEl.style.width = `${((cue.promptEnd - cue.promptStart) / total) * 100}%`;
+        pEl.textContent = cue.label;
+        pEl.title = `Jump to ${cue.label} (${cue.promptStart}s)`;
+        pEl.addEventListener("click", () => {
+          if (AppState.phase !== "READY") jumpToCue(idx);
+        });
+        track.appendChild(pEl);
+
+        // Idle Loop segment
+        const iEl = document.createElement("div");
+        iEl.className = `tl-segment tl-idle ${isDone ? "completed" : ""}`;
+        iEl.style.left = `${(cue.idleLoopStart / total) * 100}%`;
+        iEl.style.width = `${((cue.idleLoopEnd - cue.idleLoopStart) / total) * 100}%`;
+        iEl.textContent = "↻";
+        iEl.title = `Idle Listening Loop (${cue.idleLoopStart}s–${cue.idleLoopEnd}s)`;
+        track.appendChild(iEl);
+      });
+    }
+
+    function updateTimelinePlayhead() {
+      const pct = Math.min(100, Math.max(0, (AppState.currentTime / activityManifest.totalDurationSec) * 100));
+      const ph = document.getElementById("timeline-playhead");
+      if (ph) ph.style.left = `${pct}%`;
+      document.getElementById("timeline-time").textContent =
+        `${AppState.currentTime.toFixed(2)}s / ${activityManifest.totalDurationSec.toFixed(2)}s`;
+    }
+
+    function resetCueDraft() {
+      if (AppState.draftObjectUrl) {
+        URL.revokeObjectURL(AppState.draftObjectUrl);
+        AppState.draftObjectUrl = null;
+      }
+      AppState.draftBlob = null;
+      AppState.draftMimeType = "";
+      AppState.speakingDurationSec = 0;
+      AppState.retakeCount = 0;
+      AppState.usedSimulatedAudio = false;
+      document.getElementById("audio-preview-row").classList.remove("visible");
+      document.getElementById("cue-audio-player").src = "";
+      document.getElementById("transcript-input").value = "";
+      document.getElementById("hud-timer").textContent = "00:00 / 01:00";
+      document.getElementById("duration-bar-fill").style.width = "0%";
+      document.getElementById("btn-save-continue").disabled = true;
+    }
+
+    function jumpToCue(index) {
+      stopActiveRecording(false);
+      document.getElementById("final-review-panel").classList.remove("visible");
+      AppState.currentCueIndex = index;
+      const cue = activityManifest.cues[index];
+      AppState.currentTime = cue.promptStart;
+
+      if (AppState.useCustomVideo) {
+        customVideo.currentTime = cue.promptStart;
+        customVideo.muted = false;
+        customVideo.play().catch(() => {});
+      }
+
+      resetCueDraft();
+      renderSlideForCue(cue);
+
+      // Hide recorder HUD, show prompting caption
+      document.getElementById("response-hud").classList.remove("visible");
+      document.getElementById("caption-label").textContent = `Presenter Speaking • ${cue.label}`;
+      document.getElementById("caption-text").textContent = cue.spokenPrompt;
+      document.getElementById("caption-banner").classList.add("visible");
+
+      setPhase("PROMPTING");
+      speakPrompt(cue.spokenPrompt);
+    }
+
+    function enterListeningLoop() {
+      const cue = activityManifest.cues[AppState.currentCueIndex];
+      AppState.promptEndedAtMs = performance.now();
+      AppState.thinkTimeSec = 0;
+
+      if (AppState.useCustomVideo) {
+        customVideo.muted = true; // Mute presenter audio before mic capture
+      }
+
+      document.getElementById("caption-banner").classList.remove("visible");
+      document.getElementById("hud-cue-badge").textContent =
+        `Question ${AppState.currentCueIndex + 1} of ${activityManifest.cues.length} • Idle Listening Loop Active`;
+      document.getElementById("hud-question-text").textContent = cue.questionText;
+      document.getElementById("response-hud").classList.add("visible");
+
+      // If this cue already has a saved response in IndexedDB, prefill transcript
+      const existing = AppState.savedResponses[cue.id];
+      if (existing) {
+        document.getElementById("transcript-input").value = existing.transcript || "";
+        if (existing.audioBlob) {
+          AppState.draftBlob = existing.audioBlob;
+          AppState.draftMimeType = existing.mimeType;
+          showAudioPreview(existing.audioBlob, existing.mimeType);
+        }
+        checkSaveEnabled();
+      }
+
+      setPhase("LISTENING_LOOP");
+    }
+
+    function stepTimeline(dtSec) {
+      const cue = activityManifest.cues[AppState.currentCueIndex];
+      if (!cue) return;
+
+      if (AppState.useCustomVideo) {
+        AppState.currentTime = customVideo.currentTime;
+      } else if (AppState.phase === "PROMPTING" || AppState.phase === "LISTENING_LOOP" || AppState.phase === "RECORDING" || AppState.phase === "REVIEW_CUE") {
+        AppState.currentTime += dtSec;
+      }
+
+      if (AppState.phase === "PROMPTING") {
+        if (AppState.currentTime >= cue.promptEnd) {
+          AppState.currentTime = cue.idleLoopStart;
+          if (AppState.useCustomVideo) customVideo.currentTime = cue.idleLoopStart;
+          enterListeningLoop();
+        }
+      } else if (AppState.phase === "LISTENING_LOOP" || AppState.phase === "RECORDING" || AppState.phase === "REVIEW_CUE") {
+        // Seamless idle listening loop so presenter never freezes like a statue
+        if (AppState.currentTime >= cue.idleLoopEnd) {
+          AppState.currentTime = cue.idleLoopStart;
+          if (AppState.useCustomVideo) customVideo.currentTime = cue.idleLoopStart;
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. MAIN RENDER LOOP (requestVideoFrameCallback + rAF fallback)
+       ========================================================================= */
+    function renderFrame(nowMs) {
+      const dtSec = lastRafMs ? Math.min(0.1, (nowMs - lastRafMs) / 1000) : 0.016;
+      lastRafMs = nowMs;
+
+      if (AppState.phase !== "READY" && AppState.phase !== "FINAL_REVIEW") {
+        stepTimeline(dtSec);
+        updateTimelinePlayhead();
+      }
+
+      const source = AppState.useCustomVideo ? customVideo : synthCanvas;
+      if (!AppState.useCustomVideo) {
+        updateSyntheticStackedFrame(nowMs / 1000);
+      }
+
+      renderWebGLFrame(source);
+
+      // Update Raw Stacked Texture PiP if enabled
+      if (AppState.showRawPiP) {
+        dCtx.clearRect(0, 0, debugRawCanvas.width, debugRawCanvas.height);
+        try {
+          dCtx.drawImage(source, 0, 0, debugRawCanvas.width, debugRawCanvas.height);
+          // Draw divider line between top RGB and bottom Matte
+          dCtx.strokeStyle = "#38bdf8";
+          dCtx.lineWidth = 2;
+          dCtx.beginPath();
+          dCtx.moveTo(0, debugRawCanvas.height / 2);
+          dCtx.lineTo(debugRawCanvas.width, debugRawCanvas.height / 2);
+          dCtx.stroke();
+        } catch (e) {}
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Hook requestVideoFrameCallback when custom video is active for frame-accurate cue checks
+    function attachVideoFrameCallback() {
+      if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+        const onVideoFrame = () => {
+          if (AppState.useCustomVideo) {
+            stepTimeline(0);
+            updateTimelinePlayhead();
+          }
+          customVideo.requestVideoFrameCallback(onVideoFrame);
+        };
+        customVideo.requestVideoFrameCallback(onVideoFrame);
+      }
+    }
+
+    /* =========================================================================
+       10. MEDIARECORDER, LIVE VISUALIZER, SIMULATED WAV & SPEECH RECOGNITION
+       ========================================================================= */
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let recordedChunks = [];
+    let recordTimerInterval = null;
+    let visualizerRaf = null;
+    let speechRecognition = null;
+
+    function getBestAudioMimeType() {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus"
+      ];
+      if (typeof MediaRecorder === "undefined") return "";
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return "";
+    }
+
+    function drawLiveVisualizer() {
+      const canvas = document.getElementById("audio-visualizer");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!analyser || AppState.phase !== "RECORDING") {
+        // Flat idle line
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height / 2);
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+        return;
+      }
+
+      const bufferLen = analyser.fftSize;
+      const dataArray = new Uint8Array(bufferLen);
+      analyser.getByteTimeDomainData(dataArray);
+
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const sliceWidth = canvas.width / bufferLen;
+      let x = 0;
+      for (let i = 0; i < bufferLen; i++) {
+        const v = dataArray[i] / 128.0;
+        const y = (v * canvas.height) / 2;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        x += sliceWidth;
+      }
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+
+      visualizerRaf = requestAnimationFrame(drawLiveVisualizer);
+    }
+
+    function startSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const sttStatus = document.getElementById("stt-status");
+      if (!SR) {
+        sttStatus.textContent = "Browser STT unavailable (type or edit manually)";
+        return;
+      }
+      try {
+        speechRecognition = new SR();
+        speechRecognition.continuous = true;
+        speechRecognition.interimResults = true;
+        speechRecognition.lang = "en-US";
+        const baseText = document.getElementById("transcript-input").value.trim();
+
+        speechRecognition.onstart = () => {
+          sttStatus.textContent = "● Listening for speech...";
+        };
+        speechRecognition.onresult = (event) => {
+          let finalStr = "";
+          let interimStr = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) finalStr += res[0].transcript + " ";
+            else interimStr += res[0].transcript;
+          }
+          const combined = [baseText, finalStr.trim(), interimStr.trim()].filter(Boolean).join(" ");
+          document.getElementById("transcript-input").value = combined;
+          checkSaveEnabled();
+        };
+        speechRecognition.onerror = () => {
+          sttStatus.textContent = "STT paused (edit transcript manually)";
+        };
+        speechRecognition.start();
+      } catch (e) {
+        sttStatus.textContent = "STT unavailable";
+      }
+    }
+
+    function stopSpeechRecognition() {
+      if (speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+        speechRecognition = null;
+      }
+      document.getElementById("stt-status").textContent = "";
+    }
+
+    async function startRecording() {
+      if (AppState.draftBlob) AppState.retakeCount++;
+      if (AppState.promptEndedAtMs && AppState.thinkTimeSec === 0) {
+        AppState.thinkTimeSec = Number(((performance.now() - AppState.promptEndedAtMs) / 1000).toFixed(2));
+      }
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Microphone API unavailable");
+        }
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = getBestAudioMimeType();
+        const options = { audioBitsPerSecond: 24000 };
+        if (mimeType) options.mimeType = mimeType;
+
+        mediaRecorder = new MediaRecorder(mediaStream, options);
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const finalMime = mediaRecorder.mimeType || mimeType || "audio/webm";
+          const blob = new Blob(recordedChunks, { type: finalMime });
+          AppState.draftBlob = blob;
+          AppState.draftMimeType = finalMime;
+          AppState.usedSimulatedAudio = false;
+          showAudioPreview(blob, finalMime);
+          setPhase("REVIEW_CUE");
+          checkSaveEnabled();
+        };
+
+        // Live AudioContext Visualizer
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        mediaRecorder.start(250);
+        AppState.recordStartedAtMs = performance.now();
+        setPhase("RECORDING");
+
+        const btnRec = document.getElementById("btn-record");
+        btnRec.textContent = "⏹ Stop Recording";
+        startSpeechRecognition();
+        drawLiveVisualizer();
+
+        const maxSec = activityManifest.cues[AppState.currentCueIndex].maxDurationSec;
+        recordTimerInterval = setInterval(() => {
+          const elapsed = (performance.now() - AppState.recordStartedAtMs) / 1000;
+          AppState.speakingDurationSec = Number(elapsed.toFixed(2));
+          document.getElementById("hud-timer").textContent = `${formatMMSS(elapsed)} / ${formatMMSS(maxSec)}`;
+          document.getElementById("duration-bar-fill").style.width = `${Math.min(100, (elapsed / maxSec) * 100)}%`;
+          if (elapsed >= maxSec) stopActiveRecording(true);
+        }, 100);
+      } catch (err) {
+        showToast("Microphone unavailable or denied — use 'Simulate Voice' or type your answer.");
+      }
+    }
+
+    function stopActiveRecording(keepResult = true) {
+      clearInterval(recordTimerInterval);
+      cancelAnimationFrame(visualizerRaf);
+      stopSpeechRecognition();
+
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        if (!keepResult) mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        analyser = null;
+      }
+      const btnRec = document.getElementById("btn-record");
+      btnRec.textContent = "🎙️ Record";
+      drawLiveVisualizer();
+    }
+
+    /* Generate a real playable 16-bit PCM WAV Blob (harmonic cadence) for Sandbox/No-Mic testing */
+    function generateSimulatedVoiceWavBlob(durationSec = 2.6) {
+      const sampleRate = 16000;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      // Pleasant 3-syllable harmonic voice-like chime cadence
+      const notes = [329.63, 392.0, 440.0, 523.25];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const segIdx = Math.min(notes.length - 1, Math.floor((t / durationSec) * notes.length));
+        const freq = notes[segIdx];
+        const env = Math.sin(Math.PI * ((t * notes.length) % durationSec) / durationSec) * 0.25;
+        const sample = (Math.sin(2 * Math.PI * freq * t) + 0.35 * Math.sin(2 * Math.PI * freq * 2 * t)) * env;
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function recordSimulatedVoice() {
+      if (AppState.phase === "RECORDING") stopActiveRecording(false);
+      if (AppState.draftBlob) AppState.retakeCount++;
+      if (AppState.promptEndedAtMs && AppState.thinkTimeSec === 0) {
+        AppState.thinkTimeSec = Number(((performance.now() - AppState.promptEndedAtMs) / 1000).toFixed(2));
+      }
+
+      const blob = generateSimulatedVoiceWavBlob(2.6);
+      AppState.draftBlob = blob;
+      AppState.draftMimeType = "audio/wav";
+      AppState.speakingDurationSec = 2.6;
+      AppState.usedSimulatedAudio = true;
+
+      // Prefill a helpful sample transcript if empty
+      const tBox = document.getElementById("transcript-input");
+      if (!tBox.value.trim()) {
+        const samples = [
+          "Cholesterol acts as a fluidity buffer between phospholipid tails, keeping the membrane stable across temperatures.",
+          "Higher temperatures increase lipid movement and fluidity, while colder temperatures cause lipids to pack tightly.",
+          "Selective permeability is like a venue bouncer or a coffee filter—letting specific molecules pass while blocking others."
+        ];
+        tBox.value = samples[AppState.currentCueIndex] || "Simulated student voice response.";
+      }
+
+      showAudioPreview(blob, "audio/wav");
+      document.getElementById("hud-timer").textContent = "00:02 / 01:00";
+      document.getElementById("duration-bar-fill").style.width = "100%";
+      setPhase("REVIEW_CUE");
+      checkSaveEnabled();
+      showToast("Simulated WAV voice clip generated!");
+    }
+
+    function showAudioPreview(blob, mime) {
+      if (AppState.draftObjectUrl) URL.revokeObjectURL(AppState.draftObjectUrl);
+      AppState.draftObjectUrl = URL.createObjectURL(blob);
+      document.getElementById("cue-audio-player").src = AppState.draftObjectUrl;
+      document.getElementById("cue-blob-info").textContent = `${mime.split(";")[0]} • ${formatBytes(blob.size)}`;
+      document.getElementById("audio-preview-row").classList.add("visible");
+    }
+
+    function checkSaveEnabled() {
+      const hasText = document.getElementById("transcript-input").value.trim().length > 0;
+      const hasAudio = Boolean(AppState.draftBlob);
+      document.getElementById("btn-save-continue").disabled = !(hasText || hasAudio);
+    }
+
+    /* =========================================================================
+       11. SAVE CUE TO INDEXEDDB, HYDRATE & INSPECTOR UI
+       ========================================================================= */
+    async function saveCurrentCueAndContinue() {
+      const cue = activityManifest.cues[AppState.currentCueIndex];
+      const transcript = document.getElementById("transcript-input").value.trim();
+
+      const record = {
+        cueId: cue.id,
+        questionText: cue.questionText,
+        transcript: transcript || "(No transcript provided)",
+        audioBlob: AppState.draftBlob || null,
+        mimeType: AppState.draftMimeType || (AppState.draftBlob ? AppState.draftBlob.type : "text/plain"),
+        byteSize: AppState.draftBlob ? AppState.draftBlob.size : 0,
+        thinkTimeSec: AppState.thinkTimeSec,
+        speakingDurationSec: AppState.speakingDurationSec,
+        retakeCount: AppState.retakeCount,
+        usedSimulatedAudio: AppState.usedSimulatedAudio,
+        updatedAt: new Date().toISOString()
+      };
+
+      await saveResponseToIDB(record);
+      AppState.savedResponses[cue.id] = record;
+      await refreshInspectorUI();
+      renderTimelineTrack();
+      showToast(`Saved ${cue.label} to IndexedDB`);
+
+      if (AppState.currentCueIndex < activityManifest.cues.length - 1) {
+        jumpToCue(AppState.currentCueIndex + 1);
+      } else {
+        openFinalReview();
+      }
+    }
+
+    async function refreshInspectorUI() {
+      const records = await getAllResponsesFromIDB();
+      AppState.savedResponses = {};
+      let totalBytes = 0;
+      records.forEach(r => {
+        AppState.savedResponses[r.cueId] = r;
+        totalBytes += r.byteSize || 0;
+      });
+
+      document.getElementById("stat-saved-count").textContent =
+        `${records.length} / ${activityManifest.cues.length}`;
+      document.getElementById("stat-total-bytes").textContent = formatBytes(totalBytes);
+      document.getElementById("btn-open-final-review").style.display =
+        records.length > 0 ? "inline-flex" : "none";
+
+      const listEl = document.getElementById("idb-records-list");
+      if (records.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:18px 8px;">No responses stored yet. Complete a cue to inspect live IndexedDB blobs.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      records.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "idb-record";
+        card.innerHTML = `
+          <div class="idb-record-head">
+            <span>key: "${r.cueId}"</span>
+            <span>${formatBytes(r.byteSize)}</span>
+          </div>
+          <div style="color:var(--text-secondary); font-size:11.5px;">"${r.transcript.slice(0, 72)}${r.transcript.length > 72 ? "..." : ""}"</div>
+          <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted);">
+            think:${r.thinkTimeSec}s • speak:${r.speakingDurationSec}s • retakes:${r.retakeCount}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       12. FINAL REVIEW SCREEN & ZERO-LMS OFFLINE EXPORT
+       ========================================================================= */
+    function openFinalReview() {
+      stopActiveRecording(false);
+      document.getElementById("response-hud").classList.remove("visible");
+      document.getElementById("caption-banner").classList.remove("visible");
+      setPhase("FINAL_REVIEW");
+
+      const panel = document.getElementById("final-review-panel");
+      const list = document.getElementById("final-review-list");
+      list.innerHTML = "";
+
+      // Clean up old review object URLs
+      AppState.objectUrls.forEach(u => URL.revokeObjectURL(u));
+      AppState.objectUrls = [];
+
+      activityManifest.cues.forEach((cue, idx) => {
+        const rec = AppState.savedResponses[cue.id];
+        const card = document.createElement("div");
+        card.className = "review-card";
+
+        let audioHtml = `<span style="font-size:12px; color:var(--text-muted);">Text-only response (no audio blob)</span>`;
+        if (rec && rec.audioBlob) {
+          const url = URL.createObjectURL(rec.audioBlob);
+          AppState.objectUrls.push(url);
+          audioHtml = `<audio controls src="${url}" style="width:100%; height:36px;"></audio>`;
+        }
+
+        card.innerHTML = `
+          <div class="review-card-top">
+            <div>
+              <div style="font-size:11px; color:var(--accent-blue); font-weight:700; text-transform:uppercase;">${cue.label}</div>
+              <div style="font-size:15px; font-weight:700;">${cue.questionText}</div>
+            </div>
+            <button class="btn btn-sm" data-rerecord="${idx}">↺ Re-record</button>
+          </div>
+          ${rec ? `
+            <div class="review-telemetry">
+              <span>Think: ${rec.thinkTimeSec}s</span>
+              <span>Speak: ${rec.speakingDurationSec}s</span>
+              <span>Retakes: ${rec.retakeCount}</span>
+              <span>Blob: ${formatBytes(rec.byteSize)} (${rec.mimeType.split(";")[0]})</span>
+            </div>
+            <div class="review-transcript">${rec.transcript}</div>
+            ${audioHtml}
+          ` : `<div style="font-size:13px; color:var(--accent-amber);">Not completed yet.</div>`}
+        `;
+        card.querySelector(`[data-rerecord="${idx}"]`).addEventListener("click", () => jumpToCue(idx));
+        list.appendChild(card);
+      });
+
+      panel.classList.add("visible");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportInstructorReviewHTML() {
+      const records = await getAllResponsesFromIDB();
+      const enriched = await Promise.all(
+        activityManifest.cues.map(async (cue) => {
+          const rec = records.find(r => r.cueId === cue.id);
+          const dataUri = rec && rec.audioBlob ? await blobToDataURL(rec.audioBlob) : null;
+          return { cue, rec, dataUri };
+        })
+      );
+
+      const cardsHtml = enriched.map(({ cue, rec, dataUri }) => `
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:18px; margin-bottom:16px;">
+          <div style="font-size:12px; color:#38bdf8; font-weight:700; text-transform:uppercase;">${cue.label}</div>
+          <h3 style="margin:4px 0 10px; font-size:17px;">${cue.questionText}</h3>
+          ${rec ? `
+            <div style="font-family:monospace; font-size:12px; color:#94a3b8; margin-bottom:10px;">
+              Think: ${rec.thinkTimeSec}s &bull; Speak: ${rec.speakingDurationSec}s &bull; Retakes: ${rec.retakeCount} &bull; Size: ${formatBytes(rec.byteSize)}
+            </div>
+            <div style="background:#0f172a; padding:12px; border-left:3px solid #6366f1; border-radius:6px; margin-bottom:12px; line-height:1.5;">
+              ${rec.transcript.replace(/</g, "&lt;")}
+            </div>
+            ${dataUri ? `<audio controls src="${dataUri}" style="width:100%;"></audio>` : `<em style="color:#64748b;">No audio attached</em>`}
+          ` : `<em style="color:#f59e0b;">No response recorded.</em>`}
+        </div>
+      `).join("");
+
+      const standaloneHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Zero-LMS Instructor Review — ${activityManifest.title}</title>
+</head>
+<body style="background:#0b1120; color:#f8fafc; font-family:system-ui,sans-serif; max-width:820px; margin:0 auto; padding:28px 18px;">
+  <h1 style="margin:0 0 6px;">Zero-LMS Submission Review</h1>
+  <p style="color:#94a3b8; margin:0 0 24px;">Activity: <strong>${activityManifest.title}</strong> &bull; Exported: ${new Date().toLocaleString()}</p>
+  ${cardsHtml}
+</body>
+</html>`;
+
+      triggerDownload(`zero-lms-review-${activityManifest.activityId}.html`, standaloneHtml, "text/html");
+      showToast("Downloaded standalone Instructor Review (.html)");
+    }
+
+    async function exportJsonPayload() {
+      const records = await getAllResponsesFromIDB();
+      const payload = {
+        activityId: activityManifest.activityId,
+        exportedAt: new Date().toISOString(),
+        responses: records.map(r => ({
+          cueId: r.cueId,
+          questionText: r.questionText,
+          transcript: r.transcript,
+          mimeType: r.mimeType,
+          byteSize: r.byteSize,
+          thinkTimeSec: r.thinkTimeSec,
+          speakingDurationSec: r.speakingDurationSec,
+          retakeCount: r.retakeCount,
+          updatedAt: r.updatedAt
+        }))
+      };
+      triggerDownload(`zero-lms-payload-${activityManifest.activityId}.json`, JSON.stringify(payload, null, 2), "application/json");
+      showToast("Downloaded JSON submission payload");
+    }
+
+    /* =========================================================================
+       13. EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    function bindEvents() {
+      // Start Activity
+      document.getElementById("btn-start-activity").addEventListener("click", () => {
+        document.getElementById("start-overlay").style.display = "none";
+        jumpToCue(0);
+      });
+
+      // Topbar Toggles
+      document.getElementById("btn-toggle-tts").addEventListener("click", (e) => {
+        AppState.ttsEnabled = !AppState.ttsEnabled;
+        e.target.textContent = AppState.ttsEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+        e.target.classList.toggle("btn-active", AppState.ttsEnabled);
+        if (!AppState.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      document.getElementById("btn-toggle-backdrop").addEventListener("click", (e) => {
+        AppState.checkerboardMode = !AppState.checkerboardMode;
+        document.getElementById("stage-viewport").classList.toggle("checkerboard-mode", AppState.checkerboardMode);
+        e.target.classList.toggle("btn-active", AppState.checkerboardMode);
+      });
+
+      document.getElementById("btn-toggle-pip").addEventListener("click", (e) => {
+        AppState.showRawPiP = !AppState.showRawPiP;
+        document.getElementById("debug-pip").classList.toggle("visible", AppState.showRawPiP);
+        e.target.classList.toggle("btn-active", AppState.showRawPiP);
+      });
+
+      // Custom Stacked Luma-Matte Video Upload
+      document.getElementById("video-upload-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        customVideo.src = url;
+        customVideo.load();
+        AppState.useCustomVideo = true;
+        document.getElementById("source-badge").textContent = `Source: ${file.name}`;
+        showToast(`Loaded stacked luma-matte video: ${file.name}`);
+        if (AppState.phase !== "READY") jumpToCue(AppState.currentCueIndex);
+      });
+
+      // HUD Controls
+      document.getElementById("btn-record").addEventListener("click", () => {
+        if (AppState.phase === "RECORDING") stopActiveRecording(true);
+        else startRecording();
+      });
+      document.getElementById("btn-sim-record").addEventListener("click", recordSimulatedVoice);
+      document.getElementById("transcript-input").addEventListener("input", checkSaveEnabled);
+      document.getElementById("btn-replay-prompt").addEventListener("click", () => jumpToCue(AppState.currentCueIndex));
+      document.getElementById("btn-save-continue").addEventListener("click", saveCurrentCueAndContinue);
+      document.getElementById("btn-open-final-review").addEventListener("click", openFinalReview);
+
+      // Export & Reset
+      document.getElementById("btn-export-html").addEventListener("click", exportInstructorReviewHTML);
+      document.getElementById("btn-export-json").addEventListener("click", exportJsonPayload);
+
+      let confirmClearArmed = false;
+      document.getElementById("btn-clear-idb").addEventListener("click", async (e) => {
+        if (!confirmClearArmed) {
+          confirmClearArmed = true;
+          e.target.textContent = "Click again to confirm";
+          setTimeout(() => {
+            confirmClearArmed = false;
+            e.target.textContent = "🗑 Clear IndexedDB & Reset";
+          }, 3000);
+          return;
+        }
+        confirmClearArmed = false;
+        e.target.textContent = "🗑 Clear IndexedDB & Reset";
+        await clearAllIDB();
+        AppState.savedResponses = {};
+        await refreshInspectorUI();
+        renderTimelineTrack();
+        document.getElementById("final-review-panel").classList.remove("visible");
+        document.getElementById("start-overlay").style.display = "flex";
+        setPhase("READY");
+        showToast("IndexedDB cleared and activity reset.");
+      });
+
+      // Inspector Tabs
+      document.querySelectorAll(".inspector-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".inspector-tab").forEach(t => t.classList.remove("active"));
+          document.querySelectorAll(".inspector-section").forEach(s => s.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
+        });
+      });
+    }
+
+    window.onload = async function () {
+      initWebGL();
+      attachVideoFrameCallback();
+      bindEvents();
+      document.getElementById("manifest-json-view").textContent = JSON.stringify(activityManifest, null, 2);
+      renderSlideForCue(activityManifest.cues[0]);
+      await refreshInspectorUI();
+      renderTimelineTrack();
+      drawLiveVisualizer();
+      requestAnimationFrame(renderFrame);
+    };
+  </script>
+</body>
+</html>
