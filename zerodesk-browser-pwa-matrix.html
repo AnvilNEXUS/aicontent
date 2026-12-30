@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO-DESK — Browser Capabilities, WebAuthn PRF & Surface Durability (2026)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, 0.12);
+      --accent-strong: #115e59;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --crimson: #dc2626;
+      --crimson-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --bar-track: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-strong: #5eead4;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --crimson: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --bar-track: #1e293b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      max-width: 1120px;
+      min-height: 630px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-bar {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-crimson { background: var(--crimson-soft); color: var(--crimson); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Panels */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Bar Rows */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bar-row {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bar-row:hover {
+      border-color: var(--border);
+      background: var(--surface-hover);
+    }
+
+    .bar-row.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .bar-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-value {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dual-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-bar-line {
+      display: grid;
+      grid-template-columns: 74px 1fr 34px;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .mini-bar-line .bar-track {
+      height: 6px;
+    }
+
+    .mini-bar-line .mono-pct {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: right;
+      color: var(--text-secondary);
+    }
+
+    /* Inspector Drawer */
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 14px;
+      align-items: start;
+    }
+
+    .inspector-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .inspector-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .inspector-metric-box {
+      text-align: right;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      min-width: 112px;
+    }
+
+    .inspector-metric-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .inspector-metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tab 2: Surface Matrix */
+    .surface-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .surface-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .surface-card:hover {
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .surface-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .surface-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .surface-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .surface-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+    }
+
+    .surface-stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .surface-stat-label {
+      color: var(--text-muted);
+    }
+
+    .surface-stat-val {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .matrix-detail {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .detail-list li {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .detail-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .quota-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .quota-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .quota-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Tab 3: Interactive Simulator */
+    .sim-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--purple-soft);
+      border: 1px solid var(--purple);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .sim-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sim-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .pill-btn.active {
+      color: #0b1120;
+    }
+
+    .sim-output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sim-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sim-box-full {
+      grid-column: 1 / -1;
+    }
+
+    .sim-box-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .sim-box-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sim-box-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .preset-link {
+      appearance: none;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .preset-link:hover {
+      background: var(--accent-soft);
+      border-style: solid;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: var(--surface-alt);
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    @media (max-width: 820px) {
+      .kpi-strip, .surface-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2, .matrix-detail, .sim-layout {
+        grid-template-columns: 1fr;
+      }
+      .inspector {
+        grid-template-columns: 1fr;
+      }
+      .inspector-metric-box {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-strip, .surface-grid, .sim-output-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow"><span class="dot"></span>ZERO-DESK · Section 4.2 Reality Check (2026)</div>
+        <h1>Browser Capabilities, WebAuthn PRF & Surface Durability</h1>
+      </div>
+      <div class="header-controls">
+        <nav class="tab-bar" role="tablist" aria-label="Analysis views">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="telemetry">1. PRF & OS Telemetry</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="surfaces">2. Surface & Storage Matrix</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulator">3. Fallback Simulator</button>
+        </nav>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle Light and Dark theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SYNCHRONIZED KPI STRIP -->
+    <section class="kpi-strip" aria-label="Key telemetry highlights">
+      <div class="kpi-card">
+        <div class="kpi-label">Apple / Google PRF</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">99%</span>
+          <span class="kpi-badge badge-emerald">Primary KEK</span>
+        </div>
+        <div class="kpi-sub">Return rate (Dec 2026 telemetry)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PRF Fragility Floor</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">0%–87%</span>
+          <span class="kpi-badge badge-crimson">Fallback Mandatory</span>
+        </div>
+        <div class="kpi-sub">Chrome Mac 0% · Windows Hello 87%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">iOS PWA vs. Tab Cap</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">~60% / Exempt</span>
+          <span class="kpi-badge badge-blue">vs. 7-Day Wipe</span>
+        </div>
+        <div class="kpi-sub">Isolated PWA disk vs. WebKit ITP cap</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">OPFS SQLite Reach</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">~93%</span>
+          <span class="kpi-badge badge-purple">opfs-sahpool</span>
+        </div>
+        <div class="kpi-sub">W3C Baseline · Zero COOP/COEP</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TELEMETRY & PRF BENCHMARKS -->
+    <main class="view-panel active" id="panel-telemetry" role="tabpanel">
+      <div class="grid-2">
+        <!-- Left: WebAuthn PRF Return Rates -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">WebAuthn PRF Return Rate by Authenticator</span>
+            <span class="card-meta">Corbado crowd login telemetry · Dec 2026 (click bar to inspect)</span>
+          </div>
+          <div class="bar-list" id="prfBarList"></div>
+        </div>
+
+        <!-- Right: Baseline OS Passkey Readiness & Sync -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Baseline OS Passkey Readiness & Sync</span>
+            <span class="card-meta">Corbado intelligence · Aug–Oct 2026</span>
+          </div>
+          <div class="bar-list" id="osBarList"></div>
+        </div>
+      </div>
+
+      <!-- Synchronized Inspector Drawer -->
+      <section class="inspector" id="telemetryInspector" aria-live="polite"></section>
+    </main>
+
+    <!-- TAB 2: SURFACE & STORAGE MATRIX -->
+    <section class="view-panel" id="panel-surfaces" role="tabpanel">
+      <div class="surface-grid" id="surfaceCards"></div>
+      <div class="matrix-detail">
+        <div class="card" id="surfaceDetailCard"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">WebKit Storage & SQLite VFS Benchmarks</span>
+            <span class="card-meta">iOS 17+ / macOS 14+ & W3C Baseline</span>
+          </div>
+          <div class="quota-visual">
+            <div class="quota-item">
+              <div class="quota-head">
+                <span>Installed iOS Home Screen PWA Quota</span>
+                <span style="font-family: var(--font-mono); color: var(--emerald);">~60% disk · Exempt</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 60%; background: var(--emerald);"></div></div>
+            </div>
+            <div class="quota-item">
+              <div class="quota-head">
+                <span>Embedded WebKit WebView (e.g., Zalo iOS)</span>
+                <span style="font-family: var(--font-mono); color: var(--crimson);">~15% disk · No WebAuthn</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 15%; background: var(--crimson);"></div></div>
+            </div>
+            <div class="quota-item">
+              <div class="quota-head">
+                <span>OPFS <code>createSyncAccessHandle</code> Global Reach</span>
+                <span style="font-family: var(--font-mono); color: var(--blue);">~93% browsers</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 93%; background: var(--blue);"></div></div>
+            </div>
+            <div class="quota-item">
+              <div class="quota-head">
+                <span>Safari Standard Tab Survival (No Interaction)</span>
+                <span style="font-family: var(--font-mono); color: var(--amber);">7 days → Atomic Wipe</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 22%; background: var(--amber);"></div></div>
+            </div>
+          </div>
+          <div style="font-size: 10.5px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 6px;">
+            <strong>Fallback VFS:</strong> When OPFS fails (Safari/Firefox Private Browsing or pre-M132 Android WebView), ZERO-DESK auto-falls back to <code>wa-sqlite</code> <code>IDBBatchAtomicVFS</code> (Chrome 69+, Safari 15.4+, Firefox 96+).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE FALLBACK SIMULATOR -->
+    <section class="view-panel" id="panel-simulator" role="tabpanel">
+      <div class="sim-banner">
+        <span><strong>Interactive Architecture Simulator:</strong> Test how ZERO-DESK adapts key custody, SQLite VFS, and UX routing across real 2026 learner device combinations (rules derived strictly from Sections 3.2 & 4.2–4.3).</span>
+        <div class="preset-row">
+          <button class="preset-link" type="button" data-preset="vietnam-zalo">Preset: VN Zalo Student</button>
+          <button class="preset-link" type="button" data-preset="ios-pwa">Preset: iOS 26 PWA</button>
+          <button class="preset-link" type="button" data-preset="mac-chrome">Preset: Mac Chrome (0% PRF)</button>
+        </div>
+      </div>
+      <div class="sim-layout">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Simulation Inputs</span>
+            <span class="card-meta">Select learner environment</span>
+          </div>
+          <div class="sim-control-group">
+            <div class="sim-label">1. Learner Device / OS</div>
+            <div class="pill-group" id="simOsGroup">
+              <button class="pill-btn active" type="button" data-os="ios">iOS (17–26+)</button>
+              <button class="pill-btn" type="button" data-os="android">Android</button>
+              <button class="pill-btn" type="button" data-os="macos">macOS</button>
+              <button class="pill-btn" type="button" data-os="windows">Windows 11</button>
+            </div>
+          </div>
+          <div class="sim-control-group">
+            <div class="sim-label">2. Entry Surface</div>
+            <div class="pill-group" id="simSurfaceGroup">
+              <button class="pill-btn active" type="button" data-surface="pwa">Installed Home Screen PWA</button>
+              <button class="pill-btn" type="button" data-surface="tab">Standard Browser Tab</button>
+              <button class="pill-btn" type="button" data-surface="zalo">Zalo In-App WebView</button>
+              <button class="pill-btn" type="button" data-surface="private">Private / Incognito Tab</button>
+            </div>
+          </div>
+          <div class="sim-control-group">
+            <div class="sim-label">3. Authenticator / WebAuthn PRF State</div>
+            <div class="pill-group" id="simAuthGroup">
+              <button class="pill-btn active" type="button" data-auth="apple-google">Apple Passwords / GPM (99% PRF)</button>
+              <button class="pill-btn" type="button" data-auth="win-hello">Windows Hello (87% PRF)</button>
+              <button class="pill-btn" type="button" data-auth="no-prf">Chrome Mac / Silent PRF Omit (0%)</button>
+              <button class="pill-btn" type="button" data-auth="qr-key">External Security Key (QR Flow)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Resolved ZERO-DESK Runtime Behavior</span>
+            <span id="simRiskBadge" class="kpi-badge badge-emerald">Optimal Custody</span>
+          </div>
+          <div class="sim-output-grid" id="simOutput"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span><strong>Source Telemetry & Caveats:</strong> Passkey OS readiness (Aug–Oct 2026) and PRF return rates (Dec 2026) compiled by passkey vendor Corbado; no independent multi-vendor PRF benchmark identified.</span>
+      <span><code>ZERO-DESK V1.0</code> · Local-First Hybrid PWA Architecture</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /* ========================
+         BASELINE REPORT DATA
+         ======================== */
+      const prfData = [
+        {
+          id: "apple-passwords",
+          name: "Apple Passwords",
+          rate: 99,
+          color: "var(--emerald)",
+          badge: "Primary KEK",
+          badgeClass: "badge-emerald",
+          summary: "Returns WebAuthn PRF values on 99% of logins as of December 2026, powering frictionless daily biometric vault unlock via HKDF-SHA256 key wrapping.",
+          caveat: "Synced consumer passkey trade-off: relying solely on iCloud Keychain ties recovery to continued Apple account access. ZERO-DESK pairs it with a printed Recovery Kit or 2-of-3 Shamir shares.",
+          tags: ["HKDF-SHA256 (RFC 5869)", "info: zero-desk-dek-wrap-v1", "Dual-salt rotation supported"]
+        },
+        {
+          id: "google-pm",
+          name: "Google Password Manager",
+          rate: 99,
+          color: "var(--emerald)",
+          badge: "Primary KEK",
+          badgeClass: "badge-emerald",
+          summary: "Returns WebAuthn PRF values on 99% of logins as of December 2026, enabling seamless AES-256-GCM DEK unwrapping on Android Chrome and synced devices.",
+          caveat: "Synced consumer passkey trade-off: ties passkey sync to a Google account. Envelope Encryption allows independent offline/guardian recovery without vendor lock-in.",
+          tags: ["99% PRF return", "100% synced on Android Chrome", "Envelope DEK isolated in Worker"]
+        },
+        {
+          id: "onepassword",
+          name: "1Password",
+          rate: 95,
+          color: "var(--blue)",
+          badge: "Strong Support",
+          badgeClass: "badge-blue",
+          summary: "Returns WebAuthn PRF values on 95% of logins, supporting cross-platform learners who manage passkeys outside OS vendor ecosystems.",
+          caveat: "On the remaining 5% of logins where PRF is omitted, ZERO-DESK detects missing prf.results and routes cleanly to the Argon2id Vault PIN or QR pairing envelope.",
+          tags: ["95% PRF return", "Cross-platform vault", "Automatic non-PRF fallback"]
+        },
+        {
+          id: "windows-hello",
+          name: "Windows Hello",
+          rate: 87,
+          color: "var(--amber)",
+          badge: "OS-Update Gated",
+          badgeClass: "badge-amber",
+          summary: "Returns PRF on 87% of logins—requiring Windows 11 24H2/25H2 with the February 2026 update plus Chrome/Edge 147+ or Firefox 148+.",
+          caveat: "Older Windows builds or unpatched browsers frequently manifest silent PRF failure (authentication succeeds, but no PRF output is returned). Envelope Encryption prevents lockout.",
+          tags: ["Win 11 24H2/25H2 + Feb 2026", "Chrome/Edge 147+ / FF 148+", "Silent failure guarded"]
+        },
+        {
+          id: "chrome-mac",
+          name: "Chrome Built-in Mac Profile",
+          rate: 0,
+          color: "var(--crimson)",
+          badge: "Fallback Mandatory",
+          badgeClass: "badge-crimson",
+          summary: "Returns PRF on 0% of logins (alongside external security-key QR-code flows, which also omit PRF). Treating PRF as a single-layer key would lock out these learners.",
+          caveat: "ZERO-DESK verifies PublicKeyCredential.getClientCapabilities() and prf.enabled === true, automatically enrolling an Argon2id PIN/Passphrase KEK or ephemeral X25519 QR device pairing.",
+          tags: ["0% PRF return", "Argon2id PIN KEK fallback", "X25519 QR pairing fallback"]
+        }
+      ];
+
+      const osReadinessData = [
+        {
+          id: "os-android",
+          name: "Android Chrome",
+          ready: 97,
+          synced: 100,
+          summary: "Highest baseline passkey readiness at 97% with 100% synced coverage (Aug–Oct 2026). Full OPFS opfs-sahpool support on Chrome 108+.",
+          caveat: "Watch out for Android System WebView (e.g., inside Zalo): WebAuthn is disabled by default unless the host app configures AndroidX WebKit 1.12+, and pre-M132 WebViews lacked OPFS.",
+          tags: ["97% ready", "100% synced", "Chrome 108+ opfs-sahpool"]
+        },
+        {
+          id: "os-ios",
+          name: "iOS",
+          ready: 95,
+          synced: 100,
+          summary: "95% passkey-ready with 100% synced passkeys. iOS 26 / iPadOS 26 enables 'Open as Web App' by default when adding a site to the Home Screen.",
+          caveat: "Regular Safari tabs face WebKit's 7-day ITP atomic storage wipe, and iOS exposes no programmatic beforeinstallprompt API—making guided Home Screen PWA install mandatory.",
+          tags: ["95% ready", "100% synced", "iOS 26 default Web App"]
+        },
+        {
+          id: "os-macos",
+          name: "macOS",
+          ready: 95,
+          synced: 97,
+          summary: "95% passkey-ready and 97% synced across Apple Passwords and modern desktop browsers (Safari 16.4+, Chrome 108+, Firefox 111+).",
+          caveat: "If a macOS learner stores a passkey in Chrome's built-in Mac profile authenticator instead of Apple Passwords, PRF returns 0%—triggering ZERO-DESK's Envelope Encryption fallback.",
+          tags: ["95% ready", "97% synced", "Watch Chrome Mac 0% PRF"]
+        },
+        {
+          id: "os-windows",
+          name: "Windows",
+          ready: 90,
+          synced: 76,
+          summary: "90% passkey-ready with 76% synced coverage. Hardware-bound Windows Hello credentials require explicit multi-device recovery planning.",
+          caveat: "Lower sync ratio (76%) plus 87% PRF availability (gated on Win 11 24H2/25H2 Feb 2026 update) makes printed Recovery Kits and optional E2EE sync relay essential for desktop learners.",
+          tags: ["90% ready", "76% synced", "Recovery Kit critical"]
+        }
+      ];
+
+      const surfaceData = [
+        {
+          id: "ios-pwa",
+          name: "Installed iOS Home Screen PWA",
+          badge: "Recommended",
+          badgeClass: "badge-emerald",
+          quota: "~60% disk",
+          itp: "Exempt",
+          webauthn: "Full Support",
+          vfs: "opfs-sahpool",
+          headline: "Load-Bearing Custody Surface for Mobile Sovereign Learners",
+          points: [
+            "Explicitly exempt from WebKit Intelligent Tracking Prevention's 7-day script-writable storage wipe.",
+            "Assigned an isolated storage container with up to ~60% of total disk space on iOS 17+ / macOS 14+.",
+            "iOS 26 / iPadOS 26 enables 'Open as Web App' by default when adding ZERO-DESK to the Home Screen.",
+            "Calls navigator.storage.persist() inside the installed PWA to resist low-disk LRU eviction; pairs with opt-in E2EE sync and .zdesk.zip export against manual wipes or lost phones."
+          ]
+        },
+        {
+          id: "safari-tab",
+          name: "Standard iOS Safari Tab",
+          badge: "7-Day Wipe Risk",
+          badgeClass: "badge-amber",
+          quota: "Origin-capped",
+          itp: "7-Day Atomic Wipe",
+          webauthn: "Supported",
+          vfs: "opfs-sahpool",
+          headline: "Volatile Onboarding Surface — Never Treat as Permanent Custody",
+          points: [
+            "Under WebKit ITP, 7 days of Safari use without interacting with ZERO-DESK proactively and atomically wipes IndexedDB, OPFS, LocalStorage, Cache Storage, and Service Workers.",
+            "iOS exposes no programmatic beforeinstallprompt API, so ZERO-DESK treats Home Screen onboarding as a primary data-durability control.",
+            "Immediately after claiming a first seat, ZERO-DESK detects navigator.standalone === false and guides the learner through Share → Add to Home Screen."
+          ]
+        },
+        {
+          id: "zalo-webview",
+          name: "Zalo In-App WebView",
+          badge: "Dual-Surface Handoff",
+          badgeClass: "badge-crimson",
+          quota: "~15% disk (iOS)",
+          itp: "Constrained",
+          webauthn: "Broken / Disabled",
+          vfs: "Blocked / Limited",
+          headline: "Classroom Links Run on ZERO-LMS; Vault Unlocks Hand Off to Native Browser",
+          points: [
+            "iOS WKWebView omits WebAuthn entirely; Android System WebView keeps WebAuthn disabled by default unless host apps configure AndroidX WebKit 1.12+.",
+            "Reduced ~15% WebKit storage quota, microphone permission hurdles, Zalo warning screens, and Mini App bans on forced external redirects.",
+            "ZERO-DESK detects Zalo UA markers (Zalo, ZaloTheme, ZaloLanguage) + PublicKeyCredential capability and never renders a broken passkey button.",
+            "One-off ZERO-LMS activity links stay open in Zalo, while vault access shows a bilingual 'Open in Safari / Chrome to Unlock Your Desk' screen with one-tap copy-link & 'Mở bằng trình duyệt web' instructions."
+          ]
+        },
+        {
+          id: "desktop-android",
+          name: "Android Chrome & Desktop PWA",
+          badge: "Full Capability",
+          badgeClass: "badge-blue",
+          quota: "Dynamic Origin",
+          itp: "No 7-Day ITP",
+          webauthn: "90%–97% OS Ready",
+          vfs: "opfs-sahpool + Locks",
+          headline: "Multi-Tab SQLite WASM Without COOP/COEP Header Friction",
+          points: [
+            "Runs official sqlite-wasm opfs-sahpool VFS (Chrome 108+, Safari 16.4+, Firefox 111+) inside a Dedicated Web Worker with zero COOP/COEP or SharedArrayBuffer headers.",
+            "Solves exclusive opfs-sahpool file locks across multiple open tabs using the Web Locks API + BroadcastChannel Leader Election pattern.",
+            "Private Browsing (Safari/Firefox) or legacy Android WebViews (<M132) auto-detect createSyncAccessHandle() failure and fall back to wa-sqlite IDBBatchAtomicVFS with a transparent temporary-storage notice."
+          ]
+        }
+      ];
+
+      /* ========================
+         THEME MANAGEMENT
+         ======================== */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeIcon.textContent = isDark ? "☀" : "☾";
+        themeLabel.textContent = isDark ? "Light" : "Dark";
+      }
+
+      function initTheme() {
+        const params = new URLSearchParams(window.location.search);
+        const urlTheme = params.get("theme");
+        if (urlTheme === "dark" || urlTheme === "light") {
+          applyTheme(urlTheme);
+          return;
+        }
+        try {
+          const saved = localStorage.getItem("zerodesk-viz-theme");
+          if (saved === "dark" || saved === "light") {
+            applyTheme(saved);
+            return;
+          }
+        } catch (e) {}
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("zerodesk-viz-theme", next); } catch (e) {}
+      });
+
+      initTheme();
+
+      /* ========================
+         TAB NAVIGATION
+         ======================== */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const panels = {
+        telemetry: document.getElementById("panel-telemetry"),
+        surfaces: document.getElementById("panel-surfaces"),
+        simulator: document.getElementById("panel-simulator")
+      };
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          Object.entries(panels).forEach(([k, el]) => {
+            el.classList.toggle("active", k === target);
+          });
+        });
+      });
+
+      /* ========================
+         TAB 1 RENDERING
+         ======================== */
+      const prfBarList = document.getElementById("prfBarList");
+      const osBarList = document.getElementById("osBarList");
+      const telemetryInspector = document.getElementById("telemetryInspector");
+      let activeTelemetryId = prfData[0].id;
+
+      function renderInspector(item, type) {
+        const isPrf = type === "prf";
+        const metricNum = isPrf ? `${item.rate}%` : `${item.ready}%`;
+        const metricColor = isPrf ? item.color : "var(--blue)";
+        const metricLabel = isPrf ? "PRF return rate" : `OS ready (${item.synced}% synced)`;
+        const badgeHtml = isPrf
+          ? `<span class="kpi-badge ${item.badgeClass}">${item.badge}</span>`
+          : `<span class="kpi-badge badge-blue">Synced: ${item.synced}%</span>`;
+
+        telemetryInspector.innerHTML = `
+          <div>
+            <div class="inspector-title">
+              <span>${item.name}</span>
+              ${badgeHtml}
+            </div>
+            <div class="inspector-desc">${item.summary}</div>
+            <div class="inspector-desc" style="color: var(--text-muted); margin-top: 3px;"><strong>Architectural Caveat:</strong> ${item.caveat}</div>
+            <div class="inspector-tags">
+              ${item.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+            </div>
+          </div>
+          <div class="inspector-metric-box">
+            <div class="inspector-metric-num" style="color: ${metricColor};">${metricNum}</div>
+            <div class="inspector-metric-label">${metricLabel}</div>
+          </div>
+        `;
+      }
+
+      function renderTelemetryLists() {
+        prfBarList.innerHTML = "";
+        prfData.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "bar-row" + (activeTelemetryId === item.id ? " selected" : "");
+          row.setAttribute("tabindex", "0");
+          row.innerHTML = `
+            <div class="bar-top">
+              <span class="bar-name">${item.name} <span class="kpi-badge ${item.badgeClass}">${item.badge}</span></span>
+              <span class="bar-value" style="color: ${item.color};">${item.rate}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${Math.max(item.rate, 2)}%; background: ${item.color}; opacity: ${item.rate === 0 ? 0.35 : 1};"></div>
+            </div>
+          `;
+          const select = () => {
+            activeTelemetryId = item.id;
+            renderTelemetryLists();
+            renderInspector(item, "prf");
+          };
+          row.addEventListener("click", select);
+          row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
+          prfBarList.appendChild(row);
+        });
+
+        osBarList.innerHTML = "";
+        osReadinessData.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "bar-row" + (activeTelemetryId === item.id ? " selected" : "");
+          row.setAttribute("tabindex", "0");
+          row.innerHTML = `
+            <div class="bar-top">
+              <span class="bar-name">${item.name}</span>
+              <span class="bar-value">${item.ready}% / ${item.synced}%</span>
+            </div>
+            <div class="dual-bars">
+              <div class="mini-bar-line">
+                <span>Passkey Ready</span>
+                <div class="bar-track"><div class="bar-fill" style="width: ${item.ready}%; background: var(--blue);"></div></div>
+                <span class="mono-pct">${item.ready}%</span>
+              </div>
+              <div class="mini-bar-line">
+                <span>Synced Rate</span>
+                <div class="bar-track"><div class="bar-fill" style="width: ${item.synced}%; background: var(--emerald);"></div></div>
+                <span class="mono-pct">${item.synced}%</span>
+              </div>
+            </div>
+          `;
+          const select = () => {
+            activeTelemetryId = item.id;
+            renderTelemetryLists();
+            renderInspector(item, "os");
+          };
+          row.addEventListener("click", select);
+          row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
+          osBarList.appendChild(row);
+        });
+      }
+
+      renderTelemetryLists();
+      renderInspector(prfData[0], "prf");
+
+      /* ========================
+         TAB 2 SURFACE MATRIX
+         ======================== */
+      const surfaceCards = document.getElementById("surfaceCards");
+      const surfaceDetailCard = document.getElementById("surfaceDetailCard");
+      let activeSurfaceId = surfaceData[0].id;
+
+      function renderSurfaces() {
+        surfaceCards.innerHTML = "";
+        surfaceData.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "surface-card" + (activeSurfaceId === s.id ? " selected" : "");
+          card.setAttribute("tabindex", "0");
+          card.innerHTML = `
+            <div class="surface-head">
+              <div class="surface-name">${s.name}</div>
+            </div>
+            <div><span class="kpi-badge ${s.badgeClass}">${s.badge}</span></div>
+            <div class="surface-stat">
+              <div class="surface-stat-row"><span class="surface-stat-label">Quota</span><span class="surface-stat-val">${s.quota}</span></div>
+              <div class="surface-stat-row"><span class="surface-stat-label">Eviction</span><span class="surface-stat-val">${s.itp}</span></div>
+              <div class="surface-stat-row"><span class="surface-stat-label">WebAuthn</span><span class="surface-stat-val">${s.webauthn}</span></div>
+              <div class="surface-stat-row"><span class="surface-stat-label">SQLite VFS</span><span class="surface-stat-val">${s.vfs}</span></div>
+            </div>
+          `;
+          const select = () => {
+            activeSurfaceId = s.id;
+            renderSurfaces();
+          };
+          card.addEventListener("click", select);
+          card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
+          surfaceCards.appendChild(card);
+        });
+
+        const cur = surfaceData.find((s) => s.id === activeSurfaceId);
+        surfaceDetailCard.innerHTML = `
+          <div class="card-header">
+            <span class="card-title">${cur.name}</span>
+            <span class="kpi-badge ${cur.badgeClass}">${cur.badge}</span>
+          </div>
+          <div style="font-size: 12px; font-weight: 600; color: var(--accent);">${cur.headline}</div>
+          <ul class="detail-list">
+            ${cur.points.map((p) => `<li>${p}</li>`).join("")}
+          </ul>
+        `;
+      }
+
+      renderSurfaces();
+
+      /* ========================
+         TAB 3 LIVE SIMULATOR
+         ======================== */
+      const simState = {
+        os: "ios",
+        surface: "pwa",
+        auth: "apple-google"
+      };
+
+      const simOutput = document.getElementById("simOutput");
+      const simRiskBadge = document.getElementById("simRiskBadge");
+
+      function updateSimulator() {
+        let riskLabel = "Optimal Sovereign Custody";
+        let riskClass = "badge-emerald";
+        let authPath = "";
+        let authNote = "";
+        let storageEngine = "";
+        let storageNote = "";
+        let durability = "";
+        let durabilityNote = "";
+        let uxAction = "";
+        let uxNote = "";
+
+        if (simState.surface === "zalo") {
+          riskLabel = "WebView Handoff Required";
+          riskClass = "badge-crimson";
+          authPath = "Suppress Passkey Prompt (WebView Blocked)";
+          authNote = simState.os === "ios"
+            ? "iOS WKWebView omits WebAuthn entirely. Dual-Surface Detection triggers via Zalo UA markers + PublicKeyCredential check."
+            : "Android System WebView disables WebAuthn by default unless host configures AndroidX WebKit 1.12+. Avoids broken passkey prompt.";
+          storageEngine = "Do Not Initialize Vault in WebView";
+          storageNote = "Embedded WebViews face ~15% WebKit quota caps, mic permission hurdles, and pre-M132 OPFS gaps.";
+          durability = "Constrained / Isolated WebView";
+          durabilityNote = "One-off ZERO-LMS activity execution links (alchemosaic.org) remain usable inside Zalo, but long-term vault custody does not.";
+          uxAction = 'Show Bilingual "Open in Safari / Chrome to Unlock Your Desk"';
+          uxNote = 'Provide one-tap copy-link button and visual steps for Zalo\'s native "Mở bằng trình duyệt web" setting (respecting Zalo Mini App redirect rules).';
+        } else {
+          // Auth Path
+          if (simState.auth === "apple-google") {
+            authPath = "WebAuthn PRF → HKDF-SHA256 KEK (Primary)";
+            authNote = "99% Dec 2026 PRF return rate. Unwraps AES-256-GCM Vault DEK inside Dedicated Web Worker; pair with offline Recovery Kit / 2-of-3 Shamir shares to avoid Apple/Google lock-in.";
+          } else if (simState.auth === "win-hello") {
+            authPath = "WebAuthn PRF (87%) + Silent-Failure Guard";
+            authNote = "Works on Win 11 24H2/25H2 (Feb 2026 update) + Chrome/Edge 147+ or Firefox 148+. If prf.results is omitted silently, auto-routes to Argon2id PIN KEK.";
+            riskLabel = "Conditional PRF — Guard Active";
+            riskClass = "badge-amber";
+          } else if (simState.auth === "no-prf") {
+            authPath = "Non-PRF Fallback: Argon2id PIN / X25519 QR Pairing";
+            authNote = "Chrome Mac profile returns 0% PRF (and silent PRF omissions fail cleanly). Envelope Encryption unwraps the exact same Vault DEK without locking out the learner.";
+            riskLabel = "Envelope Fallback Active";
+            riskClass = "badge-amber";
+          } else {
+            authPath = "Non-PRF Fallback (QR Security-Key Flow Omits PRF)";
+            authNote = "External security-key QR-code flows omit WebAuthn PRF. ZERO-DESK routes to Argon2id Vault PIN KEK or direct device-to-device QR pairing.";
+            riskLabel = "Envelope Fallback Active";
+            riskClass = "badge-amber";
+          }
+
+          // Storage Engine & Durability
+          if (simState.surface === "private") {
+            storageEngine = "wa-sqlite IDBBatchAtomicVFS (Fallback)";
+            storageNote = "Safari & Firefox Private Browsing block OPFS createSyncAccessHandle() with opaque errors; ZERO-DESK feature-detects and switches automatically.";
+            durability = "Session-Only / Volatile";
+            durabilityNote = "All local data clears on window close. Surface transparent temporary-storage warning and prompt .zdesk.zip export or Tier 2 E2EE sync.";
+            uxAction = "Display Volatile Session Warning + Sync/Export Prompt";
+            uxNote = "Prevent accidental loss of mirrored SHA-384 voice artifacts and pairwise seat keys.";
+            riskLabel = "Volatile Private Session";
+            riskClass = "badge-crimson";
+          } else {
+            storageEngine = "sqlite-wasm opfs-sahpool + Web Locks Leader";
+            storageNote = "Runs in Dedicated Web Worker (~93% Baseline reach, zero COOP/COEP headers). BroadcastChannel + Web Locks coordinates multi-tab SQLite access.";
+            if (simState.os === "ios" && simState.surface === "tab") {
+              durability = "Critical: 7-Day Safari ITP Atomic Wipe";
+              durabilityNote = "7 days of Safari use without interacting with ZERO-DESK wipes OPFS, IndexedDB, Cache Storage, and Service Workers.";
+              uxAction = "Trigger Guided Share → Add to Home Screen Onboarding";
+              uxNote = "Detect navigator.standalone === false after first seat claim; iOS 26 defaults to 'Open as Web App' (no beforeinstallprompt API).";
+              riskLabel = "7-Day ITP Eviction Risk";
+              riskClass = "badge-crimson";
+            } else if (simState.os === "ios" && simState.surface === "pwa") {
+              durability = "Exempt from 7-Day Cap (~60% Disk Quota)";
+              durabilityNote = "Installed Home Screen PWA runs in an isolated WebKit container. Call navigator.storage.persist() against low-disk LRU eviction.";
+              uxAction = "Confirm Persistent Storage + Offer Recovery Kit / Tier 2 Sync";
+              uxNote = "Manual user clear or lost hardware remains possible; pair PWA custody with .zdesk.zip export or optional zero-knowledge Cloudflare DO/R2 sync.";
+            } else {
+              durability = "Durable Origin Storage (No 7-Day ITP Cap)";
+              durabilityNote = simState.os === "windows"
+                ? "Windows passkeys are 76% synced; strongly recommend Recovery Kit or optional E2EE cloud relay for hardware-loss resilience."
+                : "Call navigator.storage.persist() and offer optional Home Screen/Desktop PWA install + .zdesk.zip portability.";
+              uxAction = "Run Full Sovereign Desk + Pairwise Seat Sync";
+              uxNote = "Launch apps.alchemosaic.org activities via 5-minute single-activity passes and mirror SHA-384 artifacts locally.";
+            }
+          }
+        }
+
+        simRiskBadge.textContent = riskLabel;
+        simRiskBadge.className = `kpi-badge ${riskClass}`;
+
+        simOutput.innerHTML = `
+          <div class="sim-box">
+            <div class="sim-box-label">Auth & Key Custody Path</div>
+            <div class="sim-box-val">${authPath}</div>
+            <div class="sim-box-note">${authNote}</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-label">Local Storage Engine</div>
+            <div class="sim-box-val">${storageEngine}</div>
+            <div class="sim-box-note">${storageNote}</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-label">Durability & Eviction Profile</div>
+            <div class="sim-box-val">${durability}</div>
+            <div class="sim-box-note">${durabilityNote}</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-label">Required ZERO-DESK UX Action</div>
+            <div class="sim-box-val">${uxAction}</div>
+            <div class="sim-box-note">${uxNote}</div>
+          </div>
+        `;
+      }
+
+      function bindPillGroup(groupId, stateKey, dataAttr) {
+        const buttons = document.querySelectorAll(`#${groupId} .pill-btn`);
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            simState[stateKey] = btn.dataset[dataAttr];
+            buttons.forEach((b) => b.classList.toggle("active", b === btn));
+            updateSimulator();
+          });
+        });
+      }
+
+      bindPillGroup("simOsGroup", "os", "os");
+      bindPillGroup("simSurfaceGroup", "surface", "surface");
+      bindPillGroup("simAuthGroup", "auth", "auth");
+
+      function applyPreset(os, surface, auth) {
+        simState.os = os;
+        simState.surface = surface;
+        simState.auth = auth;
+        document.querySelectorAll("#simOsGroup .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
+        document.querySelectorAll("#simSurfaceGroup .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.surface === surface));
+        document.querySelectorAll("#simAuthGroup .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.auth === auth));
+        updateSimulator();
+      }
+
+      document.querySelectorAll(".preset-link").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.preset;
+          if (p === "vietnam-zalo") applyPreset("ios", "zalo", "apple-google");
+          if (p === "ios-pwa") applyPreset("ios", "pwa", "apple-google");
+          if (p === "mac-chrome") applyPreset("macos", "tab", "no-prf");
+        });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>
