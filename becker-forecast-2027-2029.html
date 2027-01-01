@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Life Cycles, 2026–2029 Arc &amp; 2027 Monthly Momentum — Robert D Becker</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-hover: #e5ebf5;
+    --border: #d8dfe9;
+    --border-strong: #bec8d8;
+    --text: #121826;
+    --text-muted: #526076;
+    --text-subtle: #6e7d94;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --accent-border: rgba(29, 78, 216, 0.30);
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.30);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.11);
+    --emerald-border: rgba(4, 120, 87, 0.30);
+    --purple: #6d28d9;
+    --purple-soft: rgba(109, 40, 217, 0.11);
+    --purple-border: rgba(109, 40, 217, 0.30);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+    --rose-border: rgba(190, 18, 60, 0.28);
+    --slate-bar: #64748b;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121929;
+    --surface-2: #182236;
+    --surface-hover: #1f2c45;
+    --border: #25334d;
+    --border-strong: #344769;
+    --text: #edf2fb;
+    --text-muted: #9eb0cb;
+    --text-subtle: #788ba8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.35);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --gold-border: rgba(245, 158, 11, 0.36);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --emerald-border: rgba(52, 211, 153, 0.34);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+    --purple-border: rgba(167, 139, 250, 0.35);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.34);
+    --slate-bar: #64748b;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .pill-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--accent); color: #ffffff; }
+  html[data-theme="dark"] .seg-btn.active { color: #071120; }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .theme-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* 4-Year Synchronized Macro Arc Strip */
+  .arc-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .arc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arc-card:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+    transform: translateY(-1px);
+  }
+
+  .arc-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .arc-card.focus-year::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--emerald);
+  }
+
+  .arc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .arc-year {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .arc-py {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .arc-theme {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arc-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.56fr) minmax(305px, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .chip-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip-btn:hover { color: var(--text); background: var(--surface-hover); }
+  .chip-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 9px 11px;
+    scrollbar-width: thin;
+  }
+
+  /* 2027 Momentum Chart */
+  .chart-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-group {
+    display: flex;
+    gap: 11px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+    display: inline-block;
+  }
+
+  .svg-box {
+    width: 100%;
+    height: 218px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin-bottom: 8px;
+  }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .m-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 7px;
+    padding: 5px 6px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  .m-btn:hover { border-color: var(--accent-border); background: var(--surface-hover); }
+  .m-btn.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .m-btn.dimmed { opacity: 0.34; }
+
+  .m-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .m-score {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .m-pm {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* Tables & Cycle Cards */
+  table.cycle-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+  }
+
+  table.cycle-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: -9px;
+    background: var(--surface);
+  }
+
+  table.cycle-table td {
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.cycle-table tbody tr {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  table.cycle-table tbody tr:hover { background: var(--surface-hover); }
+  table.cycle-table tbody tr.selected { background: var(--accent-soft); }
+  table.cycle-table tbody tr.active-row { border-left: 3px solid var(--emerald); }
+
+  .section-subhead {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin: 2px 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .transit-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .t-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .t-card:hover { border-color: var(--accent-border); background: var(--surface-hover); }
+  .t-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .t-letters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin: 6px 0;
+  }
+
+  .t-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 5px;
+    text-align: center;
+  }
+
+  .t-box .lbl { font-size: 9px; text-transform: uppercase; color: var(--text-subtle); font-weight: 700; }
+  .t-box .ltr { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--accent); }
+  .t-box .yr { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+
+  /* Right Inspector */
+  .insp-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .insp-block {
+    margin-bottom: 8px;
+  }
+
+  .insp-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-bottom: 3px;
+  }
+
+  .insp-block p {
+    font-size: 12px;
+    line-height: 1.46;
+    color: var(--text);
+  }
+
+  .action-box {
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald-border);
+    border-left: 3px solid var(--emerald);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.8px;
+    line-height: 1.45;
+  }
+
+  .caution-box {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.8px;
+    line-height: 1.45;
+  }
+
+  .note-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.3px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .mono { font-family: var(--font-mono); }
+
+  @media (max-width: 880px) {
+    .app-shell { height: auto; min-height: 100vh; }
+    .arc-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workspace { grid-template-columns: 1fr; }
+    .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .transit-cards { grid-template-columns: 1fr; }
+    .panel-body { max-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="title">Life Cycles, 2026–2029 Arc &amp; 2027 Tactical Momentum</span>
+        <span class="pill pill-emerald">2027 PY 13/4 · Mean 7.58/10</span>
+        <span class="pill pill-gold">Harvest 21/3 · Pinnacle 6 · Challenge 0</span>
+      </div>
+      <div class="subtitle">Personal Years run Jan 1–Dec 31 · Transits &amp; Essence run Birthday-to-Birthday (Mar 17–Mar 16) · Click any bar, year, or cycle to drill down</div>
+    </div>
+    <div class="controls">
+      <div class="segmented" id="mainTabs" role="tablist">
+        <button class="seg-btn active" data-view="monthly">2027 Monthly Radar</button>
+        <button class="seg-btn" data-view="pinnacles">Pinnacles &amp; Periods</button>
+        <button class="seg-btn" data-view="transits">Transits &amp; Essence</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">
+        <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Synchronized 2026–2029 Macro Arc Strip -->
+  <section class="arc-strip" id="arcStrip"></section>
+
+  <!-- Main Split Workspace -->
+  <main class="workspace">
+    <!-- Left Primary Interactive Panel -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="leftTitle">2027 Month-by-Month Tactical Momentum (PY 4)</span>
+        <div class="filter-row" id="leftFilters"></div>
+      </div>
+      <div class="panel-body" id="leftBody"></div>
+    </section>
+
+    <!-- Right Synchronized Detail Inspector -->
+    <aside class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="inspTitle">Tactical Briefing</span>
+        <span class="pill pill-accent" id="inspBadge">Inspector</span>
+      </div>
+      <div class="panel-body" id="inspBody"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function() {
+  // === THEME ENGINE ===
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function getInitialTheme() {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "light" || q === "dark") return q;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function applyTheme(t) {
+    htmlEl.setAttribute("data-theme", t);
+    themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+  themeToggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    renderLeft();
+  });
+
+  // === VERBATIM DATA ===
+  const PERSONAL_YEARS = [
+    {
+      year: 2026,
+      tag: "Closing",
+      py: "3",
+      compound: "12/3",
+      unreduced: "30/3",
+      uy: "UY 1",
+      essence: "Ess 17/8 (Age 61)",
+      theme: "Creative Ideation & Closing Spark",
+      math: "Month (3) + Day 17 (8) + Year 2026 (1) = 12 → 3 (Universal Year 1)",
+      analysis: "Throughout 2026, Personal Year 3 served as the creative spark plug—multiplying conversations, awakening fresh ideas, and highlighting outgrown structures. As 2026 closes on December 31, Robert's task is to graduate from wide-angle brainstorming into decisive selection: choosing the one or two highest-conviction vehicles worthy of disciplined construction in 2027.",
+      synergy: "Paired with Age 61 Essence 17/8 (Mar 17, 2026 – Mar 16, 2027), wrapping up the prior commercial era with executive clarity."
+    },
+    {
+      year: 2027,
+      tag: "Build Year",
+      focus: true,
+      py: "4",
+      compound: "13/4",
+      unreduced: "31/4 · Harm 22",
+      uy: "UY 11/2",
+      essence: "Ess 16/7 (Mar 17)",
+      theme: "Blueprinting & Building the Chariot",
+      math: "Month (3) + Day 17 (8) + Year 2027 (2 / UY 11) = 13 → 4 (Unreduced 31/4; latent 11+11=22 Master Builder harmonic)",
+      analysis: "Against the cooperative, intuitive collective backdrop of Universal Year 11/2, Robert enters a focused 4 Personal Year carrying a 13/4 Karmic Debt sub-tone. Personal Year 4 rewards realistic planning, budgets, property/workspace optimization, health routines, and finishing postponed fundamentals without shortcuts.",
+      synergy: "2027 Duality (External PY 4 × Internal Essence 16/7 starting Mar 17) is exceptionally harmonious: both cycles reward depth, quiet craftsmanship, and rigorous vetting over superficial noise—forging the steel chassis of the Chariot."
+    },
+    {
+      year: 2028,
+      tag: "Peak Pivot",
+      py: "5",
+      compound: "14/5",
+      unreduced: "32/5",
+      uy: "UY 3",
+      essence: "Ess 16/7 (Age 63)",
+      theme: "Peak Pivot, Liberation & Expansion",
+      math: "Month (3) + Day 17 (8) + Year 2028 (3) = 14 → 5 (Unreduced 32/5; Universal Year 3)",
+      analysis: "In 2028, Robert's external calendar frequency (14/5) matches his natal Life Path (14/5) and Maturity (14/5) compound-for-compound. Anticipate bold calculated risks, market expansion, strategic travel, fresh visibility (amplified by Universal Year 3), and decisive exits from legacy constraints.",
+      synergy: "Because his 16/7 Essence remains active until March 2029, internal discernment safeguards him from reckless 5 gambling—channeling every leap toward durable growth."
+    },
+    {
+      year: 2029,
+      tag: "Harvest",
+      py: "6",
+      compound: "15/6",
+      unreduced: "33/6",
+      uy: "UY 4",
+      essence: "Ess 12/3 (Mar 17)",
+      theme: "Sovereign Harvest, Mastery & Stewardship",
+      math: "Month (3) + Day 17 (8) + Year 2029 (4) = 15 → 6 (Unreduced 33/6; Universal Year 4)",
+      analysis: "In 2029, Robert's Personal Year (15/6, unreduced 33/6) locks into direct resonance with his Fourth Pinnacle (6), Balance Number (15/6), and Daily Personality (33/6), closing the three-year reinvention arc in consolidation—anchoring financial steadiness, loyal community, domestic harmony, and fulfilling mentorship.",
+      synergy: "On March 17, 2029, his internal Essence pivots into joyful 12/3—matching Daily Soul Urge (12/3) and Harvest Period Cycle (21/3)."
+    }
+  ];
+
+  const MONTHS_2027 = [
+    {
+      idx: 1, abbr: "Jan", name: "January 2027", pm: "5", formula: "4 + 1 = 5", momentum: 8,
+      category: "build", special: null,
+      theme: "Catalyst Kickoff & Identity Shift",
+      greenLight: "Standardize ROBERT D BECKER across brand assets; frame 2027 pivot scope; test market appetite.",
+      caution: "Avoid impulsive outlays or shiny tangents before the written blueprint is locked."
+    },
+    {
+      idx: 2, abbr: "Feb", name: "February 2027", pm: "6", formula: "4 + 2 = 6", momentum: 8,
+      category: "build", special: null,
+      theme: "Workspace Alignment & Value Anchor",
+      greenLight: "Reorient desk (SW Sheng Qi) and bed (NW Tian Yi) post-Feb 4 Li Chun; align family and key allies.",
+      caution: "Do not over-commit to rescuing others' errands at the cost of Q1 foundation work."
+    },
+    {
+      idx: 3, abbr: "Mar", name: "March 2027", pm: "7", formula: "4 + 3 = 7", momentum: 5,
+      category: "audit", special: "Age 62 · Ess 16/7",
+      theme: "Birthday Audit & Essence 16/7 Shift",
+      greenLight: "Hold solo strategy retreat around Mar 17 (age 62); audit offers, margins, and outdated assumptions.",
+      caution: "Expect quieter external traction; never misread restorative reflection as stalled progress."
+    },
+    {
+      idx: 4, abbr: "Apr", name: "April 2027", pm: "8", formula: "4 + 4 = 8", momentum: 9,
+      category: "peak", special: "Peak Window",
+      theme: "Executive Architecture & Commercial Power",
+      greenLight: "Set pricing, contracts, capital budgets, and delivery rails; engage Birthday 17/8 authority.",
+      caution: "Guard against authoritarian tone or over-controlling collaborators."
+    },
+    {
+      idx: 5, abbr: "May", name: "May 2027", pm: "9", formula: "4 + 5 = 9", momentum: 6,
+      category: "audit", special: null,
+      theme: "Strategic Pruning & Closure",
+      greenLight: "Sunset low-ROI obligations, stale subscriptions, and finished legacy roles cleanly.",
+      caution: "Resist emotional nostalgia for expired chapters; clear bandwidth for June's launch."
+    },
+    {
+      idx: 6, abbr: "Jun", name: "June 2027", pm: "10/1", formula: "4 + 6 = 10 → 1", momentum: 9,
+      category: "peak", special: "Peak Window",
+      theme: "Breakthrough Launch & Pioneer Ignition",
+      greenLight: "Launch flagship advisory offer or venture; execute bold outreach and claim top-billing authority.",
+      caution: "Do not wait for universal permission; counter Daily Karmic Lesson 1 with decisive initiative."
+    },
+    {
+      idx: 7, abbr: "Jul", name: "July 2027", pm: "11/2", formula: "4 + 7 = 11 (Master)", momentum: 8,
+      category: "special", special: "Master 11/2",
+      theme: "Master 11 Illumination & Key Alliances",
+      greenLight: "Cultivate strategic joint ventures, mentors, and partnerships; trust heightened intuitive cues.",
+      caution: "Avoid nervous tension or passive waiting; turn inspiration into concrete next steps."
+    },
+    {
+      idx: 8, abbr: "Aug", name: "August 2027", pm: "12/3", formula: "4 + 8 = 12 → 3", momentum: 9,
+      category: "peak", special: "Peak · Soul Sync",
+      theme: "Voice, Visibility & Creative Surge",
+      greenLight: "Publish, speak, pitch, and teach—resonates directly with Daily Soul Urge 12/3 and Harvest 3.",
+      caution: "Curb off-the-cuff remarks or scattering energy across too many channels at once."
+    },
+    {
+      idx: 9, abbr: "Sep", name: "September 2027", pm: "13/4", formula: "4 + 9 = 13 → 4 (Karmic)", momentum: 6,
+      category: "audit", special: "Karmic 13/4",
+      theme: "Double-4 Systems Audit & Discipline Test",
+      greenLight: "Stress-test SOPs, accounting, delivery quality, and physical routines; clear administrative bottlenecks.",
+      caution: "Zero shortcuts tolerated; friction peaks wherever foundational steps were rushed in August."
+    },
+    {
+      idx: 10, abbr: "Oct", name: "October 2027", pm: "14/5", formula: "4 + 10 = 14 → 5 (Karmic)", momentum: 10,
+      category: "peak", special: "Peak 10/10 · 14/5",
+      theme: "Peak Pivot Preview & Market Acceleration",
+      greenLight: "Execute 2027's boldest expansion, strategic travel, or marquee deal; preview 2028 PY 14/5 velocity.",
+      caution: "Maintain 14/5 guardrails—read every contract clause twice and pace nervous energy."
+    },
+    {
+      idx: 11, abbr: "Nov", name: "November 2027", pm: "15/6", formula: "4 + 11 = 15 → 6", momentum: 8,
+      category: "build", special: null,
+      theme: "Community Harvest & Trusted Stewardship",
+      greenLight: "Strengthen client and family bonds; host appreciation gatherings; lock recurring retainers.",
+      caution: "Avoid rescuing others' crises or slipping into rigidity during domestic conversations."
+    },
+    {
+      idx: 12, abbr: "Dec", name: "December 2027", pm: "16/7", formula: "4 + 12 = 16 → 7 (Karmic)", momentum: 5,
+      category: "audit", special: "Karmic 16/7",
+      theme: "Deep Refinement Before 2028 Liftoff",
+      greenLight: "Conduct ego-free annual audit (mirroring Essence 16/7); polish 2028 launch kit; restore vitality.",
+      caution: "Avoid forcing aggressive year-end sales in quiet energy; prepare calmly for Jan 2028 liftoff."
+    }
+  ];
+
+  const PERIOD_CYCLES = [
+    {
+      id: "pc1", name: "Cycle 1: Formative (Youth)", num: "3", source: "Birth Month (03)",
+      ages: "0–31", years: "1965–1996", active: false,
+      detail: "Social agility, imagination, creative testing, learning to channel verbal energy without scattering."
+    },
+    {
+      id: "pc2", name: "Cycle 2: Productive (Middle)", num: "17/8", source: "Birth Day (17)",
+      ages: "32–58", years: "1997–2023", active: false,
+      detail: "Peak worldly climb: executive authority, commercial risk, financial testing, earning durable stature. Entered at first PY 1 on/after age 27 (1997, Age 32)."
+    },
+    {
+      id: "pc3", name: "Cycle 3: Harvest (ACTIVE)", num: "21/3", source: "Birth Year (1965)",
+      ages: "59–Life", years: "2024 onward", active: true,
+      detail: "Creative Legacy and Voice (21/3): Entered in 2024 (Age 59, next PY 1, exactly 9 years after Fourth Pinnacle opened at age 50). Reaping prior decades' wisdom through expression, teaching, joyful vitality, and visible contribution—mirrored directly by ROBERT D BECKER straight Soul Urge 21/3."
+    }
+  ];
+
+  const PINNACLES = [
+    {
+      id: "pin1", phase: "Phase 1", ages: "0–31", years: "1965–1996", active: false,
+      pinnacle: "Master 11/2", pinMath: "3 + 8 = 11", challenge: "Challenge 5", chMath: "|3 − 8| = 5",
+      detail: "High-voltage intuitive awakening tempered by restlessness and testing freedom's edges (ends at 36 − LP 5 = age 31)."
+    },
+    {
+      id: "pin2", phase: "Phase 2", ages: "32–40", years: "1997–2005", active: false,
+      pinnacle: "Master 11/2", pinMath: "8 + 3 = 11", challenge: "Challenge 5", chMath: "|8 − 3| = 5",
+      detail: "Second consecutive Master 11 crucible: converting heightened intuition into steady direction."
+    },
+    {
+      id: "pin3", phase: "Phase 3", ages: "41–49", years: "2006–2014", active: false,
+      pinnacle: "Master 22/4", pinMath: "11 + 11 = 22 (single 2+2=4)", challenge: "Challenge 0", chMath: "|5 − 5| = 0",
+      detail: "Master Builder pressure: translating ambitious vision into tangible systems under high responsibility."
+    },
+    {
+      id: "pin4", phase: "Phase 4 (ACTIVE)", ages: "50–Life", years: "2015 onward", active: true,
+      pinnacle: "Pinnacle 6", pinMath: "3 + 3 = 6", challenge: "Challenge 0", chMath: "|3 − 3| = 0",
+      detail: "Currently Active (Ages 61–64): Discriminating Stewardship and Sovereign Choice. Resolution chord after a rare triple-Master sequence (11 → 11 → 22): giving generously from fullness and earned wisdom while Challenge 0 grants complete free-will latitude and full accountability."
+    }
+  ];
+
+  const TRANSITS = [
+    {
+      age: 61, span: "Mar 17, 2026 – Mar 16, 2027",
+      phys: { l: "R", v: 9, yr: "Yr 7/9" }, ment: { l: "E", v: 5, yr: "Yr 2/5" }, spir: { l: "C", v: 3, yr: "Yr 3/3" },
+      essence: "17/8", tag: "Echoes Birthday", karmic: false,
+      summary: "Executive culmination and high drive (17/8 echoes Birthday); wrapping up prior commercial era.",
+      dailyNote: "Standard natal Transits derive strictly from Birth Name ROBERT DALE BECKER (ROBERT 33y · DALE 13y · BECKER 26y)."
+    },
+    {
+      age: 62, span: "Mar 17, 2027 – Mar 16, 2028",
+      phys: { l: "R", v: 9, yr: "Yr 8/9" }, ment: { l: "E", v: 5, yr: "Yr 3/5" }, spir: { l: "K", v: 2, yr: "Yr 1/2" },
+      essence: "16/7", tag: "Karmic 16/7 · Active 2027", karmic: true,
+      summary: "Deep Strategic Recalibration: Intuitive K replaces social C; strip away ego clutter, verify truth, refine craft quietly.",
+      dailyNote: "Adopting ROBERT D BECKER daily layers a steady mental undertone of D(4), harmonizing with 15/6 responsibility across ages 62–63."
+    },
+    {
+      age: 63, span: "Mar 17, 2028 – Mar 16, 2029",
+      phys: { l: "R", v: 9, yr: "Yr 9/9" }, ment: { l: "E", v: 5, yr: "Yr 4/5" }, spir: { l: "K", v: 2, yr: "Yr 2/2" },
+      essence: "16/7", tag: "Karmic 16/7 · Final Yr of R", karmic: true,
+      summary: "Humble Discernment Amid Expansion: Final year of R (closing a 9-year physical arc) and K; keeps 2028's rapid PY 5 pivots ego-proof.",
+      dailyNote: "Daily D(4) mental undertone continues harmonizing with 15/6 stewardship while 16/7 vets every expansion leap."
+    },
+    {
+      age: 64, span: "Mar 17, 2029 – Mar 16, 2030",
+      phys: { l: "T", v: 2, yr: "Yr 1/2" }, ment: { l: "E", v: 5, yr: "Yr 5/5" }, spir: { l: "E", v: 5, yr: "Yr 1/5" },
+      essence: "12/3", tag: "Joyful Breakout · Soul Sync", karmic: false,
+      summary: "Joyful Creative Breakout: Double-E renewal meets T forward motion; internal state mirrors Daily Soul Urge (12/3) and Harvest (3).",
+      dailyNote: "Daily D(4) mental undertone layers a Master 11 illumination harmonic alongside T(2) + D(4) + E(5) = 11."
+    }
+  ];
+
+  // === STATE ===
+  let activeView = "monthly";       // monthly | pinnacles | transits
+  let monthFilter = "all";          // all | peak | audit | special
+  let inspMode = "month";           // month | year | period | pinnacle | transit
+  let selectedYear = 2027;
+  let selectedMonthIdx = 10;        // Default to October (Peak 10/10)
+  let selectedCycleId = "pin4";
+  let selectedTransitAge = 62;
+
+  const arcStrip = document.getElementById("arcStrip");
+  const leftTitle = document.getElementById("leftTitle");
+  const leftFilters = document.getElementById("leftFilters");
+  const leftBody = document.getElementById("leftBody");
+  const inspTitle = document.getElementById("inspTitle");
+  const inspBadge = document.getElementById("inspBadge");
+  const inspBody = document.getElementById("inspBody");
+
+  function renderArcStrip() {
+    arcStrip.innerHTML = PERSONAL_YEARS.map(y => {
+      const isSel = inspMode === "year" && selectedYear === y.year;
+      const badgeCls = y.year === 2027 ? "pill-emerald" : y.year === 2028 ? "pill-gold" : y.year === 2029 ? "pill-purple" : "pill-accent";
+      return `
+        <div class="arc-card ${y.focus ? 'focus-year' : ''} ${isSel ? 'selected' : ''}" data-year="${y.year}">
+          <div class="arc-top">
+            <span class="arc-year">${y.year} <span class="pill ${badgeCls}" style="margin-left:3px;">${y.tag}</span></span>
+            <span class="arc-py">PY ${y.compound}</span>
+          </div>
+          <div class="arc-theme" title="${y.theme}">${y.theme}</div>
+          <div class="arc-sub">
+            <span>${y.uy}</span>
+            <span>${y.essence}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    arcStrip.querySelectorAll(".arc-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedYear = Number(card.dataset.year);
+        inspMode = "year";
+        renderArcStrip();
+        renderInspector();
+      });
+    });
+  }
+
+  function monthMatchesFilter(m) {
+    if (monthFilter === "all") return true;
+    if (monthFilter === "peak") return m.momentum >= 9;
+    if (monthFilter === "audit") return m.momentum <= 6;
+    if (monthFilter === "special") return m.idx === 7 || m.idx === 9 || m.idx === 10 || m.idx === 12;
+    return true;
+  }
+
+  function renderLeft() {
+    if (activeView === "monthly") {
+      leftTitle.textContent = "2027 Month-by-Month Tactical Momentum (Personal Year 4)";
+      leftFilters.innerHTML = [
+        ["all", "All 12 Months"],
+        ["peak", "Peak Windows (9–10)"],
+        ["audit", "Audit Checkpoints (5–6)"],
+        ["special", "Master / Karmic (Jul, Sep, Oct, Dec)"]
+      ].map(([k, lbl]) => `<button class="chip-btn ${monthFilter === k ? 'active' : ''}" data-f="${k}">${lbl}</button>`).join("");
+
+      leftFilters.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          monthFilter = btn.dataset.f;
+          renderLeft();
+        });
+      });
+
+      const cs = getComputedStyle(document.documentElement);
+      const cText = cs.getPropertyValue("--text").trim();
+      const cMuted = cs.getPropertyValue("--text-muted").trim();
+      const cBorder = cs.getPropertyValue("--border").trim();
+      const cAccent = cs.getPropertyValue("--accent").trim();
+      const cEmerald = cs.getPropertyValue("--emerald").trim();
+      const cGold = cs.getPropertyValue("--gold").trim();
+      const cPurple = cs.getPropertyValue("--purple").trim();
+      const cSlate = cs.getPropertyValue("--slate-bar").trim();
+
+      const W = 620, H = 206;
+      const padL = 30, padR = 14, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const colW = plotW / 12;
+
+      let grid = "";
+      [0, 2, 4, 6, 8, 10].forEach(v => {
+        const y = padT + plotH - (v / 10) * plotH;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${cBorder}" stroke-width="1" stroke-dasharray="${v === 0 ? '' : '3 3'}"/>`;
+        grid += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" fill="${cMuted}" font-size="9.5" font-family="monospace">${v}</text>`;
+      });
+
+      // Mean line at 7.58
+      const meanY = padT + plotH - (7.58 / 10) * plotH;
+      const meanLine = `
+        <line x1="${padL}" y1="${meanY}" x2="${W - padR}" y2="${meanY}" stroke="${cGold}" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <text x="${W - padR - 2}" y="${meanY - 4}" text-anchor="end" fill="${cGold}" font-size="9" font-weight="700" font-family="monospace">AVG 7.58</text>
+      `;
+
+      // Polyline path for momentum trend
+      const pts = MONTHS_2027.map((m, i) => {
+        const cx = padL + i * colW + colW / 2;
+        const y = padT + plotH - (m.momentum / 10) * plotH;
+        return `${cx.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+
+      let bars = "";
+      MONTHS_2027.forEach((m, i) => {
+        const match = monthMatchesFilter(m);
+        const op = match ? 1 : 0.22;
+        const cx = padL + i * colW + colW / 2;
+        const bw = Math.min(26, colW - 14);
+        const bh = (m.momentum / 10) * plotH;
+        const y = padT + plotH - bh;
+        const fill = m.momentum === 10 ? cEmerald
+          : m.momentum >= 9 ? cEmerald
+          : m.idx === 7 ? cPurple
+          : m.momentum <= 6 ? cSlate
+          : cAccent;
+        const isSel = inspMode === "month" && selectedMonthIdx === m.idx;
+
+        bars += `
+          <g class="m-bar" data-midx="${m.idx}" style="cursor:pointer;opacity:${op}">
+            ${isSel ? `<rect x="${cx - bw/2 - 4}" y="${padT - 8}" width="${bw + 8}" height="${plotH + 34}" rx="6" fill="none" stroke="${cAccent}" stroke-width="1.7" stroke-dasharray="4 2"/>` : ""}
+            <rect x="${cx - bw/2}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${fill}" opacity="0.86"/>
+            <text x="${cx}" y="${y - 5}" text-anchor="middle" fill="${fill}" font-size="10" font-weight="800" font-family="monospace">${m.momentum}</text>
+            <text x="${cx}" y="${H - 16}" text-anchor="middle" fill="${cText}" font-size="10" font-weight="700">${m.abbr}</text>
+            <text x="${cx}" y="${H - 4}" text-anchor="middle" fill="${cMuted}" font-size="8.5" font-family="monospace">PM${m.pm.split('/')[0]}</text>
+          </g>
+        `;
+      });
+
+      const cardsHtml = MONTHS_2027.map(m => {
+        const match = monthMatchesFilter(m);
+        const isSel = inspMode === "month" && selectedMonthIdx === m.idx;
+        const scoreColor = m.momentum >= 9 ? "var(--emerald)" : m.momentum <= 6 ? "var(--text-muted)" : "var(--accent)";
+        return `
+          <button type="button" class="m-btn ${isSel ? 'selected' : ''} ${match ? '' : 'dimmed'}" data-midx="${m.idx}">
+            <div class="m-top">
+              <span>${m.abbr}</span>
+              <span class="m-score" style="color:${scoreColor}">${m.momentum}/10</span>
+            </div>
+            <div class="m-pm">PM ${m.pm}${m.idx === 7 ? ' ★' : (m.idx === 9 || m.idx === 10 || m.idx === 12) ? ' ◆' : ''}</div>
+          </button>
+        `;
+      }).join("");
+
+      leftBody.innerHTML = `
+        <div class="chart-meta">
+          <div class="legend-group">
+            <span class="legend-item"><span class="dot" style="background:var(--emerald)"></span>Peak Windows (Apr, Jun, Aug, Oct)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--accent)"></span>Build Months</span>
+            <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>Master 11 (Jul)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--slate-bar)"></span>Audit Checkpoints (Mar, May, Sep, Dec)</span>
+          </div>
+          <span>Click any bar or month tile</span>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="2027 Monthly Momentum Chart">
+            ${grid}
+            ${bars}
+            <polyline fill="none" stroke="${cText}" stroke-opacity="0.32" stroke-width="1.5" points="${pts}" pointer-events="none"/>
+            ${meanLine}
+          </svg>
+        </div>
+        <div class="month-grid">${cardsHtml}</div>
+      `;
+
+      leftBody.querySelectorAll("[data-midx]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedMonthIdx = Number(el.dataset.midx);
+          inspMode = "month";
+          renderArcStrip();
+          renderLeft();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    if (activeView === "pinnacles") {
+      leftTitle.textContent = "Three Life Period Cycles & Four Pinnacles / Challenges";
+      leftFilters.innerHTML = `<span class="pill pill-emerald">Active (Ages 61–64): Harvest 21/3 · Pinnacle 6 · Challenge 0</span>`;
+
+      const pcRows = PERIOD_CYCLES.map(c => `
+        <tr class="${c.active ? 'active-row' : ''} ${inspMode === 'period' && selectedCycleId === c.id ? 'selected' : ''}" data-type="period" data-cid="${c.id}">
+          <td><strong>${c.name}</strong><div style="font-size:10px;color:var(--text-subtle);">${c.source}</div></td>
+          <td><span class="pill ${c.active ? 'pill-emerald' : 'pill-accent'} mono">${c.num}</span></td>
+          <td class="mono">${c.ages}</td>
+          <td class="mono" style="color:var(--text-muted);">${c.years}</td>
+        </tr>
+      `).join("");
+
+      const pinRows = PINNACLES.map(p => `
+        <tr class="${p.active ? 'active-row' : ''} ${inspMode === 'pinnacle' && selectedCycleId === p.id ? 'selected' : ''}" data-type="pinnacle" data-cid="${p.id}">
+          <td><strong>${p.phase}</strong><div style="font-size:10px;color:var(--text-subtle);">${p.years}</div></td>
+          <td class="mono">${p.ages}</td>
+          <td><span class="pill ${p.active ? 'pill-emerald' : 'pill-purple'} mono">${p.pinnacle}</span></td>
+          <td><span class="pill ${p.challenge === 'Challenge 0' ? 'pill-gold' : 'pill-accent'} mono">${p.challenge}</span></td>
+        </tr>
+      `).join("");
+
+      leftBody.innerHTML = `
+        <div class="section-subhead"><span>Three Life Period Cycles (Decoz PY 1 Transition Rule)</span><span>Click row for detail</span></div>
+        <table class="cycle-table" style="margin-bottom:12px;">
+          <thead><tr><th>Cycle &amp; Source</th><th>Number</th><th>Ages</th><th>Calendar Span</th></tr></thead>
+          <tbody>${pcRows}</tbody>
+        </table>
+        <div class="section-subhead"><span>Four Pinnacles &amp; Four Challenges (36 − LP 5 = 31)</span><span>Triple Master 11→11→22 → 6</span></div>
+        <table class="cycle-table">
+          <thead><tr><th>Phase &amp; Span</th><th>Ages</th><th>Pinnacle</th><th>Challenge</th></tr></thead>
+          <tbody>${pinRows}</tbody>
+        </table>
+      `;
+
+      leftBody.querySelectorAll("tbody tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          inspMode = tr.dataset.type;
+          selectedCycleId = tr.dataset.cid;
+          renderArcStrip();
+          renderLeft();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    if (activeView === "transits") {
+      leftTitle.textContent = "Transits & Essence Cycles (Ages 61–64 · Mar 17 to Mar 16)";
+      leftFilters.innerHTML = `<span class="pill pill-gold">Natal Progressive Chart: ROBERT (33y) · DALE (13y) · BECKER (26y)</span>`;
+
+      const cards = TRANSITS.map(t => {
+        const isSel = inspMode === "transit" && selectedTransitAge === t.age;
+        return `
+          <div class="t-card ${isSel ? 'selected' : ''}" data-age="${t.age}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>Age ${t.age}</strong>
+              <span class="pill ${t.karmic ? 'pill-gold' : 'pill-emerald'} mono">Essence ${t.essence}</span>
+            </div>
+            <div style="font-size:10.5px;color:var(--text-subtle);margin-top:2px;">${t.span}</div>
+            <div class="t-letters">
+              <div class="t-box"><div class="lbl">Physical</div><div class="ltr">${t.phys.l}(${t.phys.v})</div><div class="yr">${t.phys.yr}</div></div>
+              <div class="t-box"><div class="lbl">Mental</div><div class="ltr">${t.ment.l}(${t.ment.v})</div><div class="yr">${t.ment.yr}</div></div>
+              <div class="t-box"><div class="lbl">Spiritual</div><div class="ltr">${t.spir.l}(${t.spir.v})</div><div class="yr">${t.spir.yr}</div></div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);">${t.tag}</div>
+          </div>
+        `;
+      }).join("");
+
+      leftBody.innerHTML = `
+        <div class="transit-cards">${cards}</div>
+        <div class="note-box" style="margin-top:9px;">
+          <strong>Daily-Name Nuance:</strong> Classical Transits always track the natal blueprint via <code>ROBERT DALE BECKER</code>, while operating daily as <code>ROBERT D BECKER</code> layers a steady mental undertone of <strong>D(4)</strong>—harmonizing with <strong>15/6</strong> responsibility at ages 62–63 and <strong>Master 11</strong> illumination at age 64.
+        </div>
+      `;
+
+      leftBody.querySelectorAll(".t-card").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedTransitAge = Number(el.dataset.age);
+          inspMode = "transit";
+          renderArcStrip();
+          renderLeft();
+          renderInspector();
+        });
+      });
+    }
+  }
+
+  function renderInspector() {
+    if (inspMode === "month") {
+      const m = MONTHS_2027.find(x => x.idx === selectedMonthIdx) || MONTHS_2027[9];
+      const bg = m.momentum >= 9 ? "var(--emerald-soft)" : m.momentum <= 6 ? "var(--surface-2)" : "var(--accent-soft)";
+      const fg = m.momentum >= 9 ? "var(--emerald)" : m.momentum <= 6 ? "var(--text-muted)" : "var(--accent)";
+      const bd = m.momentum >= 9 ? "var(--emerald-border)" : m.momentum <= 6 ? "var(--border-strong)" : "var(--accent-border)";
+
+      inspTitle.textContent = m.name;
+      inspBadge.textContent = m.special || `Personal Month ${m.pm}`;
+      inspBadge.className = "pill " + (m.momentum >= 9 ? "pill-emerald" : m.idx === 7 ? "pill-purple" : m.momentum <= 6 ? "pill-gold" : "pill-accent");
+
+      inspBody.innerHTML = `
+        <div class="insp-card-head">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">${m.theme}</div>
+            <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px;">PY 4 + Month ${m.idx} = ${m.formula}</div>
+          </div>
+          <div class="score-ring" style="background:${bg};color:${fg};border:1.5px solid ${bd};">
+            <span style="font-size:16px;line-height:1;">${m.momentum}</span>
+            <span style="font-size:8.5px;font-weight:700;">/10</span>
+          </div>
+        </div>
+        <div class="insp-block">
+          <h4>Green-Light Actions</h4>
+          <div class="action-box">${m.greenLight}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Caution Flag</h4>
+          <div class="caution-box">${m.caution}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Active 2027 Context</h4>
+          <div class="note-box">
+            Operates inside <strong>2027 Personal Year 13/4</strong> (Universal Year 11/2) and ${m.idx < 3 ? "closing <strong>Age 61 Essence 17/8</strong> (through Mar 16)" : "active <strong>Age 62 Essence 16/7</strong> (from Mar 17, 2027)"}. 2027 monthly mean momentum is <strong>7.58/10</strong>.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (inspMode === "year") {
+      const y = PERSONAL_YEARS.find(x => x.year === selectedYear) || PERSONAL_YEARS[1];
+      inspTitle.textContent = `${y.year} Personal Year ${y.compound}`;
+      inspBadge.textContent = y.tag;
+      inspBadge.className = "pill " + (y.year === 2027 ? "pill-emerald" : y.year === 2028 ? "pill-gold" : y.year === 2029 ? "pill-purple" : "pill-accent");
+
+      inspBody.innerHTML = `
+        <div class="insp-card-head">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">${y.theme}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${y.uy} · Unreduced: ${y.unreduced} · ${y.essence}</div>
+          </div>
+          <div class="score-ring" style="background:var(--accent-soft);color:var(--accent);border:1.5px solid var(--accent-border);">
+            <span style="font-size:15px;line-height:1;">${y.py}</span>
+            <span style="font-size:8px;font-weight:700;">PY</span>
+          </div>
+        </div>
+        <div class="insp-block">
+          <h4>Exact Personal Year Arithmetic</h4>
+          <div class="note-box mono" style="color:var(--text);">${y.math}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Year Mandate</h4>
+          <p>${y.analysis}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Cross-Cycle Synergy</h4>
+          <div class="action-box">${y.synergy}</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (inspMode === "period") {
+      const c = PERIOD_CYCLES.find(x => x.id === selectedCycleId) || PERIOD_CYCLES[2];
+      inspTitle.textContent = c.name;
+      inspBadge.textContent = c.active ? "ACTIVE CYCLE" : c.years;
+      inspBadge.className = "pill " + (c.active ? "pill-emerald" : "pill-accent");
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Cycle Parameters</h4>
+          <div class="note-box mono" style="color:var(--text);">Number: ${c.num} · Source: ${c.source} · Ages: ${c.ages} (${c.years})</div>
+        </div>
+        <div class="insp-block">
+          <h4>Developmental Scenery</h4>
+          <p>${c.detail}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Verification Audit</h4>
+          <div class="action-box">First PY 1 on/after age 27 occurred in <strong>1997 (Age 32)</strong>; exactly 27 years later, Robert entered Harvest Cycle <strong>21/3</strong> in <strong>2024 (Age 59)</strong>—independently matching Fourth Pinnacle age 50 + 9 = 59.</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (inspMode === "pinnacle") {
+      const p = PINNACLES.find(x => x.id === selectedCycleId) || PINNACLES[3];
+      inspTitle.textContent = `${p.phase} — ${p.pinnacle}`;
+      inspBadge.textContent = p.active ? "ACTIVE (AGES 61–64)" : p.ages;
+      inspBadge.className = "pill " + (p.active ? "pill-emerald" : "pill-purple");
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Exact Pinnacle &amp; Challenge Formulas</h4>
+          <div class="note-box mono" style="color:var(--text);">Pinnacle: ${p.pinMath} → ${p.pinnacle}<br/>Challenge: ${p.chMath} → ${p.challenge}<br/>Window: Ages ${p.ages} (${p.years})</div>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Meaning</h4>
+          <p>${p.detail}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Active Alignment Highlight</h4>
+          <div class="action-box">Operating daily as <strong>ROBERT D BECKER</strong> (Master 33/6 Personality, Balance 15/6) synchronizes directly with active <strong>Fourth Pinnacle 6</strong> across 2027–2029.</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (inspMode === "transit") {
+      const t = TRANSITS.find(x => x.age === selectedTransitAge) || TRANSITS[1];
+      inspTitle.textContent = `Age ${t.age} Essence ${t.essence}`;
+      inspBadge.textContent = t.tag;
+      inspBadge.className = "pill " + (t.karmic ? "pill-gold" : "pill-emerald");
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Birthday-to-Birthday Span &amp; Letter Sum</h4>
+          <div class="note-box mono" style="color:var(--text);">${t.span}<br/>${t.phys.l}(${t.phys.v}) + ${t.ment.l}(${t.ment.v}) + ${t.spir.l}(${t.spir.v}) = Essence ${t.essence}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Internal Psychological State</h4>
+          <div class="${t.karmic ? 'caution-box' : 'action-box'}">${t.summary}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Daily Name (ROBERT D BECKER) Nuance</h4>
+          <p>${t.dailyNote}</p>
+        </div>
+      `;
+    }
+  }
+
+  // Tab switcher
+  document.querySelectorAll("#mainTabs .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#mainTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeView = btn.dataset.view;
+      if (activeView === "monthly") inspMode = "month";
+      if (activeView === "pinnacles") { inspMode = "pinnacle"; selectedCycleId = "pin4"; }
+      if (activeView === "transits") { inspMode = "transit"; selectedTransitAge = 62; }
+      renderArcStrip();
+      renderLeft();
+      renderInspector();
+    });
+  });
+
+  renderArcStrip();
+  renderLeft();
+  renderInspector();
+})();
+</script>
+</body>
+</html>

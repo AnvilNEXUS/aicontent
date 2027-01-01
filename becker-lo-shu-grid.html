@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive Lo Shu Magic Square &amp; Arrows of Individuality — Robert D Becker</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-hover: #e4eaf4;
+    --border: #d8dfe9;
+    --border-strong: #bec8d8;
+    --text: #121826;
+    --text-muted: #526076;
+    --text-subtle: #6e7d94;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --accent-border: rgba(29, 78, 216, 0.32);
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.34);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.11);
+    --emerald-border: rgba(4, 120, 87, 0.34);
+    --purple: #6d28d9;
+    --purple-soft: rgba(109, 40, 217, 0.11);
+    --purple-border: rgba(109, 40, 217, 0.32);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+    --rose-border: rgba(190, 18, 60, 0.30);
+    --el-water: #0284c7;
+    --el-wood: #15803d;
+    --el-fire: #dc2626;
+    --el-earth: #b45309;
+    --el-metal: #475569;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121929;
+    --surface-2: #182236;
+    --surface-hover: #1f2d47;
+    --border: #25334d;
+    --border-strong: #344769;
+    --text: #edf2fb;
+    --text-muted: #9eb0cb;
+    --text-subtle: #788ba8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.38);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --gold-border: rgba(245, 158, 11, 0.38);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --emerald-border: rgba(52, 211, 153, 0.38);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+    --purple-border: rgba(167, 139, 250, 0.38);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.36);
+    --el-water: #38bdf8;
+    --el-wood: #4ade80;
+    --el-fire: #f87171;
+    --el-earth: #fbbf24;
+    --el-metal: #cbd5e1;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.34);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .pill-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--accent); color: #ffffff; }
+  html[data-theme="dark"] .seg-btn.active { color: #071120; }
+
+  .sim-toggle {
+    border: 1px dashed var(--gold-border);
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .sim-toggle.active {
+    border-style: solid;
+    background: var(--gold);
+    color: #0b101b;
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .theme-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Five Element Balance Bar */
+  .element-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .el-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .el-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .el-name {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .el-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .el-digits {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .el-count {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1.15fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 9px 11px;
+    scrollbar-width: thin;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .chip-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip-btn:hover { color: var(--text); background: var(--surface-hover); }
+  .chip-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+  /* 3x3 Interactive Lo Shu Square */
+  .grid-stage {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .loshu-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 1 / 0.88;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .loshu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .loshu-cell {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+    text-align: left;
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+
+  .loshu-cell:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+    transform: translateY(-1px);
+  }
+
+  .loshu-cell.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent);
+  }
+
+  .loshu-cell.missing {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .loshu-cell.overlay-filled {
+    border-style: solid;
+    border-color: var(--emerald-border);
+    background: var(--emerald-soft);
+  }
+
+  .loshu-cell.sim-filled {
+    border-style: dashed;
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .loshu-cell.in-arrow {
+    box-shadow: 0 0 0 2px var(--emerald);
+    border-color: var(--emerald);
+  }
+
+  .loshu-cell.in-arrow-partial {
+    box-shadow: 0 0 0 2px var(--gold);
+    border-color: var(--gold);
+  }
+
+  .cell-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-subtle);
+  }
+
+  .cell-center {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    margin: 2px 0;
+  }
+
+  .cell-val {
+    font-family: var(--font-mono);
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .cell-val.empty {
+    font-size: 16px;
+    color: var(--text-subtle);
+    font-weight: 600;
+  }
+
+  .cell-extra {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .cell-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+
+  .arrow-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .grid-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 10.8px;
+    color: var(--text-muted);
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .leg-line {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Right Column Split */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .list-panel {
+    flex: 1.05;
+    min-height: 0;
+  }
+
+  .insp-panel {
+    flex: 0.95;
+    min-height: 0;
+  }
+
+  /* Arrow Rows */
+  .arrow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .arrow-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .arrow-item:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+  }
+
+  .arrow-item.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .a-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .a-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .a-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .a-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .a-digits {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  /* Remedies Cards */
+  .rem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .rem-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .rem-card:hover { border-color: var(--accent-border); background: var(--surface-hover); }
+  .rem-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  /* Inspector Content */
+  .insp-block {
+    margin-bottom: 7px;
+  }
+
+  .insp-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-bottom: 2px;
+  }
+
+  .insp-block p {
+    font-size: 12px;
+    line-height: 1.44;
+  }
+
+  .box-emerald {
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald-border);
+    border-left: 3px solid var(--emerald);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .box-gold {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .box-rose {
+    background: var(--rose-soft);
+    border: 1px solid var(--rose-border);
+    border-left: 3px solid var(--rose);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  @media (max-width: 860px) {
+    .app-shell { height: auto; min-height: 100vh; }
+    .element-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .workspace { grid-template-columns: 1fr; }
+    .panel-body { max-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="title">Lo Shu Magic Square &amp; Arrows of Individuality</span>
+        <span class="pill pill-emerald">Central Cross (3-5-7 &amp; 9-5-1)</span>
+        <span class="pill pill-accent">0 Empty Arrows</span>
+      </div>
+      <div class="subtitle">DOB: 17 / 03 / 1965 · Base Digits: 1, 7, 3, 1, 9, 6, 5 · Click any palace square or Arrow of Individuality to inspect</div>
+    </div>
+    <div class="controls">
+      <div class="segmented" id="gridModeSwitcher" role="group" aria-label="Lo Shu Grid Mode">
+        <button class="seg-btn active" data-mode="base">Base Birthdate</button>
+        <button class="seg-btn" data-mode="overlay">Overlay (+LP 5 &amp; +Kua 8)</button>
+      </div>
+      <button class="sim-toggle" id="simHabit4Btn" type="button" title="Interactive 2027 Behavioral Simulation — separate from baseline source data">
+        + Sim: 2027 Habit 4
+      </button>
+      <button class="theme-btn" id="themeToggle" type="button">
+        <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Five Elements Strip -->
+  <section class="element-strip" id="elementStrip"></section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Interactive 3x3 Lo Shu Grid + SVG Arrow Overlay -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="gridPanelTitle">3×3 Lo Shu Magic Square (Base Grid)</span>
+        <span class="pill pill-gold" id="gridStatusPill">2 Complete · 6 Partial · 0 Empty</span>
+      </div>
+      <div class="panel-body">
+        <div class="grid-stage">
+          <div class="loshu-wrap">
+            <div class="loshu-grid" id="loshuGrid"></div>
+            <svg class="arrow-svg" id="arrowSvg" viewBox="0 0 300 264" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="grid-legend">
+            <span class="leg-item"><span class="leg-line" style="background:var(--emerald)"></span>Complete Arrow (Strength)</span>
+            <span class="leg-item"><span class="leg-line" style="background:var(--gold);border-top:2px dashed var(--gold);height:0"></span>Selected / Near-Complete</span>
+            <span class="leg-item" id="simNotice" style="color:var(--text-subtle);">Baseline Verified Data</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Arrows / Remedies List + Synchronized Inspector -->
+    <aside class="right-stack">
+      <section class="panel list-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="rightTopTitle">Eight Planes of Expression</span>
+          <div class="chip-row" id="rightTabs">
+            <button class="chip-btn active" data-rtab="arrows">All 8 Arrows</button>
+            <button class="chip-btn" data-rtab="remedies">Missing Remedies (2, 4, 8)</button>
+          </div>
+        </div>
+        <div class="panel-body" id="rightTopBody"></div>
+      </section>
+
+      <section class="panel insp-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="inspTitle">Inspector</span>
+          <span class="pill pill-accent" id="inspBadge">Selected</span>
+        </div>
+        <div class="panel-body" id="inspBody"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function() {
+  // === THEME ENGINE ===
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function getInitialTheme() {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "light" || q === "dark") return q;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function applyTheme(t) {
+    htmlEl.setAttribute("data-theme", t);
+    themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+  themeToggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    renderGrid();
+  });
+
+  // === VERBATIM LO SHU DATA ===
+  // 3x3 layout order: 4, 9, 2 / 3, 5, 7 / 8, 1, 6
+  const CELLS = [
+    {
+      num: 4, row: 0, col: 0, dir: "SE", dirFull: "Southeast", element: "Wood", elVar: "--el-wood",
+      baseCount: 0, overlayCount: 0, overlayNote: null,
+      baZhai: "Jue Ming (Total Loss)", baZhaiType: "warn",
+      role: "Wealth, Order & Daily Structure",
+      presentText: null,
+      missingEdge: "Daily structure, administrative order, completing one foundational task before starting another.",
+      behavioral: "Protect fixed morning routines and maintain one weekly execution ledger throughout 2027 Personal Year 4.",
+      environmental: "Personal Wood anchors (solid timber desk, wooden pen, forest-green notebook). Critical Feng Shui Rule: Keep Southeast quiet and uncluttered (Jue Ming)—drain with calm navy/slate Water tones and place one vibrant green plant in the East (draining Liu Sha) instead."
+    },
+    {
+      num: 9, row: 0, col: 1, dir: "S", dirFull: "South", element: "Fire", elVar: "--el-fire",
+      baseCount: 1, overlayCount: 1, overlayNote: null,
+      baZhai: "Huo Hai (Mishaps)", baZhaiType: "neutral",
+      role: "Fame, Vision & Humanitarian Reach",
+      presentText: "Single 9 (South · Fire) adds broad ambition, humanitarian perspective, and high-altitude vision—anchoring the top of his complete Will Plane (9-5-1) without triple-repetition volatility.",
+      missingEdge: null, behavioral: null, environmental: null
+    },
+    {
+      num: 2, row: 0, col: 2, dir: "SW", dirFull: "Southwest", element: "Earth", elVar: "--el-earth",
+      baseCount: 0, overlayCount: 0, overlayNote: null,
+      baZhai: "Sheng Qi (#1 Wealth)", baZhaiType: "good",
+      role: "Relationships, Receptivity & Diplomacy",
+      presentText: null,
+      missingEdge: "Patience, emotional receptivity, diplomatic listening before replying.",
+      behavioral: "Adopt a deliberate 3-second pause before answering in heated or high-stakes meetings; schedule regular partner check-ins.",
+      environmental: "Double-Win Synergy: Southwest is also Robert's #1 Sheng Qi (Life Generating) palace! Use Earth tones and paired items in Southwest: warm stone, ceramic vessels, soft sand/ochre desk accents, and paired lamps."
+    },
+    {
+      num: 3, row: 1, col: 0, dir: "E", dirFull: "East", element: "Wood", elVar: "--el-wood",
+      baseCount: 1, overlayCount: 1, overlayNote: null,
+      baZhai: "Liu Sha (Six Killings)", baZhaiType: "neutral",
+      role: "Family, Creativity & Planning Spark",
+      presentText: "Single 3 (East · Wood) confers planning creativity and intellectual buoyancy—anchoring the left end of his complete Emotional Plane (3-5-7).",
+      missingEdge: null, behavioral: null, environmental: null
+    },
+    {
+      num: 5, row: 1, col: 1, dir: "CTR", dirFull: "Center", element: "Earth", elVar: "--el-earth",
+      baseCount: 1, overlayCount: 2, overlayNote: "+5 LP",
+      baZhai: "Tai Ji Center Hub", baZhaiType: "good",
+      role: "Equilibrium, Freedom & Central Hub",
+      presentText: "Single 5 (Center · Earth) sits at the vital heart of the square—providing emotional equilibrium, charismatic encouragement of others, and the indispensable hub enabling both complete arrows (reinforced to 55 under his Life Path 5 overlay).",
+      missingEdge: null, behavioral: null, environmental: null
+    },
+    {
+      num: 7, row: 1, col: 2, dir: "W", dirFull: "West", element: "Metal", elVar: "--el-metal",
+      baseCount: 1, overlayCount: 1, overlayNote: null,
+      baZhai: "Yan Nian (Alliances)", baZhaiType: "good",
+      role: "Reflective Wisdom & Discernment",
+      presentText: "Single 7 (West · Metal) supplies reflective learning resilience that softens his Pythagorean Karmic Lesson 7—completing the right anchor of his Emotional Plane (3-5-7).",
+      missingEdge: null, behavioral: null, environmental: null
+    },
+    {
+      num: 8, row: 2, col: 0, dir: "NE", dirFull: "Northeast", element: "Earth", elVar: "--el-earth",
+      baseCount: 0, overlayCount: 1, overlayNote: "+8 Kua/Drv",
+      baZhai: "Fu Wei (Gen Home)", baZhaiType: "good",
+      role: "Knowledge, Compounding & Finance",
+      presentText: "Activated in the Integrated Overlay via Birthday 17/8 (Driver 8) and Male Kua 8 (Gen Mountain)—completing the bottom Practical Plane (8-1-6) whenever Robert engages deliberate financial discipline.",
+      missingEdge: "Methodical financial tracking, paperwork rigor, patient long-term compounding (absent in pure base birth-date digits).",
+      behavioral: "Maintain a clean monthly cash-flow and net-worth ledger; favor durable compounding over shortcuts.",
+      environmental: "Double-Win Synergy: Northeast is Robert's own Fu Wei (Gen Mountain) home palace! Anchor Earth clarity in Northeast: tidy study shelf, raw quartz/stone paperweight, and warm ceramic lamp."
+    },
+    {
+      num: 1, row: 2, col: 1, dir: "N", dirFull: "North", element: "Water", elVar: "--el-water",
+      baseCount: 2, overlayCount: 2, overlayNote: null,
+      baZhai: "Wu Gui (Five Ghosts)", baZhaiType: "neutral",
+      role: "Career, Voice & Independent Initiative",
+      presentText: "Repeated Double 1 (11 — North · Water · Sun Position): Robert's sole repeated natal digit occupies one of the strongest sweet spots in Lo Shu numerology—clear oral communication, sound self-direction, poised independence, and natural authority. Directly counterbalances Daily Name Karmic Lesson 1.",
+      missingEdge: null, behavioral: null, environmental: null
+    },
+    {
+      num: 6, row: 2, col: 2, dir: "NW", dirFull: "Northwest", element: "Metal", elVar: "--el-metal",
+      baseCount: 1, overlayCount: 1, overlayNote: null,
+      baZhai: "Tian Yi (Health/Mentors)", baZhaiType: "good",
+      role: "Helpful People, Stewardship & Loyalty",
+      presentText: "Single 6 (Northwest · Metal) brings domestic devotion, structural reliability, and mentor magnetism—sitting right in his auspicious Tian Yi (Heavenly Doctor) palace.",
+      missingEdge: null, behavioral: null, environmental: null
+    }
+  ];
+
+  const ARROWS = [
+    {
+      id: "emotional",
+      name: "Emotional Plane",
+      alias: "Arrow of Emotional Balance",
+      digits: [3, 5, 7],
+      orient: "Horizontal (Middle)",
+      coords: [18, 132, 282, 132],
+      interp: "Deep emotional intelligence, empathy, intuitive poise, and relational warmth—humanizing his 17/8 executive drive.",
+      keyNote: "Part of Robert's natal Central Cross of Heart & Resolve."
+    },
+    {
+      id: "will",
+      name: "Will Plane",
+      alias: "Arrow of Willpower",
+      digits: [9, 5, 1],
+      orient: "Vertical (Center)",
+      coords: [150, 16, 150, 248],
+      interp: "Unites ambition (9), centered versatility (5), and articulate initiative (11) into sustained persistence.",
+      keyNote: "Intersects Emotional Plane at center 5 to form a balanced Central Cross."
+    },
+    {
+      id: "practical",
+      name: "Practical Plane",
+      alias: "Physical / Execution",
+      digits: [8, 1, 6],
+      orient: "Horizontal (Bottom)",
+      coords: [18, 222, 282, 222],
+      interp: "Fires into full execution whenever Robert activates his Birthday 17/8 and Kua 8 discipline—grounding ideas into tangible assets.",
+      keyNote: "Partial in Base Grid (lacks 8); COMPLETE when +Kua 8 / Driver 8 Overlay is active."
+    },
+    {
+      id: "determination",
+      name: "Arrow of Determination",
+      alias: "Golden Raj Yog",
+      digits: [4, 5, 6],
+      orient: "Diagonal (TL–BR)",
+      coords: [24, 22, 276, 242],
+      interp: "One digit shy of Golden Raj Yog. Installing 4 systems in 2027 (Personal Year 4) behaviorally closes this prosperity diagonal.",
+      keyNote: "Toggle '+ Sim: 2027 Habit 4' in the header to visualize closing this diagonal."
+    },
+    {
+      id: "mental",
+      name: "Mental Plane",
+      alias: "Arrow of Mind / Vision",
+      digits: [4, 9, 2],
+      orient: "Horizontal (Top)",
+      coords: [18, 42, 282, 42],
+      interp: "High-altitude vision (9) moves faster than linear filing (4) and slow detail-listening (2); use concise written dashboards.",
+      keyNote: "Present: 9 · Missing: 4, 2."
+    },
+    {
+      id: "thought",
+      name: "Thought Plane",
+      alias: "Arrow of Planning",
+      digits: [4, 3, 8],
+      orient: "Vertical (Left)",
+      coords: [50, 16, 50, 248],
+      interp: "Creative bursts (3) and wealth sense (8) benefit from explicit calendar blocks (4) so plans convert into schedules.",
+      keyNote: "Present: 3 (+8 in Overlay) · Missing: 4 (and 8 in Base)."
+    },
+    {
+      id: "action",
+      name: "Action Plane",
+      alias: "Arrow of Execution / Intellect",
+      digits: [2, 7, 6],
+      orient: "Vertical (Right)",
+      coords: [250, 16, 250, 248],
+      interp: "Strong analytical judgment (7) and stewardship (6)—add deliberate relational pacing (2) before pulling triggers.",
+      keyNote: "Present: 7, 6 · Missing: 2."
+    },
+    {
+      id: "compassion",
+      name: "Arrow of Compassion",
+      alias: "Silver Raj Yog",
+      digits: [2, 5, 8],
+      orient: "Diagonal (TR–BL)",
+      coords: [276, 22, 24, 242],
+      interp: "Grounded Earth patience (2-5-8); strengthened by Kua 8 stillness paired with deliberate diplomatic listening (2).",
+      keyNote: "Present: 5 (+8 in Overlay) · Missing: 2 (and 8 in Base)."
+    }
+  ];
+
+  // === STATE ===
+  let gridMode = "base";        // 'base' | 'overlay'
+  let simHabit4 = false;        // optional 2027 behavioral simulation for digit 4
+  let rightTab = "arrows";      // 'arrows' | 'remedies'
+  let selectedType = "arrow";   // 'arrow' | 'cell'
+  let selectedArrowId = "emotional";
+  let selectedCellNum = 1;
+
+  const elementStrip = document.getElementById("elementStrip");
+  const gridPanelTitle = document.getElementById("gridPanelTitle");
+  const gridStatusPill = document.getElementById("gridStatusPill");
+  const loshuGrid = document.getElementById("loshuGrid");
+  const arrowSvg = document.getElementById("arrowSvg");
+  const simNotice = document.getElementById("simNotice");
+  const rightTopTitle = document.getElementById("rightTopTitle");
+  const rightTopBody = document.getElementById("rightTopBody");
+  const inspTitle = document.getElementById("inspTitle");
+  const inspBadge = document.getElementById("inspBadge");
+  const inspBody = document.getElementById("inspBody");
+  const simHabit4Btn = document.getElementById("simHabit4Btn");
+
+  function effectiveCount(cell) {
+    let c = gridMode === "overlay" ? cell.overlayCount : cell.baseCount;
+    if (simHabit4 && cell.num === 4) c += 1;
+    return c;
+  }
+
+  function arrowState(arrow) {
+    const present = [];
+    const missing = [];
+    arrow.digits.forEach(d => {
+      const cell = CELLS.find(c => c.num === d);
+      if (effectiveCount(cell) > 0) present.push(d);
+      else missing.push(d);
+    });
+    const isComplete = missing.length === 0;
+    const viaSim = isComplete && simHabit4 && arrow.digits.includes(4);
+    const viaOverlay = isComplete && gridMode === "overlay" && arrow.id === "practical";
+    return { present, missing, isComplete, viaSim, viaOverlay };
+  }
+
+  function renderElements() {
+    const groups = [
+      { name: "Water", nums: [1], colorVar: "--el-water" },
+      { name: "Wood", nums: [3, 4], colorVar: "--el-wood" },
+      { name: "Fire", nums: [9], colorVar: "--el-fire" },
+      { name: "Earth", nums: [2, 5, 8], colorVar: "--el-earth" },
+      { name: "Metal", nums: [6, 7], colorVar: "--el-metal" }
+    ];
+
+    elementStrip.innerHTML = groups.map(g => {
+      const total = g.nums.reduce((acc, n) => acc + effectiveCount(CELLS.find(c => c.num === n)), 0);
+      const tags = g.nums.map(n => {
+        const cnt = effectiveCount(CELLS.find(c => c.num === n));
+        return cnt > 0 ? `${n}(${cnt})` : `${n}(—)`;
+      }).join(" · ");
+      return `
+        <div class="el-card">
+          <div class="el-left">
+            <span class="el-name"><span class="el-dot" style="background:var(${g.colorVar})"></span>${g.name}</span>
+            <span class="el-digits">${tags}</span>
+          </div>
+          <span class="el-count" style="color:var(${g.colorVar})">${total}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderGrid() {
+    const completeCount = ARROWS.filter(a => arrowState(a).isComplete).length;
+    const partialCount = 8 - completeCount;
+    gridPanelTitle.textContent = gridMode === "overlay"
+      ? "3×3 Lo Shu Square (Overlay: +LP 5 & +Kua 8)"
+      : "3×3 Lo Shu Square (Base Birthdate: 17/03/1965)";
+    gridStatusPill.textContent = `${completeCount} Complete · ${partialCount} Partial · 0 Empty`;
+    simNotice.textContent = simHabit4
+      ? "Simulation Active: 2027 Habit 4 added (non-baseline)"
+      : (gridMode === "overlay" ? "Verified +LP 5 & +Kua 8 Overlay" : "Verified Base Birthdate Grid");
+    simNotice.style.color = simHabit4 ? "var(--gold)" : "var(--text-subtle)";
+
+    const activeArrow = selectedType === "arrow" ? ARROWS.find(a => a.id === selectedArrowId) : null;
+    const activeArrowStatus = activeArrow ? arrowState(activeArrow) : null;
+
+    loshuGrid.innerHTML = CELLS.map(c => {
+      const cnt = effectiveCount(c);
+      const isOverlayAdded = gridMode === "overlay" && c.baseCount === 0 && c.overlayCount > 0;
+      const isSimAdded = simHabit4 && c.num === 4;
+      const isSelected = selectedType === "cell" && selectedCellNum === c.num;
+      const inArrow = activeArrow && activeArrow.digits.includes(c.num);
+
+      let displayVal = "";
+      if (c.baseCount > 0) {
+        displayVal = String(c.num).repeat(c.baseCount);
+      } else if (isOverlayAdded) {
+        displayVal = "+8";
+      } else if (isSimAdded) {
+        displayVal = "+4";
+      } else {
+        displayVal = `(${c.num})`;
+      }
+
+      let extraChip = "";
+      if (gridMode === "overlay" && c.num === 5) {
+        extraChip = `<span class="cell-extra" style="background:var(--emerald-soft);color:var(--emerald);border:1px solid var(--emerald-border);">+5 LP</span>`;
+      } else if (isOverlayAdded) {
+        extraChip = `<span class="cell-extra" style="background:var(--emerald-soft);color:var(--emerald);border:1px solid var(--emerald-border);">Kua/Drv</span>`;
+      } else if (isSimAdded) {
+        extraChip = `<span class="cell-extra" style="background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-border);">2027 Sim</span>`;
+      }
+
+      const cls = [
+        "loshu-cell",
+        cnt === 0 ? "missing" : "",
+        isOverlayAdded ? "overlay-filled" : "",
+        isSimAdded ? "sim-filled" : "",
+        isSelected ? "selected" : "",
+        inArrow ? (activeArrowStatus.isComplete ? "in-arrow" : "in-arrow-partial") : ""
+      ].join(" ");
+
+      const bzColor = c.baZhaiType === "good" ? "var(--emerald)" : c.baZhaiType === "warn" ? "var(--rose)" : "var(--text-subtle)";
+
+      return `
+        <button type="button" class="${cls}" data-cell="${c.num}">
+          <div class="cell-top">
+            <span>${c.dir} · ${c.element}</span>
+            <span style="color:var(${c.elVar});font-family:var(--font-mono);">#${c.num}</span>
+          </div>
+          <div class="cell-center">
+            <span class="cell-val ${cnt === 0 ? 'empty' : ''}" style="${cnt > 0 ? `color:var(${c.elVar})` : ''}">${displayVal}</span>
+            ${extraChip}
+          </div>
+          <div class="cell-bottom">
+            <span style="color:${bzColor};font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.baZhai}</span>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    loshuGrid.querySelectorAll(".loshu-cell").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedType = "cell";
+        selectedCellNum = Number(btn.dataset.cell);
+        renderAll();
+      });
+    });
+
+    // Draw SVG vector arrows
+    const cs = getComputedStyle(document.documentElement);
+    const cEmerald = cs.getPropertyValue("--emerald").trim();
+    const cGold = cs.getPropertyValue("--gold").trim();
+
+    let linesHtml = "";
+    // Always draw complete arrows softly in background
+    ARROWS.forEach(a => {
+      const st = arrowState(a);
+      if (st.isComplete) {
+        const [x1, y1, x2, y2] = a.coords;
+        const isSel = selectedType === "arrow" && selectedArrowId === a.id;
+        const stroke = st.viaSim ? cGold : cEmerald;
+        linesHtml += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${stroke}"
+            stroke-width="${isSel ? 5.5 : 3}"
+            stroke-opacity="${isSel ? 0.82 : 0.34}"
+            stroke-linecap="round"
+            ${st.viaSim ? 'stroke-dasharray="8 5"' : ''} />
+        `;
+      }
+    });
+
+    // If selected arrow is partial, draw highlighted dashed gold guide
+    if (activeArrow && !activeArrowStatus.isComplete) {
+      const [x1, y1, x2, y2] = activeArrow.coords;
+      linesHtml += `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+          stroke="${cGold}" stroke-width="4.5" stroke-opacity="0.78"
+          stroke-dasharray="8 5" stroke-linecap="round" />
+      `;
+    }
+    arrowSvg.innerHTML = linesHtml;
+  }
+
+  function renderRightTop() {
+    if (rightTab === "arrows") {
+      rightTopTitle.textContent = "Eight Planes of Expression (Click to Trace on Grid)";
+      rightTopBody.innerHTML = `<div class="arrow-list">${ARROWS.map(a => {
+        const st = arrowState(a);
+        const isSel = selectedType === "arrow" && selectedArrowId === a.id;
+        const pillCls = st.viaSim ? "pill-gold" : st.isComplete ? "pill-emerald" : (st.missing.length === 1 ? "pill-gold" : "pill-accent");
+        const pillTxt = st.viaSim ? "Sim Complete"
+          : st.viaOverlay ? "Overlay Complete"
+          : st.isComplete ? "COMPLETE"
+          : (st.missing.length === 1 ? `1 Shy (${st.missing[0]})` : `Partial (−${st.missing.join(",")})`);
+        return `
+          <div class="arrow-item ${isSel ? 'selected' : ''}" data-aid="${a.id}">
+            <div class="a-left">
+              <span class="a-name">${a.name} <span style="font-weight:500;color:var(--text-subtle);font-size:10.5px;">· ${a.alias}</span></span>
+              <span class="a-sub">${a.orient} · ${a.interp}</span>
+            </div>
+            <div class="a-right">
+              <span class="a-digits">${a.digits.join("–")}</span>
+              <span class="pill ${pillCls}">${pillTxt}</span>
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+
+      rightTopBody.querySelectorAll(".arrow-item").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedType = "arrow";
+          selectedArrowId = el.dataset.aid;
+          renderAll();
+        });
+      });
+      return;
+    }
+
+    // Missing Remedies tab (2, 4, 8)
+    rightTopTitle.textContent = "Missing Digits & Grounded Elemental Remedies (2, 4, 8)";
+    const missingCells = [2, 4, 8].map(n => CELLS.find(c => c.num === n));
+    rightTopBody.innerHTML = `<div class="rem-list">${missingCells.map(c => {
+      const isSel = selectedType === "cell" && selectedCellNum === c.num;
+      const isOverlay8 = c.num === 8 && gridMode === "overlay";
+      const badgeCls = c.num === 4 ? "pill-rose" : "pill-emerald";
+      const badgeTxt = c.num === 4 ? "SE · Jue Ming Caution" : c.num === 2 ? "SW · #1 Sheng Qi" : (isOverlay8 ? "NE · Filled by Kua 8" : "NE · Fu Wei Home");
+      return `
+        <div class="rem-card ${isSel ? 'selected' : ''}" data-mcell="${c.num}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <strong>Missing ${c.num} — ${c.dirFull} · ${c.element}</strong>
+            <span class="pill ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:3px;"><strong>Growth Edge:</strong> ${c.missingEdge}</div>
+          <div style="font-size:11.5px;color:var(--text);"><strong>Primary Habit:</strong> ${c.behavioral}</div>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    rightTopBody.querySelectorAll(".rem-card").forEach(el => {
+      el.addEventListener("click", () => {
+        selectedType = "cell";
+        selectedCellNum = Number(el.dataset.mcell);
+        renderAll();
+      });
+    });
+  }
+
+  function renderInspector() {
+    if (selectedType === "arrow") {
+      const a = ARROWS.find(x => x.id === selectedArrowId) || ARROWS[0];
+      const st = arrowState(a);
+      inspTitle.textContent = `${a.name} (${a.digits.join("–")})`;
+      inspBadge.textContent = st.viaSim ? "SIMULATED COMPLETE" : st.isComplete ? "ARROW OF STRENGTH" : "PARTIAL PLANE";
+      inspBadge.className = "pill " + (st.viaSim ? "pill-gold" : st.isComplete ? "pill-emerald" : "pill-gold");
+
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Plane Geometry &amp; Occupancy</h4>
+          <p><strong>${a.alias}</strong> · ${a.orient} · Present: <code>${st.present.join(", ") || "None"}</code> · Missing: <code>${st.missing.join(", ") || "None"}</code></p>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Interpretation</h4>
+          <div class="${st.isComplete && !st.viaSim ? 'box-emerald' : 'box-gold'}">${a.interp}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Blueprint Synthesis</h4>
+          <p>${a.keyNote} Robert carries <strong>zero empty Arrows of Weakness</strong>—every plane has at least one active natal pillar.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const c = CELLS.find(x => x.num === selectedCellNum) || CELLS[7];
+    const cnt = effectiveCount(c);
+    inspTitle.textContent = `Palace ${c.num} — ${c.dirFull} (${c.element})`;
+    inspBadge.textContent = cnt > 0 ? (c.baseCount === 0 ? "Overlay / Sim Active" : `Present (${c.baseCount}×)`) : "Missing in Base Grid";
+    inspBadge.className = "pill " + (cnt > 0 ? "pill-emerald" : (c.num === 4 ? "pill-rose" : "pill-gold"));
+
+    if (c.baseCount > 0) {
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Palace Domain &amp; Ba Zhai Synergy</h4>
+          <p><strong>${c.role}</strong> · Eight Mansions Link: <strong>${c.baZhai}</strong></p>
+        </div>
+        <div class="insp-block">
+          <h4>Natal Digit Interpretation</h4>
+          <div class="box-emerald">${c.presentText}</div>
+        </div>
+      `;
+    } else {
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Developmental Growth Edge (${c.dirFull} · ${c.element})</h4>
+          <p>${c.missingEdge}${c.presentText ? ` <em>(${c.presentText})</em>` : ""}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Primary Behavioral Remedy</h4>
+          <div class="box-emerald">${c.behavioral}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Environmental &amp; Ba Zhai Cue (${c.baZhai})</h4>
+          <div class="${c.num === 4 ? 'box-rose' : 'box-gold'}">${c.environmental}</div>
+        </div>
+      `;
+    }
+  }
+
+  function renderAll() {
+    renderElements();
+    renderGrid();
+    renderRightTop();
+    renderInspector();
+  }
+
+  // Controls
+  document.querySelectorAll("#gridModeSwitcher .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#gridModeSwitcher .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      gridMode = btn.dataset.mode;
+      renderAll();
+    });
+  });
+
+  simHabit4Btn.addEventListener("click", () => {
+    simHabit4 = !simHabit4;
+    simHabit4Btn.classList.toggle("active", simHabit4);
+    simHabit4Btn.textContent = simHabit4 ? "✓ Sim: 2027 Habit 4 ON" : "+ Sim: 2027 Habit 4";
+    if (simHabit4) {
+      selectedType = "arrow";
+      selectedArrowId = "determination";
+    }
+    renderAll();
+  });
+
+  document.querySelectorAll("#rightTabs .chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rightTabs .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      rightTab = btn.dataset.rtab;
+      renderRightTop();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

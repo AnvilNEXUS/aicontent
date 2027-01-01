@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Executive Energetic Dashboard — Robert D Becker</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-hover: #e6ebf4;
+    --border: #d8dfe9;
+    --border-strong: #bec8d8;
+    --text: #121826;
+    --text-muted: #526076;
+    --text-subtle: #6e7d94;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.10);
+    --accent-border: rgba(29, 78, 216, 0.28);
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.30);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.10);
+    --emerald-border: rgba(4, 120, 87, 0.28);
+    --purple: #6d28d9;
+    --purple-soft: rgba(109, 40, 217, 0.10);
+    --purple-border: rgba(109, 40, 217, 0.28);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+    --rose-border: rgba(190, 18, 60, 0.26);
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121929;
+    --surface-2: #182236;
+    --surface-hover: #1e2a42;
+    --border: #25334d;
+    --border-strong: #344769;
+    --text: #edf2fb;
+    --text-muted: #9eb0cb;
+    --text-subtle: #788ba8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.34);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --gold-border: rgba(245, 158, 11, 0.36);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --emerald-border: rgba(52, 211, 153, 0.34);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+    --purple-border: rgba(167, 139, 250, 0.35);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.34);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 220px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .archetype-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid var(--gold-border);
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+
+  html[data-theme="dark"] .seg-btn.active {
+    color: #071120;
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .theme-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+    transform: translateY(-1px);
+  }
+
+  .kpi-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .kpi-card.shifted::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: var(--emerald);
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
+    margin: 2px 0;
+    color: var(--text);
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .delta-tag {
+    font-size: 9.5px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid var(--emerald-border);
+  }
+
+  .delta-tag.gold {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold-border);
+  }
+
+  .delta-tag.purple {
+    background: var(--purple-soft);
+    color: var(--purple);
+    border-color: var(--purple-border);
+  }
+
+  .delta-tag.rose {
+    background: var(--rose-soft);
+    color: var(--rose);
+    border-color: var(--rose-border);
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(300px, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    scrollbar-width: thin;
+  }
+
+  /* Table View */
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  table.matrix th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: -8px;
+    background: var(--surface);
+    z-index: 2;
+  }
+
+  table.matrix td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.matrix tbody tr {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  table.matrix tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  table.matrix tbody tr.selected {
+    background: var(--accent-soft);
+  }
+
+  .metric-name {
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .metric-cat {
+    font-size: 10px;
+    color: var(--text-subtle);
+  }
+
+  .num-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .num-chip.highlight {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+    color: var(--emerald);
+  }
+
+  .num-chip.master {
+    background: var(--purple-soft);
+    border-color: var(--purple-border);
+    color: var(--purple);
+  }
+
+  .num-chip.karmic {
+    background: var(--gold-soft);
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .status-shift {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border: 1px solid var(--emerald-border);
+  }
+
+  .status-immutable {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .status-preserved {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  /* Letter Math Audit View */
+  .audit-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .pyth-ref {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .pyth-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .pyth-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .pyth-letters {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .seg-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .seg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .seg-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .letter-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .ltile {
+    width: 34px;
+    padding: 3px 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .ltile.vowel {
+    border-color: var(--gold-border);
+    background: var(--gold-soft);
+  }
+
+  .ltile.consonant {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+
+  .ltile.dropped {
+    opacity: 0.36;
+    border-style: dashed;
+    text-decoration: line-through;
+  }
+
+  .ltile .ch {
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+
+  .ltile .val {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .seg-sums {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Right Panel: Visual Triad + Inspector */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .triad-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+
+  .triad-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .triad-svg-wrap {
+    width: 100%;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .inspector {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .insp-badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .insp-section {
+    margin-bottom: 7px;
+  }
+
+  .insp-section h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-bottom: 2px;
+  }
+
+  .insp-section p {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .calc-box {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .thesis-callout {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    color: var(--text);
+    margin-top: 6px;
+  }
+
+  /* Responsive fallback for narrow mobile / sidebar widths */
+  @media (max-width: 860px) {
+    .app-shell {
+      height: auto;
+      min-height: 100vh;
+    }
+    .kpi-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .panel-body {
+      max-height: 360px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="title">Executive Energetic Dashboard</span>
+        <span class="archetype-pill">The Sovereign Catalyst &amp; Mountain Architect</span>
+      </div>
+      <div class="subtitle">Robert Dale Becker · Born Mar 17, 1965 (Male) · Horizon: 2027–2029 (Ages 61–64) · Click any card or row to audit math</div>
+    </div>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="Signature Mode">
+        <button class="seg-btn active" data-mode="daily">Daily: ROBERT D BECKER</button>
+        <button class="seg-btn" data-mode="birth">Birth: ROBERT DALE BECKER</button>
+        <button class="seg-btn" data-mode="delta">Side-by-Side Delta</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark Theme">
+        <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI Strip -->
+  <section class="kpi-strip" id="kpiStrip"></section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Interactive Matrix / Letter Audit -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="leftPanelTitle">Master Architecture Matrix</span>
+        <div class="tabs" id="filterTabs">
+          <button class="tab-btn active" data-tab="all">All Metrics (18)</button>
+          <button class="tab-btn" data-tab="shifts">Name Shifts (7)</button>
+          <button class="tab-btn" data-tab="immutable">Immutable Core (9)</button>
+          <button class="tab-btn" data-tab="audit">Letter-by-Letter Math</button>
+        </div>
+      </div>
+      <div class="panel-body" id="leftPanelBody"></div>
+    </section>
+
+    <!-- Right: Harmonic Triad Visual + Deep Inspector -->
+    <aside class="right-stack">
+      <section class="triad-box">
+        <div class="triad-head">
+          <span class="panel-title" id="triadTitle">Active Harmonic Triad (3–6–9)</span>
+          <span class="delta-tag" id="triadBadge">ROBERT D BECKER</span>
+        </div>
+        <div class="triad-svg-wrap" id="triadSvgWrap"></div>
+      </section>
+
+      <section class="panel inspector">
+        <div class="panel-header">
+          <span class="panel-title" id="inspHeader">Metric Inspector</span>
+          <span class="status-pill status-shift" id="inspCategory">Core</span>
+        </div>
+        <div class="panel-body" id="inspBody"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function() {
+  // === THEME ENGINE (prefers-color-scheme + ?theme=light|dark + manual toggle) ===
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function getInitialTheme() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("theme");
+    if (q === "light" || q === "dark") return q;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+    return "dark";
+  }
+
+  function applyTheme(theme) {
+    htmlEl.setAttribute("data-theme", theme);
+    if (theme === "dark") {
+      themeIcon.textContent = "☀️";
+      themeLabel.textContent = "Light";
+    } else {
+      themeIcon.textContent = "🌙";
+      themeLabel.textContent = "Dark";
+    }
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+
+  themeToggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    renderTriad();
+  });
+
+  // === VERBATIM VERIFIED DATASET ===
+  const METRICS = [
+    {
+      id: "life_path",
+      label: "Life Path Number",
+      category: "Immutable Birth",
+      group: "immutable",
+      birthVal: "14/5",
+      birthMeta: "Horiz. 32/5 · Full 23/5",
+      dailyVal: "14/5",
+      dailyMeta: "Immutable (Karmic 14/5)",
+      shifted: false,
+      tagType: "karmic",
+      status: "Immutable",
+      summary: "Karmic Debt 14/5: Disciplined freedom and agile mastery",
+      meaning: "Calculated solely from the date of birth (1965-03-17), the Life Path is the primary axis of Pythagorean numerology—outlining recurring developmental themes, core growth friction, and overarching direction.",
+      calc: "Component Method: Mar (3) + Day 17 (1+7=8) + Year 1965 (1+9+6+5=21→3) = 3 + 8 + 3 = 14 → 5 (Karmic Debt 14/5).\nCross-checks: Horizontal digits = 32/5; Calendar sum 3+17+1965 = 1985 → 23/5; Semi-reduced 3+17+21 = 41/5.",
+      analysis: "Embodies the Catalyst, Explorer, and Change Agent engineered for adaptability, rapid synthesis, and reinvention. Arriving via Karmic Debt 14/5, his lifelong curriculum separates constructive freedom from restless escape—entering freedom powered by self-chosen structure past age 61. Full-sum echo 23/5 resonates with Cheiro's 'Royal Star of the Lion'."
+    },
+    {
+      id: "birthday",
+      label: "Birthday Number",
+      category: "Immutable Birth",
+      group: "immutable",
+      birthVal: "17/8",
+      birthMeta: "March 17",
+      dailyVal: "17/8",
+      dailyMeta: "Immutable (Star of the Magi)",
+      shifted: false,
+      tagType: "gold",
+      status: "Immutable",
+      summary: "Executive vision, financial instinct, enduring legacy",
+      meaning: "Drawn directly from the calendar day of birth (17th), the Birthday Number pinpoints a specialized innate gift operating alongside the broader Life Path.",
+      calc: "Birth Day = 17 → 1 + 7 = 8 → Birthday 17/8.",
+      analysis: "A premier executive and legacy signature fusing 1 (initiative), 7 (penetrating analysis), and 8 (material command). Classical Chaldean lore calls 17 the 'Star of the Magi'. Confers strong business and financial instincts, big-picture judgment, and decisive counterbalance to missing 8s in his name and base Lo Shu Grid. Mastery is 'success through detachment'."
+    },
+    {
+      id: "expression",
+      label: "Expression / Destiny",
+      category: "Name Architecture",
+      group: "preserved",
+      birthVal: "45/9",
+      birthMeta: "Straight 72/9",
+      dailyVal: "45/9",
+      dailyMeta: "Straight 63/9",
+      shifted: false,
+      tagType: "accent",
+      status: "Preserved",
+      summary: "Preserved: Humanitarian strategist and results-focused finisher",
+      meaning: "Derived from all letters of the name, the Expression Number describes a person's full toolkit of natural capabilities, operational style, and lifelong creative target.",
+      calc: "Birth (ROBERT DALE BECKER): ROBERT(33) + DALE(13→4) + BECKER(26→8) = 45 → 9 (Straight: 33+13+26 = 72/9).\nDaily (ROBERT D BECKER): ROBERT(33) + D(4) + BECKER(26→8) = 45 → 9 (Straight: 33+4+26 = 63/9).",
+      analysis: "Both signatures lock onto Expression 45/9, confirming that shortening DALE to D preserves his core lifetime mission intact. 45/9 is a pragmatic, results-focused 9 combining humanitarian breadth (9) with procedure (4) and resourcefulness (5), while dropping DALE's 13/4 intermediate drag."
+    },
+    {
+      id: "soul_urge",
+      label: "Soul Urge / Heart's Desire",
+      category: "Name Architecture",
+      group: "shifts",
+      birthVal: "18/9",
+      birthMeta: "Straight 27/9",
+      dailyVal: "12/3",
+      dailyMeta: "Straight 21/3 (9 → 3)",
+      shifted: true,
+      tagType: "emerald",
+      status: "Major Shift",
+      summary: "Major Shift (9 → 3): Activates voice, joy, and Harvest Cycle 21/3",
+      meaning: "Calculated exclusively from the vowels of the name, the Soul Urge reveals private inner motivation—why certain endeavors energize while others drain.",
+      calc: "Birth Vowels (O,E,A,E,E,E): ROBERT(6+5=11) + DALE(1+5=6) + BECKER(5+5=10→1) = 18/9 (Straight: 27/9).\nDaily Vowels (O,E,E,E): ROBERT(11) + D(0) + BECKER(10→1) = 12/3 (Straight: 21/3).",
+      analysis: "Breaks the weighty triple-9 birth stack (9/9/9) and moves his active Heart's Desire to 12/3 (straight 21/3)—directly mirroring his active Third/Harvest Life Period Cycle (21/3, opened in 2024 at age 59). Shifts fulfillment from silently carrying heavy burdens to sharing earned insight through voice, teaching, storytelling, and creative joy."
+    },
+    {
+      id: "personality",
+      label: "Personality / Outer Self",
+      category: "Name Architecture",
+      group: "shifts",
+      birthVal: "36/9",
+      birthMeta: "Straight 45/9",
+      dailyVal: "33/6",
+      dailyMeta: "Master 33/6 (Str 42/6 · 9 → 33/6)",
+      shifted: true,
+      tagType: "purple",
+      status: "Master Upgrade",
+      summary: "Major Shift (9 → 33/6): Master Teacher and trusted steward aura",
+      meaning: "Calculated from consonants, the Personality Number governs first impressions, leadership aura, and the demeanor others immediately perceive and trust.",
+      calc: "Birth Consonants: ROBERT(22) + DALE(7) + BECKER(16→7) = 36/9 (Straight: 45/9).\nDaily Consonants (Decoz Master-preserving): ROBERT(22) + D(4) + BECKER(16→7) = Master 33/6 (Single-digit comp: 4+4+7=15/6; Straight: 42/6).",
+      analysis: "Elevates his public aura from worldly, self-contained 36/9 to Master 33/6—the Compassionate Teacher, Trusted Counselor, and Pillar of Responsibility. Aligns lockstep with his Balance Number (15/6) and active Fourth Pinnacle (6), forging an unusually congruent executive brand."
+    },
+    {
+      id: "maturity",
+      label: "Maturity / Realization",
+      category: "Immutable Core",
+      group: "immutable",
+      birthVal: "14/5",
+      birthMeta: "LP 5 + Exp 9",
+      dailyVal: "14/5",
+      dailyMeta: "Active in Full Bloom (Age 61+)",
+      shifted: false,
+      tagType: "karmic",
+      status: "Active Bloom",
+      summary: "Active in full bloom past age 61: Anti-retirement reinvention",
+      meaning: "Summed from Life Path + Expression, the Maturity Number acts as a secondary Life Path reaching peak power in later decades, revealing the authentic self earlier chapters ripen into.",
+      calc: "Life Path (5) + Expression (9) = 14 → 1 + 4 = 5 → Maturity Number 14/5 (identical across both names).",
+      analysis: "Duplicates his natal Life Path compound (14/5). Classic Pythagorean maxim: 'Retirement? What's that? There is no slowing you down as you enter maturity.' His sixties are architected for intellectual renewal, commercial agility, and active contribution inside chosen structure."
+    },
+    {
+      id: "chaldean",
+      label: "Chaldean Compound",
+      category: "Chaldean Vibration",
+      group: "shifts",
+      birthVal: "54/9",
+      birthMeta: "22 + 13 + 19",
+      dailyVal: "45/9",
+      dailyMeta: "22 + 4 + 19 ('The Sceptre')",
+      shifted: true,
+      tagType: "gold",
+      status: "Classical Upgrade",
+      summary: "Classical Upgrade: Locks into Cheiro's 'Sceptre' (command & reward)",
+      meaning: "Ancient phonetic 1–8 sound vibration system (9 sacred) evaluating the name actively used daily; the two-digit compound acts as the hidden destiny driver.",
+      calc: "Birth: ROBERT(22) + DALE(13) + BECKER(19) = 54/9.\nDaily: ROBERT(22) + D(4) + BECKER(19) = 45/9 ('The Sceptre' in Cheiro's 27/36/45 series; BECKER 19 = 'The Prince of Heaven').",
+      analysis: "Extraordinary cross-system harmonic: 45/9 is simultaneously his Pythagorean component Expression AND his daily Chaldean compound. Cheiro's 45 ('The Sceptre') signals strategic authority, command, and strong reward for executing one's own original ideas."
+    },
+    {
+      id: "balance",
+      label: "Balance Number",
+      category: "Immutable Core",
+      group: "immutable",
+      birthVal: "15/6",
+      birthMeta: "Initials R.D.B.",
+      dailyVal: "15/6",
+      dailyMeta: "Unchanged (R.D.B.)",
+      shifted: false,
+      tagType: "accent",
+      status: "Unchanged",
+      summary: "Calm mediator; resolves friction via responsibility and care",
+      meaning: "Summed from name initials (Master Numbers do not apply), diagnosing default reactions under acute pressure and the posture that restores equilibrium.",
+      calc: "R(9) + D(4) + B(2) = 15 → 1 + 5 = 6 → Balance Number 15/6.",
+      analysis: "When stress spikes, Robert restores equilibrium by reading human roots accurately, taking calm ownership, and persuading with warmth (15 eloquence). Watch-out: over-functioning and absorbing others' emergencies."
+    },
+    {
+      id: "rational",
+      label: "Rational Thought",
+      category: "Immutable Birth",
+      group: "immutable",
+      birthVal: "5",
+      birthMeta: "6+8=14/5 · 33+17=50/5",
+      dailyVal: "5",
+      dailyMeta: "Immutable (Lateral Strategist)",
+      shifted: false,
+      tagType: "accent",
+      status: "Immutable",
+      summary: "Quick-footed, inventive, lateral strategist",
+      meaning: "Hans Decoz's metric (First Name + Birth Day) mapping cognitive problem-solving and decision-making style.",
+      calc: "ROBERT (33→6) + Birth Day 17 (→8) = 14 → 5 (Unreduced checks: 33+17 = 50/5; 33+8 = 41/5).",
+      analysis: "Thinks laterally, rapidly, and unconventionally—characterized by Decoz as 'the cunning of a fox' under pressure. Anchor quick-footed 5 intellect with written decision memos and Bridge 4 checklists."
+    },
+    {
+      id: "special_letters",
+      label: "Cornerstone / Capstone / 1st Vowel",
+      category: "Name Cadence",
+      group: "immutable",
+      birthVal: "R / T(R) / O",
+      birthMeta: "9 / 2(9) / 6",
+      dailyVal: "R / T(R) / O",
+      dailyMeta: "Unchanged Cadence",
+      shifted: false,
+      tagType: "accent",
+      status: "Unchanged",
+      summary: "Driven starter (R), rapid closer (T) backed by R, principled core (O)",
+      meaning: "Cornerstone (R) maps how he starts ventures; Capstone (T in ROBERT, reinforced by R in BECKER) maps follow-through; First Vowel (O) reveals his private moral filter.",
+      calc: "Cornerstone = R (9) · Capstone = T (2), full-name closer R (9) · First Vowel = O (6).",
+      analysis: "Starts with high horsepower and kindness (R), moves rapidly into exciting launches (T) requiring conscious loose-end wrap-up, finishes relentlessly once reputation (BECKER's R) is attached, and filters choices through principled ethical boundaries (O)."
+    },
+    {
+      id: "hidden_passions",
+      label: "Hidden Passion(s)",
+      category: "Intensity Profile",
+      group: "shifts",
+      birthVal: "2 (4×) & 5 (4×)",
+      birthMeta: "Secondary: 9 (3×)",
+      dailyVal: "2 (4×)",
+      dailyMeta: "Sole Primary (5 & 9 at 3×)",
+      shifted: true,
+      tagType: "emerald",
+      status: "Refined Focus",
+      summary: "Refines focus toward diplomacy and high-trust alliances",
+      meaning: "Most frequent digits in the name, revealing intense recurring strengths and motivating drives.",
+      calc: "Birth (16 letters): 2 appears 4× (B,T,B,K) & 5 appears 4× (E,E,E,E).\nDaily (13 letters): Drops E(5), leaving 2 (4×) as sole Hidden Passion with 5 (3×) and 9 (3×) balanced behind it.",
+      analysis: "Calms over-stimulated 5 restlessness ahead of 2028 PY 14/5 and places diplomatic intuition, reading rooms accurately, and forging high-trust alliances (2) front and center."
+    },
+    {
+      id: "karmic_lessons",
+      label: "Karmic Lessons",
+      category: "Intensity Profile",
+      group: "shifts",
+      birthVal: "7, 8",
+      birthMeta: "2 Missing Digits",
+      dailyVal: "1, 7, 8",
+      dailyMeta: "Adds 1 (Drops sole A)",
+      shifted: true,
+      tagType: "rose",
+      status: "Watch-Out Shift",
+      summary: "Drops sole 1 (A); consciously anchor solo initiative",
+      meaning: "Digits absent (0 count) from the name, signaling developmental vacuums that invite deliberate skill-building.",
+      calc: "Birth misses 7 & 8. Removing DALE drops A(1), adding 1 alongside 7 & 8.",
+      analysis: "Birthday 17/8 and Kua 8 substantially cushion Karmic Lesson 8; Karmic Lesson 7 encourages deep quiet research over skimming. Under ROBERT D BECKER, protect the first 90 minutes daily for solo pioneering priorities (backed by natal Lo Shu double-11) so diplomacy doesn't eclipse lead authorship."
+    },
+    {
+      id: "subconscious_self",
+      label: "Subconscious Self",
+      category: "Intensity Profile",
+      group: "shifts",
+      birthVal: "7",
+      birthMeta: "9 − 2 Lessons",
+      dailyVal: "6",
+      dailyMeta: "9 − 3 Lessons (7 → 6)",
+      shifted: true,
+      tagType: "emerald",
+      status: "Warmed Reflex",
+      summary: "Shifts crisis reflex from detached analysis to protective care",
+      meaning: "Calculated as 9 minus the number of Karmic Lessons; measures instinctual composure and crisis reflex.",
+      calc: "Birth: 9 − 2 = 7 (Cool analytical detachment).\nDaily: 9 − 3 = 6 (Calm protective stewardship).",
+      analysis: "Warms Robert's active emergency posture from private analytical withdrawal (7) to rallying calmly around stakeholders and stabilizing the room (6)."
+    },
+    {
+      id: "bridge_lp_exp",
+      label: "Life Path ↔ Expression Bridge",
+      category: "Bridge Numbers",
+      group: "preserved",
+      birthVal: "4",
+      birthMeta: "|9 − 5| = 4",
+      dailyVal: "4",
+      dailyMeta: "|9 − 5| = 4 (Unchanged)",
+      shifted: false,
+      tagType: "accent",
+      status: "Preserved",
+      summary: "Structure, repeatable systems, and routines close the gap",
+      meaning: "Absolute difference between Life Path and Expression—pinpointing the behavioral habit uniting who he is with what he builds.",
+      calc: "|Expression (9) − Life Path (5)| = 4.",
+      analysis: "Written systems, consistent routines, methodical checklists, and finishing foundational work completely convert agile 5 energy into enduring 9 humanitarian impact—directly echoed by 2027 Personal Year 4."
+    },
+    {
+      id: "bridge_su_per",
+      label: "Soul Urge ↔ Personality Bridge",
+      category: "Bridge Numbers",
+      group: "shifts",
+      birthVal: "0",
+      birthMeta: "|9 − 9| = 0",
+      dailyVal: "3",
+      dailyMeta: "|6 − 3| = 3 (0 → 3)",
+      shifted: true,
+      tagType: "emerald",
+      status: "Activated Lever",
+      summary: "Opens creative communication and visibility as unifying bridge",
+      meaning: "Absolute difference between inner Soul Urge and outer Personality root—showing how to align private desire with public presence.",
+      calc: "Birth: |9 − 9| = 0.\nDaily: |Personality root (6) − Soul Urge (3)| = 3.",
+      analysis: "Per Hans Decoz, Bridge 3 advises loosening up, taking oneself less seriously, communicating visibly, and harnessing creative expression so the world feels the full warmth behind his 33/6 presence."
+    },
+    {
+      id: "active_cycles",
+      label: "Active Cycles (Ages 61–64)",
+      category: "Timing Architecture",
+      group: "immutable",
+      birthVal: "Harv 21/3 · Pin 6",
+      birthMeta: "Chal 0 · Ess 17/8→16/7→12/3",
+      dailyVal: "Harv 21/3 · Pin 6",
+      dailyMeta: "PY 4 (2027) → 5 → 6",
+      shifted: false,
+      tagType: "gold",
+      status: "2027–2029 Window",
+      summary: "Creative legacy, discerning stewardship, sovereign choice",
+      meaning: "Macro timing architecture spanning Life Period Cycles, Pinnacles, Challenges, Transits/Essence, and Personal Years.",
+      calc: "Harvest Cycle (Year 1965): 21/3 (Age 59+, 2024+).\nFourth Pinnacle: 3+3 = 6 (Age 50+, 2015+); Fourth Challenge: |3−3| = 0.\nPersonal Years: 2027 = 13/4, 2028 = 14/5, 2029 = 15/6.",
+      analysis: "Remarkable synchronization: operating as ROBERT D BECKER tunes his Daily Soul Urge (12/3 / 21/3) directly to his Harvest Cycle (21/3) and his Daily Personality (33/6) to his active Fourth Pinnacle (6)."
+    },
+    {
+      id: "lo_shu",
+      label: "Lo Shu Grid Highlights",
+      category: "Chinese Numerology",
+      group: "immutable",
+      birthVal: "11, 3, 5, 6, 7, 9",
+      birthMeta: "Missing: 2, 4, 8 · 0 Empty Arrows",
+      dailyVal: "Central Cross",
+      dailyMeta: "3-5-7 Emotional & 9-5-1 Will",
+      shifted: false,
+      tagType: "accent",
+      status: "Immutable Grid",
+      summary: "Complete Emotional (3-5-7) & Will (9-5-1) Arrows; 0 empty arrows",
+      meaning: "Classical 3×3 Chinese Lo Shu grid plotting 17/03/1965 across Five Elements and eight Planes of Expression.",
+      calc: "Base Birth Digits: 1, 7, 3, 1, 9, 6, 5 (Double 11; Missing 2 Earth, 4 Wood, 8 Earth).\nOverlay (+LP 5, +Kua 8) fills 8, completing Practical Plane (8-1-6).",
+      analysis: "Forms a rare Central Cross intersecting at 5—uniting relational empathy (3-5-7) with sustained willpower (9-5-1) and zero empty Arrows of Weakness. Double-11 confers poised communication and counters Daily Karmic Lesson 1."
+    },
+    {
+      id: "kua",
+      label: "Eight Mansions Kua Group",
+      category: "Classical Feng Shui",
+      group: "immutable",
+      birthVal: "Kua 8 · Gen ☶",
+      birthMeta: "West Group · Earth",
+      dailyVal: "Kua 8 · Gen ☶",
+      dailyMeta: "SW · NW · W · NE Auspicious",
+      shifted: false,
+      tagType: "gold",
+      status: "West Group",
+      summary: "Gen Mountain (Earth): Sheng Qi SW, Tian Yi NW, Yan Nian W, Fu Wei NE",
+      meaning: "Classical Ba Zhai personal energy group verified against 1965 Li Chun (Feb 4, 1965 00:46 UTC).",
+      calc: "1965 Male Formula: 6+5 = 11 → 2; 10 − 2 = 8 (Check: 1+9+6+5 = 21 → 3; 11 − 3 = 8) → Kua 8 (Gen Mountain).",
+      analysis: "Gen Mountain anchors his kinetic 14/5 versatility in stillness, knowledge, and durable accumulation. Two missing Lo Shu Earth squares (2 SW & 8 NE) sit directly inside his Auspicious Sheng Qi (SW) and Fu Wei (NE) sectors."
+    }
+  ];
+
+  const KPI_IDS = ["life_path", "expression", "soul_urge", "personality", "chaldean", "kua"];
+
+  const NAME_SEGMENTS = [
+    {
+      name: "First Name: ROBERT (Shared)",
+      badge: "Master Triad: 11 V · 22 C · 33 All",
+      badgeClass: "purple",
+      letters: [
+        { ch: "R", val: 9, type: "consonant", kept: true },
+        { ch: "O", val: 6, type: "vowel", kept: true },
+        { ch: "B", val: 2, type: "consonant", kept: true },
+        { ch: "E", val: 5, type: "vowel", kept: true },
+        { ch: "R", val: 9, type: "consonant", kept: true },
+        { ch: "T", val: 2, type: "consonant", kept: true }
+      ],
+      sums: "Vowels: 6+5 = 11 (Master 11) · Consonants: 9+2+9+2 = 22 (Master 22) · All: 33 (Master 33) · Chaldean: 22"
+    },
+    {
+      name: "Middle Name: DALE → D (Delta Segment)",
+      badge: "Drops A(1), L(3), E(5) = −9 · Clears 13/4",
+      badgeClass: "emerald",
+      letters: [
+        { ch: "D", val: 4, type: "consonant", kept: true },
+        { ch: "A", val: 1, type: "vowel", kept: false },
+        { ch: "L", val: 3, type: "consonant", kept: false },
+        { ch: "E", val: 5, type: "vowel", kept: false }
+      ],
+      sums: "Birth (DALE): Vowels 6 · Consonants 7 · All 13/4 (Karmic Debt) · Chaldean 13  ||  Daily (D): Vowels 0 · Consonants 4 · All 4 · Chaldean 4"
+    },
+    {
+      name: "Last Name: BECKER (Shared)",
+      badge: "Consonants 16/7 · Chaldean 19 ('Prince of Heaven')",
+      badgeClass: "gold",
+      letters: [
+        { ch: "B", val: 2, type: "consonant", kept: true },
+        { ch: "E", val: 5, type: "vowel", kept: true },
+        { ch: "C", val: 3, type: "consonant", kept: true },
+        { ch: "K", val: 2, type: "consonant", kept: true },
+        { ch: "E", val: 5, type: "vowel", kept: true },
+        { ch: "R", val: 9, type: "consonant", kept: true }
+      ],
+      sums: "Vowels: 5+5 = 10→1 · Consonants: 2+3+2+9 = 16→7 (Karmic 16/7) · All: 26→8 · Chaldean: 19/1"
+    }
+  ];
+
+  const PYTH_TABLE = [
+    ["1", "A J S"], ["2", "B K T"], ["3", "C L U"],
+    ["4", "D M V"], ["5", "E N W"], ["6", "F O X"],
+    ["7", "G P Y"], ["8", "H Q Z"], ["9", "I R"]
+  ];
+
+  // === STATE ===
+  let activeMode = "daily";   // 'daily' | 'birth' | 'delta'
+  let activeTab = "all";      // 'all' | 'shifts' | 'immutable' | 'audit'
+  let selectedId = "soul_urge";
+
+  const kpiStrip = document.getElementById("kpiStrip");
+  const leftPanelBody = document.getElementById("leftPanelBody");
+  const leftPanelTitle = document.getElementById("leftPanelTitle");
+  const triadTitle = document.getElementById("triadTitle");
+  const triadBadge = document.getElementById("triadBadge");
+  const triadSvgWrap = document.getElementById("triadSvgWrap");
+  const inspHeader = document.getElementById("inspHeader");
+  const inspCategory = document.getElementById("inspCategory");
+  const inspBody = document.getElementById("inspBody");
+
+  function renderKPIs() {
+    kpiStrip.innerHTML = KPI_IDS.map(id => {
+      const m = METRICS.find(x => x.id === id);
+      const isDaily = activeMode !== "birth";
+      const val = activeMode === "delta"
+        ? (m.shifted ? `${m.birthVal} → ${m.dailyVal}` : m.dailyVal)
+        : (isDaily ? m.dailyVal : m.birthVal);
+      const sub = isDaily ? m.dailyMeta : m.birthMeta;
+      const badgeHtml = (m.shifted && activeMode !== "birth")
+        ? `<span class="delta-tag ${m.tagType === 'purple' ? 'purple' : m.tagType === 'gold' ? 'gold' : ''}">${m.id === 'personality' ? 'MASTER' : m.id === 'chaldean' ? 'SCEPTRE' : 'SHIFT'}</span>`
+        : "";
+      return `
+        <div class="kpi-card ${m.shifted && activeMode !== 'birth' ? 'shifted' : ''} ${selectedId === m.id ? 'selected' : ''}" data-id="${m.id}">
+          <div class="kpi-label"><span>${m.label.split(" /")[0]}</span>${badgeHtml}</div>
+          <div class="kpi-value">${val}</div>
+          <div class="kpi-sub" title="${sub}">${sub}</div>
+        </div>
+      `;
+    }).join("");
+
+    kpiStrip.querySelectorAll(".kpi-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedId = card.dataset.id;
+        renderAll();
+      });
+    });
+  }
+
+  function renderLeftPanel() {
+    if (activeTab === "audit") {
+      leftPanelTitle.textContent = "Pythagorean & Chaldean Letter-by-Letter Math Audit";
+      const pythHtml = PYTH_TABLE.map(([n, l]) => `
+        <div class="pyth-cell"><span class="pyth-num">${n}</span><span class="pyth-letters">${l}</span></div>
+      `).join("");
+
+      const segsHtml = NAME_SEGMENTS.map(seg => {
+        const tiles = seg.letters.map(lt => {
+          const dropped = activeMode === "daily" && !lt.kept;
+          return `
+            <div class="ltile ${lt.type} ${dropped ? 'dropped' : ''}" title="${lt.ch} = ${lt.val} (${lt.type})">
+              <span class="ch">${lt.ch}</span>
+              <span class="val">${lt.val}${lt.type === 'vowel' ? 'V' : 'C'}</span>
+            </div>
+          `;
+        }).join("");
+        return `
+          <div class="seg-card">
+            <div class="seg-top">
+              <span class="seg-label">${seg.name}</span>
+              <span class="delta-tag ${seg.badgeClass}">${seg.badge}</span>
+            </div>
+            <div class="letter-row">${tiles}</div>
+            <div class="seg-sums">${seg.sums}</div>
+          </div>
+        `;
+      }).join("");
+
+      leftPanelBody.innerHTML = `
+        <div class="audit-wrap">
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-subtle);margin-bottom:4px;">Pythagorean Mapping Table (Gold = Vowel · Blue = Consonant${activeMode === 'daily' ? ' · Dashed = Dropped in Daily Name' : ''})</div>
+            <div class="pyth-ref">${pythHtml}</div>
+          </div>
+          ${segsHtml}
+          <div class="calc-box">
+            <strong>Full Totals Check:</strong><br/>
+            • Birth (ROBERT DALE BECKER · 16 letters): Expr 45/9 (Str 72/9) · Soul 18/9 (Str 27/9) · Pers 36/9 (Str 45/9) · Chaldean 54/9<br/>
+            • Daily (ROBERT D BECKER · 13 letters): Expr 45/9 (Str 63/9) · Soul 12/3 (Str 21/3) · Pers <strong>Master 33/6</strong> (Str 42/6) · Chaldean <strong>45/9</strong>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    leftPanelTitle.textContent = activeMode === "delta"
+      ? "Master Comparison Matrix (Birth vs. Daily)"
+      : activeMode === "daily"
+        ? "Active Daily Architecture (ROBERT D BECKER)"
+        : "Full Birth Architecture (ROBERT DALE BECKER)";
+
+    const filtered = METRICS.filter(m => {
+      if (activeTab === "shifts") return m.shifted;
+      if (activeTab === "immutable") return m.group === "immutable";
+      return true;
+    });
+
+    const showBoth = activeMode === "delta";
+    const rowsHtml = filtered.map(m => {
+      const chipClass = m.shifted && activeMode !== "birth"
+        ? (m.tagType === "purple" ? "master" : m.tagType === "gold" ? "karmic" : "highlight")
+        : (m.tagType === "karmic" ? "karmic" : "");
+
+      const statusClass = m.shifted ? "status-shift" : (m.group === "preserved" ? "status-preserved" : "status-immutable");
+
+      if (showBoth) {
+        return `
+          <tr class="${selectedId === m.id ? 'selected' : ''}" data-id="${m.id}">
+            <td><span class="metric-name">${m.label}</span><span class="metric-cat">${m.category}</span></td>
+            <td><span class="num-chip">${m.birthVal}</span></td>
+            <td><span class="num-chip ${chipClass}">${m.dailyVal}</span></td>
+            <td><span class="status-pill ${statusClass}">${m.status}</span></td>
+          </tr>
+        `;
+      }
+
+      const activeVal = activeMode === "daily" ? m.dailyVal : m.birthVal;
+      const activeMeta = activeMode === "daily" ? m.dailyMeta : m.birthMeta;
+      return `
+        <tr class="${selectedId === m.id ? 'selected' : ''}" data-id="${m.id}">
+          <td><span class="metric-name">${m.label}</span><span class="metric-cat">${m.category}</span></td>
+          <td><span class="num-chip ${chipClass}">${activeVal}</span><div class="metric-cat" style="margin-top:2px;">${activeMeta}</div></td>
+          <td style="color:var(--text-muted);font-size:11.5px;">${m.summary}</td>
+        </tr>
+      `;
+    }).join("");
+
+    leftPanelBody.innerHTML = `
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            ${showBoth
+              ? `<th>Birth Name</th><th>Daily Name</th><th>Shift</th>`
+              : `<th>Value &amp; Compound</th><th>Strategic Signal</th>`
+            }
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+
+    leftPanelBody.querySelectorAll("tbody tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        selectedId = tr.dataset.id;
+        renderAll();
+      });
+    });
+  }
+
+  function renderTriad() {
+    const isBirth = activeMode === "birth";
+    const cs = getComputedStyle(document.documentElement);
+    const cText = cs.getPropertyValue("--text").trim();
+    const cMuted = cs.getPropertyValue("--text-muted").trim();
+    const cBorder = cs.getPropertyValue("--border-strong").trim();
+    const cSurface2 = cs.getPropertyValue("--surface-2").trim();
+    const cAccent = cs.getPropertyValue("--accent").trim();
+    const cGold = cs.getPropertyValue("--gold").trim();
+    const cEmerald = cs.getPropertyValue("--emerald").trim();
+    const cPurple = cs.getPropertyValue("--purple").trim();
+
+    if (isBirth) {
+      triadTitle.textContent = "Birth Name Stack (Triple-9 Idealism)";
+      triadBadge.textContent = "ROBERT DALE BECKER";
+      triadBadge.className = "delta-tag gold";
+    } else if (activeMode === "delta") {
+      triadTitle.textContent = "Signature Shift: 9–9–9 → 3–6–9 Triad";
+      triadBadge.textContent = "DALE → D UPGRADE";
+      triadBadge.className = "delta-tag";
+    } else {
+      triadTitle.textContent = "Unlocked Harmonic Triad (3–6–9)";
+      triadBadge.textContent = "ROBERT D BECKER";
+      triadBadge.className = "delta-tag";
+    }
+
+    const topNode = { id: "expression", label: "Expression", val: "45/9", sub: isBirth ? "Str 72/9" : "Str 63/9 · Sceptre", color: cAccent };
+    const leftNode = isBirth
+      ? { id: "soul_urge", label: "Soul Urge", val: "18/9", sub: "Str 27/9", color: cGold }
+      : { id: "soul_urge", label: "Soul Urge", val: "12/3", sub: "21/3 · Harvest Sync", color: cEmerald };
+    const rightNode = isBirth
+      ? { id: "personality", label: "Personality", val: "36/9", sub: "Str 45/9", color: cGold }
+      : { id: "personality", label: "Personality", val: "33/6", sub: "Master Teacher Aura", color: cPurple };
+
+    const centerSub = isBirth ? "LP 14/5 · Mat 14/5" : "LP 14/5 · Kua 8 ☶";
+    const bridgeLabel = isBirth ? "Bridge 0 (|9−9|)" : "Bridge 3 (Voice Lever)";
+
+    triadSvgWrap.innerHTML = `
+      <svg viewBox="0 0 360 152" width="100%" height="100%" role="img" aria-label="Harmonic Triad Diagram">
+        <!-- Connecting Triad Lines -->
+        <line x1="180" y1="30" x2="74" y2="118" stroke="${cBorder}" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="180" y1="30" x2="286" y2="118" stroke="${cBorder}" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="74" y1="118" x2="286" y2="118" stroke="${isBirth ? cBorder : cEmerald}" stroke-width="2"/>
+
+        <!-- Center Core Anchor -->
+        <rect x="128" y="69" width="104" height="30" rx="8" fill="${cSurface2}" stroke="${cGold}" stroke-width="1.2"/>
+        <text x="180" y="82" text-anchor="middle" fill="${cGold}" font-size="9.5" font-weight="700" font-family="sans-serif">CORE AXIS</text>
+        <text x="180" y="94" text-anchor="middle" fill="${cText}" font-size="9.5" font-weight="700" font-family="monospace">${centerSub}</text>
+
+        <!-- Bottom Bridge Label -->
+        <rect x="124" y="128" width="112" height="18" rx="9" fill="${cSurface2}" stroke="${isBirth ? cBorder : cEmerald}" stroke-width="1"/>
+        <text x="180" y="140" text-anchor="middle" fill="${isBirth ? cMuted : cEmerald}" font-size="9.5" font-weight="700" font-family="sans-serif">${bridgeLabel}</text>
+
+        <!-- Top Node: Expression -->
+        <g style="cursor:pointer" data-node="${topNode.id}">
+          <rect x="115" y="4" width="130" height="44" rx="10" fill="${cSurface2}" stroke="${selectedId === topNode.id ? topNode.color : cBorder}" stroke-width="${selectedId === topNode.id ? 2.4 : 1.5}"/>
+          <text x="180" y="17" text-anchor="middle" fill="${cMuted}" font-size="9" font-weight="700">${topNode.label.toUpperCase()}</text>
+          <text x="180" y="32" text-anchor="middle" fill="${topNode.color}" font-size="14" font-weight="800" font-family="monospace">${topNode.val}</text>
+          <text x="180" y="43" text-anchor="middle" fill="${cMuted}" font-size="8.5">${topNode.sub}</text>
+        </g>
+
+        <!-- Left Node: Soul Urge -->
+        <g style="cursor:pointer" data-node="${leftNode.id}">
+          <rect x="8" y="96" width="114" height="46" rx="10" fill="${cSurface2}" stroke="${selectedId === leftNode.id ? leftNode.color : cBorder}" stroke-width="${selectedId === leftNode.id ? 2.4 : 1.5}"/>
+          <text x="65" y="109" text-anchor="middle" fill="${cMuted}" font-size="9" font-weight="700">${leftNode.label.toUpperCase()}</text>
+          <text x="65" y="124" text-anchor="middle" fill="${leftNode.color}" font-size="14" font-weight="800" font-family="monospace">${leftNode.val}</text>
+          <text x="65" y="136" text-anchor="middle" fill="${cMuted}" font-size="8.5">${leftNode.sub}</text>
+        </g>
+
+        <!-- Right Node: Personality -->
+        <g style="cursor:pointer" data-node="${rightNode.id}">
+          <rect x="238" y="96" width="114" height="46" rx="10" fill="${cSurface2}" stroke="${selectedId === rightNode.id ? rightNode.color : cBorder}" stroke-width="${selectedId === rightNode.id ? 2.4 : 1.5}"/>
+          <text x="295" y="109" text-anchor="middle" fill="${cMuted}" font-size="9" font-weight="700">${rightNode.label.toUpperCase()}</text>
+          <text x="295" y="124" text-anchor="middle" fill="${rightNode.color}" font-size="14" font-weight="800" font-family="monospace">${rightNode.val}</text>
+          <text x="295" y="136" text-anchor="middle" fill="${cMuted}" font-size="8.5">${rightNode.sub}</text>
+        </g>
+      </svg>
+    `;
+
+    triadSvgWrap.querySelectorAll("[data-node]").forEach(g => {
+      g.addEventListener("click", () => {
+        selectedId = g.getAttribute("data-node");
+        renderAll();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const m = METRICS.find(x => x.id === selectedId) || METRICS[0];
+    inspHeader.textContent = m.label;
+    inspCategory.textContent = m.status;
+    inspCategory.className = "status-pill " + (m.shifted ? "status-shift" : m.group === "preserved" ? "status-preserved" : "status-immutable");
+
+    inspBody.innerHTML = `
+      <div class="insp-badges">
+        <span class="num-chip">Birth: ${m.birthVal}</span>
+        <span class="num-chip ${m.shifted ? (m.tagType === 'purple' ? 'master' : m.tagType === 'gold' ? 'karmic' : 'highlight') : ''}">Daily: ${m.dailyVal}</span>
+      </div>
+      <div class="insp-section">
+        <h4>What It Means</h4>
+        <p>${m.meaning}</p>
+      </div>
+      <div class="insp-section">
+        <h4>Exact Arithmetic</h4>
+        <div class="calc-box">${m.calc.replace(/\n/g, "<br/>")}</div>
+      </div>
+      <div class="insp-section">
+        <h4>Personalized Strategic Analysis</h4>
+        <p>${m.analysis}</p>
+      </div>
+      <div class="thesis-callout">
+        <strong>Executive Thesis:</strong> Unites double <strong>14/5</strong> agility (Life Path &amp; Maturity) with <strong>Kua 8 Gen Mountain</strong> stillness and <strong>17/8</strong> executive command—bridged by <strong>Bridge 4</strong> structure across his <strong>2027–2029 (PY 4→5→6)</strong> reinvention runway.
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderLeftPanel();
+    renderTriad();
+    renderInspector();
+  }
+
+  // Event listeners for mode buttons & tabs
+  document.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeMode = btn.dataset.mode;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      renderAll();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Eight Mansions (Ba Zhai) Kua 8 Compass &amp; 2027 Spatial Optimizer — Robert D Becker</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-hover: #e4eaf5;
+    --border: #d8dfe9;
+    --border-strong: #bec8d8;
+    --text: #121826;
+    --text-muted: #526076;
+    --text-subtle: #6e7d94;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --accent-border: rgba(29, 78, 216, 0.34);
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.34);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.12);
+    --emerald-border: rgba(4, 120, 87, 0.36);
+    --purple: #6d28d9;
+    --purple-soft: rgba(109, 40, 217, 0.11);
+    --purple-border: rgba(109, 40, 217, 0.32);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.11);
+    --rose-border: rgba(190, 18, 60, 0.32);
+    --good-fill: rgba(4, 120, 87, 0.16);
+    --good-fill-hi: rgba(4, 120, 87, 0.34);
+    --bad-fill: rgba(148, 163, 184, 0.16);
+    --bad-fill-hi: rgba(190, 18, 60, 0.24);
+    --jue-fill: rgba(190, 18, 60, 0.16);
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121929;
+    --surface-2: #182236;
+    --surface-hover: #1f2d47;
+    --border: #25334d;
+    --border-strong: #344769;
+    --text: #edf2fb;
+    --text-muted: #9eb0cb;
+    --text-subtle: #788ba8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.15);
+    --accent-border: rgba(96, 165, 250, 0.40);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --gold-border: rgba(245, 158, 11, 0.38);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.14);
+    --emerald-border: rgba(52, 211, 153, 0.38);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+    --purple-border: rgba(167, 139, 250, 0.38);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.15);
+    --rose-border: rgba(251, 113, 133, 0.38);
+    --good-fill: rgba(52, 211, 153, 0.16);
+    --good-fill-hi: rgba(52, 211, 153, 0.34);
+    --bad-fill: rgba(100, 116, 139, 0.16);
+    --bad-fill-hi: rgba(251, 113, 133, 0.25);
+    --jue-fill: rgba(251, 113, 133, 0.18);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.34);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .pill-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .toggle-pill:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .toggle-pill.active-gold {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold-border);
+  }
+
+  .toggle-pill.active-purple {
+    background: var(--purple-soft);
+    color: var(--purple);
+    border-color: var(--purple-border);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .theme-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Room-Purpose Recommender Bar */
+  .purpose-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .purpose-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+
+  .purpose-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .purpose-btn:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  .purpose-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  html[data-theme="dark"] .purpose-btn.active {
+    color: #071120;
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1.15fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    scrollbar-width: thin;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .chip-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip-btn:hover { color: var(--text); background: var(--surface-hover); }
+  .chip-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+  /* Compass Stage */
+  .compass-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    gap: 6px;
+  }
+
+  .compass-svg-wrap {
+    width: 100%;
+    max-width: 390px;
+    flex: 1;
+    min-height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .compass-legend {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+    display: inline-block;
+  }
+
+  /* Right Stack */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .matrix-panel {
+    flex: 0.96;
+    min-height: 0;
+  }
+
+  .insp-panel {
+    flex: 1.04;
+    min-height: 0;
+  }
+
+  table.dir-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  table.dir-table th {
+    text-align: left;
+    font-size: 9.8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: -8px;
+    background: var(--surface);
+    z-index: 2;
+  }
+
+  table.dir-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.dir-table tbody tr {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  table.dir-table tbody tr:hover { background: var(--surface-hover); }
+  table.dir-table tbody tr.selected { background: var(--accent-soft); }
+  table.dir-table tbody tr.dimmed { opacity: 0.38; }
+
+  .mono { font-family: var(--font-mono); }
+
+  /* Inspector Boxes */
+  .insp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .insp-block {
+    margin-bottom: 7px;
+  }
+
+  .insp-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-bottom: 2px;
+  }
+
+  .insp-block p {
+    font-size: 11.8px;
+    line-height: 1.44;
+    color: var(--text);
+  }
+
+  .box-emerald {
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald-border);
+    border-left: 3px solid var(--emerald);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .box-gold {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .box-purple {
+    background: var(--purple-soft);
+    border: 1px solid var(--purple-border);
+    border-left: 3px solid var(--purple);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .box-rose {
+    background: var(--rose-soft);
+    border: 1px solid var(--rose-border);
+    border-left: 3px solid var(--rose);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .calc-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 860px) {
+    .app-shell { height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 1fr; }
+    .panel-body { max-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="title">Eight Mansions (Ba Zhai) Kua 8 Compass &amp; 2027 Optimizer</span>
+        <span class="pill pill-emerald">Male Kua 8 · Gen ☶ Mountain</span>
+        <span class="pill pill-gold">West Group · Earth</span>
+      </div>
+      <div class="subtitle">Verified Post-Li Chun (Feb 4, 1965 00:46 UTC · Yi Si) · Compass Standard North-Up (0°) · Click any 45° sector to audit</div>
+    </div>
+    <div class="controls">
+      <button type="button" class="toggle-pill active-gold" id="toggle2027">✓ 2027 Annual Cues</button>
+      <button type="button" class="toggle-pill active-purple" id="toggleLoShu">✓ Lo Shu Synergy</button>
+      <button type="button" class="theme-btn" id="themeToggle">
+        <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Room-Purpose Recommender Bar -->
+  <nav class="purpose-bar" id="purposeBar" aria-label="Room Purpose Recommender">
+    <span class="purpose-label">Space Optimizer:</span>
+    <button type="button" class="purpose-btn active" data-purpose="all">All 8 Sectors</button>
+    <button type="button" class="purpose-btn" data-purpose="desk">Executive Desk (SW)</button>
+    <button type="button" class="purpose-btn" data-purpose="bed">Bed Headboard (NW / W)</button>
+    <button type="button" class="purpose-btn" data-purpose="study">Study &amp; 16/7 Audits (NE)</button>
+    <button type="button" class="purpose-btn" data-purpose="meetings">Negotiations &amp; Dining (W)</button>
+    <button type="button" class="purpose-btn" data-purpose="cures">Inauspicious &amp; Cures (SE, N, E, S)</button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Interactive 360° SVG Compass -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">360° Ba Zhai Orientation Map</span>
+        <span class="pill pill-accent" id="purposeBadge">West Group: SW · NW · W · NE</span>
+      </div>
+      <div class="panel-body">
+        <div class="compass-stage">
+          <div class="compass-svg-wrap" id="compassWrap"></div>
+          <div class="compass-legend">
+            <span class="leg-item"><span class="swatch" style="background:var(--emerald)"></span>Auspicious (West Group)</span>
+            <span class="leg-item"><span class="swatch" style="background:var(--rose)"></span>Jue Ming / Caution</span>
+            <span class="leg-item"><span class="swatch" style="background:var(--gold)"></span>2027 Annual Cue / Tai Sui</span>
+            <span class="leg-item"><span class="swatch" style="background:var(--purple)"></span>Lo Shu Palace Link</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: 8-Sector Matrix / Kua Math + Inspector -->
+    <aside class="right-stack">
+      <section class="panel matrix-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="rightTopTitle">8 Compass Directions (Rank 1–8)</span>
+          <div class="chip-row" id="rightTopTabs">
+            <button type="button" class="chip-btn active" data-rtab="matrix">8 Sectors</button>
+            <button type="button" class="chip-btn" data-rtab="kua">Kua 8 &amp; Li Chun Math</button>
+          </div>
+        </div>
+        <div class="panel-body" id="rightTopBody"></div>
+      </section>
+
+      <section class="panel insp-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="inspTitle">Sector Briefing</span>
+          <span class="pill pill-emerald" id="inspBadge">Rank #1</span>
+        </div>
+        <div class="panel-body" id="inspBody"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function() {
+  // === THEME ENGINE ===
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function getInitialTheme() {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "light" || q === "dark") return q;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function applyTheme(t) {
+    htmlEl.setAttribute("data-theme", t);
+    themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+  themeToggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    renderCompass();
+  });
+
+  // === VERBATIM EIGHT MANSIONS DATA (MALE KUA 8 · GEN MOUNTAIN) ===
+  const SECTORS = [
+    {
+      id: "SW",
+      rank: 1,
+      star: "Sheng Qi",
+      english: "Life Generating",
+      category: "Auspicious",
+      tier: "West Group #1",
+      dir: "Southwest",
+      startDeg: 202.5,
+      endDeg: 247.5,
+      midDeg: 225,
+      degText: "202.5° – 247.5°",
+      starEl: "Wood",
+      palaceEl: "Earth",
+      meaning: "Peak wealth, career momentum, vitality, visibility.",
+      application: "Primary Executive Desk Facing, Pivot Command Hub, and Sales Calls. Ideal main entrance sector.",
+      annual2027Short: "6 White · Angle 218°+",
+      annual2027Badge: "6W / TS",
+      annual2027Detail: "SW holds the auspicious 6 White mentors/planning star in 2027; angle slightly toward 218°–247.5° to avoid facing the narrow SW1 Tai Sui arc at 202.5°–217.5°.",
+      loShuTag: "LS 2★",
+      loShuSynergy: "Double-Win Earth Activation: Missing Lo Shu 2 (Southwest · Earth) sits directly inside your #1 Sheng Qi palace! Ground desk with natural stone, ceramic mug, warm sand/ochre mat, and paired lamps.",
+      cure: null
+    },
+    {
+      id: "NW",
+      rank: 2,
+      star: "Tian Yi",
+      english: "Heavenly Doctor",
+      category: "Auspicious",
+      tier: "West Group #2",
+      dir: "Northwest",
+      startDeg: 292.5,
+      endDeg: 337.5,
+      midDeg: 315,
+      degText: "292.5° – 337.5°",
+      starEl: "Earth",
+      palaceEl: "Metal",
+      meaning: "Health, physical recovery, noble helpers, grounded rest.",
+      application: "Primary Bed Headboard Direction (crown pointing NW) and restorative dining/health anchor.",
+      annual2027Short: "1 White Recovery Vault",
+      annual2027Badge: "1W ★",
+      annual2027Detail: "2027 Double Synergy: NW receives the auspicious 1 White annual star in 2027, making it favorable in both Ba Zhai and Flying Stars—an ideal Recovery Vault protecting physical vitality across PY 4.",
+      loShuTag: "LS 6",
+      loShuSynergy: "Reinforces present Lo Shu 6 (Northwest · Metal — domestic devotion, structural reliability, and mentor magnetism).",
+      cure: null
+    },
+    {
+      id: "W",
+      rank: 3,
+      star: "Yan Nian",
+      english: "Longevity",
+      category: "Auspicious",
+      tier: "West Group #3",
+      dir: "West",
+      startDeg: 247.5,
+      endDeg: 292.5,
+      midDeg: 270,
+      degText: "247.5° – 292.5°",
+      starEl: "Metal",
+      palaceEl: "Metal",
+      meaning: "Relationships, trust, harmony, durable alliances.",
+      application: "Secondary Bed Headboard (ideal for couples), Dining Table, and Stakeholder Meetings. Sit on the east side facing West for key negotiations.",
+      annual2027Short: "No Drilling (3 Killings)",
+      annual2027Badge: "3K Quiet",
+      annual2027Detail: "2027 Renovation Note: Avoid noisy wall-drilling or heavy construction in West during 2027 due to the annual Three Killings (normal seated use and meetings remain supportive).",
+      loShuTag: "LS 7",
+      loShuSynergy: "Aligns with present Lo Shu 7 (West · Metal — reflective learning resilience and analytical discernment).",
+      cure: null
+    },
+    {
+      id: "NE",
+      rank: 4,
+      star: "Fu Wei",
+      english: "Stability",
+      category: "Auspicious",
+      tier: "Gen ☶ Home",
+      dir: "Northeast",
+      startDeg: 22.5,
+      endDeg: 67.5,
+      midDeg: 45,
+      degText: "22.5° – 67.5°",
+      starEl: "Wood",
+      palaceEl: "Earth",
+      meaning: "Quiet focus, study, meditation, personal clarity (his own Gen trigram).",
+      application: "Deep-Work Writing Desk, Study Chair, and Strategy Corner. Face NE for writing, financial reviews, and quiet 16/7 Essence audits.",
+      annual2027Short: "No Drilling (Year Breaker)",
+      annual2027Badge: "YB Quiet",
+      annual2027Detail: "2027 Renovation Note: Keep NE physically undisturbed from heavy construction during 2027 due to the 2027 Year Breaker at Chou.",
+      loShuTag: "LS 8★",
+      loShuSynergy: "Double-Win Earth Activation: Missing Base Lo Shu 8 (Northeast · Earth — filled by Kua 8) sits directly inside your Fu Wei home palace! Maintain a spotless study shelf, raw quartz/stone paperweight, warm ceramic lamp, and monthly cash-flow ledger.",
+      cure: null
+    },
+    {
+      id: "S",
+      rank: 5,
+      star: "Huo Hai",
+      english: "Mishaps",
+      category: "Inauspicious",
+      tier: "Mildest",
+      dir: "South",
+      startDeg: 157.5,
+      endDeg: 202.5,
+      midDeg: 180,
+      degText: "157.5° – 202.5°",
+      starEl: "Earth",
+      palaceEl: "Fire",
+      meaning: "Minor setbacks, delays, fatigue, petty administrative drag.",
+      application: "Assign to pantry, storage, or transient utility space.",
+      annual2027Short: "Keep Utility / Tidy",
+      annual2027Badge: null,
+      annual2027Detail: "Keep South uncluttered as a secondary utility or pantry zone throughout 2027.",
+      loShuTag: "LS 9",
+      loShuSynergy: "Contains present Lo Shu 9 (South · Fire — broad ambition and humanitarian vision).",
+      cure: "Five Element Cure: Huo Hai is an Earth star — drain gently with Metal (white, gray, or brass accents)."
+    },
+    {
+      id: "E",
+      rank: 6,
+      star: "Liu Sha",
+      english: "Six Killings",
+      category: "Inauspicious",
+      tier: "Moderate",
+      dir: "East",
+      startDeg: 67.5,
+      endDeg: 112.5,
+      midDeg: 90,
+      degText: "67.5° – 112.5°",
+      starEl: "Water",
+      palaceEl: "Wood",
+      meaning: "Petty disputes, distractions, office politics, legal noise.",
+      application: "Reserve for low-usage zones; avoid sensitive negotiations facing East.",
+      annual2027Short: "Place 1 Green Plant",
+      annual2027Badge: null,
+      annual2027Detail: "Ideal placement for one vibrant green indoor plant in 2027 to soften Water friction peacefully.",
+      loShuTag: "LS 3 + 4Cue",
+      loShuSynergy: "Smart Lo Shu 4 Remedy: Placing one vibrant green plant in East feeds your missing Wood structure (4) safely while simultaneously draining East's Liu Sha Water star!",
+      cure: "Five Element Cure: Liu Sha is a Water star — drain peacefully with Wood (a healthy green plant or forest-green tones)."
+    },
+    {
+      id: "N",
+      rank: 7,
+      star: "Wu Gui",
+      english: "Five Ghosts",
+      category: "Inauspicious",
+      tier: "Severe",
+      dir: "North",
+      startDeg: 337.5,
+      endDeg: 382.5,
+      midDeg: 0,
+      degText: "337.5° – 22.5°",
+      starEl: "Fire",
+      palaceEl: "Water",
+      meaning: "Sudden disruptions, conflict, mistrust, heat/fire mishaps.",
+      application: "Keep bed headboard and active stoves away from North.",
+      annual2027Short: "Avoid Bed / Stove",
+      annual2027Badge: null,
+      annual2027Detail: "Maintain steady Earth grounding in North; do not anchor sleep or primary fire appliances here.",
+      loShuTag: "LS 11",
+      loShuSynergy: "Holds your repeated natal Lo Shu double-11 (North · Water — clear voice and independent authority).",
+      cure: "Five Element Cure: Wu Gui is a Fire star — drain steadily with Earth (ceramic, stone, warm beige)."
+    },
+    {
+      id: "SE",
+      rank: 8,
+      star: "Jue Ming",
+      english: "Total Loss",
+      category: "Inauspicious",
+      tier: "Most Severe",
+      dir: "Southeast",
+      startDeg: 112.5,
+      endDeg: 157.5,
+      midDeg: 135,
+      degText: "112.5° – 157.5°",
+      starEl: "Metal",
+      palaceEl: "Wood",
+      meaning: "Severe exhaustion, financial/venture drain, major setbacks.",
+      application: "Never point bed headboard, primary work desk, or wealth management toward SE. Best assigned to bathroom, laundry, or tidy storage.",
+      annual2027Short: "Keep Quiet · Drain Water",
+      annual2027Badge: "NO DESK",
+      annual2027Detail: "Keep SE serene, spotless, and low-traffic in 2027; never locate your 2027 pivot desk or financial files here.",
+      loShuTag: "LS 4! Paradox",
+      loShuSynergy: "Resolving the Southeast (4) Paradox: Missing Lo Shu 4 sits in SE, but SE is your Jue Ming sector—do NOT aggressively activate SE! Feed Wood 4 personally (solid timber desk, wooden pen, fixed weekly ledger) plus 1 green plant in East.",
+      cure: "Five Element Cure: Jue Ming is a Metal star — drain with calm Water (navy/slate-black textiles); keep all Metal shelving and wind chimes out."
+    }
+  ];
+
+  const PURPOSES = {
+    all: { ids: ["SW", "NW", "W", "NE", "S", "E", "N", "SE"], primary: "SW", label: "West Group: SW · NW · W · NE" },
+    desk: { ids: ["SW"], primary: "SW", label: "Recommended: Face SW (218°–247.5° in 2027)" },
+    bed: { ids: ["NW", "W"], primary: "NW", label: "Primary: NW (Tian Yi + 1W) · Couples: W (Yan Nian)" },
+    study: { ids: ["NE"], primary: "NE", label: "Recommended: Face NE (Fu Wei · Gen Home)" },
+    meetings: { ids: ["W"], primary: "W", label: "Recommended: Sit East Facing West (Yan Nian)" },
+    cures: { ids: ["SE", "N", "E", "S"], primary: "SE", label: "Low-Traffic Zones + Five Element Drain Cures" }
+  };
+
+  // === STATE ===
+  let selectedId = "SW";
+  let activePurpose = "all";
+  let show2027 = true;
+  let showLoShu = true;
+  let rightTab = "matrix"; // 'matrix' | 'kua'
+
+  const compassWrap = document.getElementById("compassWrap");
+  const purposeBadge = document.getElementById("purposeBadge");
+  const rightTopTitle = document.getElementById("rightTopTitle");
+  const rightTopBody = document.getElementById("rightTopBody");
+  const inspTitle = document.getElementById("inspTitle");
+  const inspBadge = document.getElementById("inspBadge");
+  const inspBody = document.getElementById("inspBody");
+  const toggle2027Btn = document.getElementById("toggle2027");
+  const toggleLoShuBtn = document.getElementById("toggleLoShu");
+
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function arcPath(cx, cy, rInner, rOuter, startDeg, endDeg) {
+    const [x1, y1] = polar(cx, cy, rOuter, startDeg);
+    const [x2, y2] = polar(cx, cy, rOuter, endDeg);
+    const [x3, y3] = polar(cx, cy, rInner, endDeg);
+    const [x4, y4] = polar(cx, cy, rInner, startDeg);
+    const large = (endDeg - startDeg) > 180 ? 1 : 0;
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${rInner} ${rInner} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
+  }
+
+  function renderCompass() {
+    const cs = getComputedStyle(document.documentElement);
+    const cText = cs.getPropertyValue("--text").trim();
+    const cMuted = cs.getPropertyValue("--text-muted").trim();
+    const cSubtle = cs.getPropertyValue("--text-subtle").trim();
+    const cBorder = cs.getPropertyValue("--border-strong").trim();
+    const cSurface2 = cs.getPropertyValue("--surface-2").trim();
+    const cAccent = cs.getPropertyValue("--accent").trim();
+    const cEmerald = cs.getPropertyValue("--emerald").trim();
+    const cGold = cs.getPropertyValue("--gold").trim();
+    const cPurple = cs.getPropertyValue("--purple").trim();
+    const cRose = cs.getPropertyValue("--rose").trim();
+    const cGoodFill = cs.getPropertyValue("--good-fill").trim();
+    const cGoodHi = cs.getPropertyValue("--good-fill-hi").trim();
+    const cBadFill = cs.getPropertyValue("--bad-fill").trim();
+    const cBadHi = cs.getPropertyValue("--bad-fill-hi").trim();
+    const cJueFill = cs.getPropertyValue("--jue-fill").trim();
+
+    const cx = 190, cy = 190;
+    const rHub = 48;
+    const rInner = 54;
+    const rOuter = 148;
+    const rRim = 166;
+    const pCfg = PURPOSES[activePurpose];
+
+    // 24-Mountain 15-degree tick marks around outer ring
+    let ticks = "";
+    for (let deg = 0; deg < 360; deg += 15) {
+      const major = deg % 45 === 0;
+      const [x1, y1] = polar(cx, cy, rOuter + 2, deg);
+      const [x2, y2] = polar(cx, cy, rOuter + (major ? 10 : 5), deg);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major ? cBorder : cSubtle}" stroke-width="${major ? 1.4 : 0.8}" opacity="${major ? 0.9 : 0.45}"/>`;
+    }
+
+    // Cardinal & Intercardinal degree labels on rim
+    const rimLabels = [
+      [0, "N 0°"], [45, "NE 45°"], [90, "E 90°"], [135, "SE 135°"],
+      [180, "S 180°"], [225, "SW 225°"], [270, "W 270°"], [315, "NW 315°"]
+    ].map(([deg, txt]) => {
+      const [x, y] = polar(cx, cy, rRim + 9, deg);
+      return `<text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" fill="${cMuted}" font-size="9.5" font-weight="800" font-family="monospace">${txt}</text>`;
+    }).join("");
+
+    // Sector Wedges
+    let wedges = "";
+    SECTORS.forEach(s => {
+      const isGood = s.category === "Auspicious";
+      const isSel = selectedId === s.id;
+      const inPurpose = pCfg.ids.includes(s.id);
+      const op = inPurpose ? 1 : 0.28;
+
+      const fill = isGood
+        ? (isSel ? cGoodHi : cGoodFill)
+        : (isSel ? cBadHi : (s.id === "SE" ? cJueFill : cBadFill));
+
+      const stroke = isSel ? cAccent : (isGood ? cEmerald : (s.id === "SE" ? cRose : cBorder));
+      const strokeW = isSel ? 2.6 : 1.1;
+
+      const pathD = arcPath(cx, cy, rInner, rOuter, s.startDeg, s.endDeg);
+      const [lx, ly] = polar(cx, cy, 108, s.midDeg);
+      const [rx, ry] = polar(cx, cy, 80, s.midDeg);
+      const [bx, by] = polar(cx, cy, 134, s.midDeg);
+
+      wedges += `
+        <g class="sector-g" data-sid="${s.id}" style="cursor:pointer;opacity:${op};transition:opacity 0.16s ease;">
+          <path d="${pathD}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
+          <text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" text-anchor="middle" fill="${isGood ? cEmerald : (s.id === 'SE' ? cRose : cText)}" font-size="10.5" font-weight="800">${s.star}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 8).toFixed(1)}" text-anchor="middle" fill="${cMuted}" font-size="8.5" font-weight="700">#${s.rank} · ${s.id}</text>
+          ${showLoShu ? `<text x="${rx.toFixed(1)}" y="${(ry + 3).toFixed(1)}" text-anchor="middle" fill="${cPurple}" font-size="8.5" font-weight="800" font-family="monospace">${s.loShuTag.split(" ")[0]} ${s.loShuTag.split(" ")[1]}</text>` : ""}
+          ${show2027 && s.annual2027Badge ? `<text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" fill="${s.id === 'SE' ? cRose : cGold}" font-size="8.2" font-weight="800" font-family="monospace">${s.annual2027Badge}</text>` : ""}
+        </g>
+      `;
+    });
+
+    // 2027 Special Arc Overlays inside SW (Tai Sui SW1 202.5-217.5° vs Recommended Desk 218-247.5°)
+    let overlay2027 = "";
+    if (show2027) {
+      const taiSuiPath = arcPath(cx, cy, rOuter - 10, rOuter, 202.5, 217.5);
+      const safeSwPath = arcPath(cx, cy, rOuter - 7, rOuter, 218.0, 247.5);
+      overlay2027 = `
+        <path d="${taiSuiPath}" fill="${cRose}" fill-opacity="0.55" stroke="${cRose}" stroke-width="1" pointer-events="none"/>
+        <path d="${safeSwPath}" fill="${cGold}" fill-opacity="0.52" stroke="${cGold}" stroke-width="1.2" pointer-events="none"/>
+      `;
+    }
+
+    // Direction Pointer Arrow toward Selected Sector
+    const selSector = SECTORS.find(x => x.id === selectedId) || SECTORS[0];
+    const [px1, py1] = polar(cx, cy, rHub + 3, selSector.midDeg);
+    const [px2, py2] = polar(cx, cy, rHub + 15, selSector.midDeg);
+
+    compassWrap.innerHTML = `
+      <svg viewBox="0 0 380 380" width="100%" height="100%" style="max-height:360px;" role="img" aria-label="Eight Mansions Kua 8 Compass">
+        <circle cx="${cx}" cy="${cy}" r="${rOuter + 12}" fill="none" stroke="${cBorder}" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+        ${ticks}
+        ${wedges}
+        ${overlay2027}
+        ${rimLabels}
+        <!-- Active Sector Pointer -->
+        <line x1="${px1.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${px2.toFixed(1)}" y2="${py2.toFixed(1)}" stroke="${cAccent}" stroke-width="3" stroke-linecap="round"/>
+        <!-- Center Gen Mountain Hub -->
+        <circle cx="${cx}" cy="${cy}" r="${rHub}" fill="${cSurface2}" stroke="${cGold}" stroke-width="2"/>
+        <text x="${cx}" y="${cy - 14}" text-anchor="middle" fill="${cGold}" font-size="18" font-weight="700">☶</text>
+        <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="${cText}" font-size="12" font-weight="800" font-family="monospace">KUA 8</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${cMuted}" font-size="8.5" font-weight="700">GEN · EARTH</text>
+        <text x="${cx}" y="${cy + 27}" text-anchor="middle" fill="${cEmerald}" font-size="8" font-weight="800">WEST GROUP</text>
+      </svg>
+    `;
+
+    compassWrap.querySelectorAll(".sector-g").forEach(g => {
+      g.addEventListener("click", () => {
+        selectedId = g.dataset.sid;
+        renderAll();
+      });
+    });
+  }
+
+  function renderRightTop() {
+    const pCfg = PURPOSES[activePurpose];
+    purposeBadge.textContent = pCfg.label;
+
+    if (rightTab === "kua") {
+      rightTopTitle.textContent = "Solar Calendar Verification & Male Kua 8 Formula";
+      rightTopBody.innerHTML = `
+        <div class="insp-block">
+          <h4>1965 Solar Year Verification (Li Chun Check)</h4>
+          <div class="calc-box">
+            Li Chun (Start of Spring): Feb 4, 1965 at 00:46 UTC (08:46 HKT/CST)<br/>
+            Lunar New Year 1965: Feb 2, 1965 (2 days earlier)<br/>
+            Subject DOB: Mar 17, 1965 (+41 days post-Li Chun) → <strong>1965 Solar Year (Yi Si · Yin Wood Snake)</strong>
+          </div>
+        </div>
+        <div class="insp-block">
+          <h4>Male Kua (Gua) Number Derivation (Dual Check)</h4>
+          <div class="calc-box">
+            20th-Century Male Rule: 6 + 5 = 11 → 2; 10 − 2 = <strong>8</strong><br/>
+            Universal 4-Digit Rule: 1 + 9 + 6 + 5 = 21 → 3; 11 − 3 = <strong>8</strong><br/>
+            Result: <strong>Male Kua 8 · West Group (2, 6, 7, 8) · Gen ☶ Mountain · Earth</strong>
+          </div>
+        </div>
+        <div class="insp-block">
+          <h4>Gen (Mountain) Archetype &amp; Form School Rule</h4>
+          <p><strong>The Youngest Son / Mountain of Stillness, Knowledge &amp; Accumulation:</strong> Anchors kinetic 14/5 versatility in steady boundaries and compounding worth. Avoid clutter or darkness ("buried mountain"). <em>Priority Rule:</em> Classical Form School (solid wall behind chair/headboard, clear door sightline, airflow, light) always comes first; Ba Zhai optimizes within a sound physical layout.</p>
+        </div>
+      `;
+      return;
+    }
+
+    rightTopTitle.textContent = "8 Compass Directions Matrix (Click Row to Inspect)";
+    const rows = SECTORS.map(s => {
+      const isGood = s.category === "Auspicious";
+      const isSel = selectedId === s.id;
+      const inPurpose = pCfg.ids.includes(s.id);
+      return `
+        <tr class="${isSel ? 'selected' : ''} ${inPurpose ? '' : 'dimmed'}" data-sid="${s.id}">
+          <td class="mono" style="font-weight:800;color:${isGood ? 'var(--emerald)' : 'var(--rose)'};">#${s.rank}</td>
+          <td><strong>${s.star}</strong><div style="font-size:9.8px;color:var(--text-subtle);">${s.english}</div></td>
+          <td><strong>${s.dir}</strong><div class="mono" style="font-size:9.5px;color:var(--text-muted);">${s.degText}</div></td>
+          <td><span class="pill ${isGood ? 'pill-emerald' : (s.id === 'SE' ? 'pill-rose' : 'pill-gold')}">${s.tier}</span></td>
+        </tr>
+      `;
+    }).join("");
+
+    rightTopBody.innerHTML = `
+      <table class="dir-table">
+        <thead>
+          <tr><th>#</th><th>Classical Star</th><th>Direction &amp; Arc</th><th>Class</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+
+    rightTopBody.querySelectorAll("tbody tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        selectedId = tr.dataset.sid;
+        renderAll();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const s = SECTORS.find(x => x.id === selectedId) || SECTORS[0];
+    const isGood = s.category === "Auspicious";
+
+    inspTitle.textContent = `${s.dir} (${s.degText}) — ${s.star}`;
+    inspBadge.textContent = `Rank #${s.rank} · ${s.tier}`;
+    inspBadge.className = "pill " + (isGood ? "pill-emerald" : (s.id === "SE" ? "pill-rose" : "pill-gold"));
+
+    inspBody.innerHTML = `
+      <div class="insp-head">
+        <div>
+          <div style="font-size:13px;font-weight:800;">${s.star} (${s.english})</div>
+          <div style="font-size:10.8px;color:var(--text-muted);margin-top:2px;">Star Element: <strong>${s.starEl}</strong> · Palace Element: <strong>${s.palaceEl}</strong> · ${s.meaning}</div>
+        </div>
+      </div>
+
+      <div class="insp-block">
+        <h4>Practical Spatial Application</h4>
+        <div class="${isGood ? 'box-emerald' : 'box-rose'}">${s.application}</div>
+      </div>
+
+      ${s.cure ? `
+        <div class="insp-block">
+          <h4>Classical Five Element Cure</h4>
+          <div class="box-gold">${s.cure}</div>
+        </div>
+      ` : ""}
+
+      <div class="insp-block">
+        <h4>2027 Annual Flying Stars &amp; Tai Sui Guidance</h4>
+        <div class="box-gold">${s.annual2027Detail}</div>
+      </div>
+
+      <div class="insp-block">
+        <h4>Integrated Lo Shu Synergy (${s.loShuTag})</h4>
+        <div class="box-purple">${s.loShuSynergy}</div>
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    renderCompass();
+    renderRightTop();
+    renderInspector();
+  }
+
+  // Controls
+  document.querySelectorAll("#purposeBar .purpose-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#purposeBar .purpose-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activePurpose = btn.dataset.purpose;
+      selectedId = PURPOSES[activePurpose].primary;
+      renderAll();
+    });
+  });
+
+  toggle2027Btn.addEventListener("click", () => {
+    show2027 = !show2027;
+    toggle2027Btn.classList.toggle("active-gold", show2027);
+    toggle2027Btn.textContent = show2027 ? "✓ 2027 Annual Cues" : "+ 2027 Annual Cues";
+    renderCompass();
+  });
+
+  toggleLoShuBtn.addEventListener("click", () => {
+    showLoShu = !showLoShu;
+    toggleLoShuBtn.classList.toggle("active-purple", showLoShu);
+    toggleLoShuBtn.textContent = showLoShu ? "✓ Lo Shu Synergy" : "+ Lo Shu Synergy";
+    renderCompass();
+  });
+
+  document.querySelectorAll("#rightTopTabs .chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#rightTopTabs .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      rightTab = btn.dataset.rtab;
+      renderRightTop();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

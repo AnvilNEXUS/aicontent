@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Name-Shift Audit, 1–9 Intensity Grid &amp; Chaldean Cross-Check — Robert D Becker</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --surface-hover: #e5ebf5;
+    --border: #d8dfe9;
+    --border-strong: #bec8d8;
+    --text: #121826;
+    --text-muted: #526076;
+    --text-subtle: #6e7d94;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --accent-border: rgba(29, 78, 216, 0.30);
+    --birth-bar: #94a3b8;
+    --daily-bar: #2563eb;
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.11);
+    --gold-border: rgba(180, 83, 9, 0.30);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.11);
+    --emerald-border: rgba(4, 120, 87, 0.30);
+    --purple: #6d28d9;
+    --purple-soft: rgba(109, 40, 217, 0.11);
+    --purple-border: rgba(109, 40, 217, 0.30);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+    --rose-border: rgba(190, 18, 60, 0.28);
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b101b;
+    --surface: #121929;
+    --surface-2: #182236;
+    --surface-hover: #1f2c45;
+    --border: #25334d;
+    --border-strong: #344769;
+    --text: #edf2fb;
+    --text-muted: #9eb0cb;
+    --text-subtle: #788ba8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.35);
+    --birth-bar: #64748b;
+    --daily-bar: #3b82f6;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --gold-border: rgba(245, 158, 11, 0.36);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --emerald-border: rgba(52, 211, 153, 0.34);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+    --purple-border: rgba(167, 139, 250, 0.35);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.34);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .pill-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--text); }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  html[data-theme="dark"] .seg-btn.active { color: #071120; }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .theme-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+  }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.52fr) minmax(300px, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .chip-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip-btn:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  .chip-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 9px 11px;
+    scrollbar-width: thin;
+  }
+
+  /* Intensity Chart */
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .legend-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .svg-container {
+    width: 100%;
+    height: 225px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 8px;
+  }
+
+  .digit-strip {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .digit-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 7px;
+    padding: 5px 3px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  .digit-btn:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+  }
+
+  .digit-btn.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .digit-btn .d-num {
+    display: block;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .digit-btn .d-cnt {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .digit-btn .d-tag {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0.5px 4px;
+    border-radius: 4px;
+  }
+
+  /* Tables & Cards */
+  table.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  table.audit-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: -9px;
+    background: var(--surface);
+    z-index: 2;
+  }
+
+  table.audit-table td {
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.audit-table tbody tr {
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  table.audit-table tbody tr:hover { background: var(--surface-hover); }
+  table.audit-table tbody tr.selected { background: var(--accent-soft); }
+
+  .mono-badge {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  /* Chaldean View */
+  .chal-ref {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .chal-cell-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11.5px;
+    color: var(--gold);
+  }
+
+  .chal-cell-lt {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+
+  .chal-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .chal-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chal-card:hover {
+    border-color: var(--gold-border);
+    background: var(--surface-hover);
+  }
+
+  .chal-card.selected {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  .chal-card.featured {
+    grid-column: 1 / -1;
+    border-color: var(--gold-border);
+    background: var(--gold-soft);
+  }
+
+  .chal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .chal-name {
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .chal-math {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .chal-desc {
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  /* Karmic Debt Cards */
+  .kd-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kd-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .kd-card:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-hover);
+  }
+
+  .kd-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .kd-num {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .kd-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 3px 0;
+  }
+
+  .kd-place {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Right Column */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .inspector-panel {
+    flex: 1.15;
+    min-height: 0;
+  }
+
+  .verdict-panel {
+    flex: 0.95;
+    min-height: 0;
+  }
+
+  .insp-block {
+    margin-bottom: 7px;
+  }
+
+  .insp-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-bottom: 2px;
+  }
+
+  .insp-block p {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.44;
+  }
+
+  .letter-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .lpill {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .lpill.dropped {
+    border-style: dashed;
+    border-color: var(--rose-border);
+    background: var(--rose-soft);
+    color: var(--rose);
+    text-decoration: line-through;
+  }
+
+  .callout {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--emerald);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .callout.gold { border-left-color: var(--gold); }
+  .callout.rose { border-left-color: var(--rose); }
+
+  @media (max-width: 880px) {
+    .app-shell {
+      height: auto;
+      min-height: 100vh;
+    }
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .panel-body {
+      max-height: 360px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="title">Name-Shift Audit: ROBERT DALE BECKER → ROBERT D BECKER</span>
+        <span class="pill pill-gold">45/9 "The Sceptre" Lock</span>
+      </div>
+      <div class="subtitle">Removing A(1), L(3), E(5) subtracts 9 in both Pythagorean (72→63) &amp; Chaldean (54→45), preserving root 9 while upgrading inner voice &amp; command</div>
+    </div>
+    <div class="controls">
+      <div class="segmented" id="viewSwitcher" role="tablist">
+        <button class="seg-btn active" data-view="intensity">1–9 Intensity</button>
+        <button class="seg-btn" data-view="deltas">9 Delta Shifts</button>
+        <button class="seg-btn" data-view="chaldean">Chaldean 1–8</button>
+        <button class="seg-btn" data-view="karmic">Karmic Debt</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">
+        <span id="themeIcon">☀️</span><span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI Summary Strip -->
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <span class="kpi-label">Surgical Reduction</span>
+      <span class="kpi-val">16 → 13 Letters</span>
+      <span class="kpi-sub">Drops A(1), L(3), E(5) = −9</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Hidden Passion Shift</span>
+      <span class="kpi-val">2 &amp; 5 → Sole 2</span>
+      <span class="kpi-sub">Calms 5 (4×→3×); centers diplomacy</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Karmic Lessons</span>
+      <span class="kpi-val">7, 8 → 1, 7, 8</span>
+      <span class="kpi-sub">Countered by natal Lo Shu 11 &amp; 17/8</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Subconscious / Bridge</span>
+      <span class="kpi-val">7→6 · Br 0→3</span>
+      <span class="kpi-sub">Warms reflex; activates voice lever</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Dual 45/9 Harmonic</span>
+      <span class="kpi-val">54/9 → 45/9</span>
+      <span class="kpi-sub">Matches Pyth. Expression 45/9</span>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Primary Interactive View -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="leftTitle">Pythagorean 1–9 Letter Frequency Comparison</span>
+        <div class="filter-row" id="leftFilters"></div>
+      </div>
+      <div class="panel-body" id="leftBody"></div>
+    </section>
+
+    <!-- Right Inspector + Verdict Stack -->
+    <aside class="right-col">
+      <section class="panel inspector-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="inspTitle">Digit Inspector</span>
+          <span class="pill pill-accent" id="inspBadge">Interactive</span>
+        </div>
+        <div class="panel-body" id="inspBody"></div>
+      </section>
+
+      <section class="panel verdict-panel">
+        <div class="panel-header">
+          <span class="panel-title">Strategic Verdict</span>
+          <div class="filter-row" id="verdictTabs">
+            <button class="chip-btn active" data-v="amplified">Amplified</button>
+            <button class="chip-btn" data-v="streamlined">Streamlined</button>
+            <button class="chip-btn" data-v="blindspot">Blind Spot &amp; Fix</button>
+          </div>
+        </div>
+        <div class="panel-body" id="verdictBody"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function() {
+  // === THEME ENGINE ===
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function getInitialTheme() {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "light" || q === "dark") return q;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function applyTheme(t) {
+    htmlEl.setAttribute("data-theme", t);
+    themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
+    themeLabel.textContent = t === "dark" ? "Light" : "Dark";
+  }
+
+  let currentTheme = getInitialTheme();
+  applyTheme(currentTheme);
+
+  themeToggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    renderLeft();
+  });
+
+  // === VERBATIM DATA ===
+  const INTENSITY = [
+    {
+      digit: 1,
+      toolkit: "Initiative, Independence, Solo Drive",
+      birth: 1,
+      daily: 0,
+      birthLetters: ["A"],
+      dailyLetters: [],
+      droppedLetters: ["A"],
+      delta: -1,
+      status: "New Karmic Lesson",
+      badgeClass: "pill-rose",
+      changed: true,
+      isPassion: false,
+      isLesson: true,
+      detail: "Condensing DALE to D drops Robert's sole Pythagorean 1 letter (A), making 1 a functional daily Karmic Lesson alongside 7 and 8.",
+      action: "Counterbalanced effortlessly by his natal double-11 Lo Shu Grid and 17/8 Birthday: protect the first 90 minutes of every workday exclusively for his own pioneering priority before answering external requests."
+    },
+    {
+      digit: 2,
+      toolkit: "Diplomacy, Partnership, Intuition",
+      birth: 4,
+      daily: 4,
+      birthLetters: ["B", "T", "B", "K"],
+      dailyLetters: ["B", "T", "B", "K"],
+      droppedLetters: [],
+      delta: 0,
+      status: "Sole Hidden Passion",
+      badgeClass: "pill-emerald",
+      changed: false,
+      isPassion: true,
+      isLesson: false,
+      detail: "Untouched at 4 occurrences (B, T, B, K). Because digit 5 trims from 4 down to 3, digit 2 elevates into his sole primary Hidden Passion under ROBERT D BECKER.",
+      action: "Centers Robert's diplomatic strength—reading rooms accurately, forging high-trust alliances, and serving as the indispensable connector as 2027 enters Universal Year 11/2."
+    },
+    {
+      digit: 3,
+      toolkit: "Creativity, Communication, Joy",
+      birth: 2,
+      daily: 1,
+      birthLetters: ["L", "C"],
+      dailyLetters: ["C"],
+      droppedLetters: ["L"],
+      delta: -1,
+      status: "Trimmed (−1 L)",
+      badgeClass: "pill-accent",
+      changed: true,
+      isPassion: false,
+      isLesson: false,
+      detail: "Drops L from DALE, leaving C(3) in BECKER. Ironically, removing L(3) from the consonant stream shifts his Personality to Master 33/6 while removing A+E elevates his Soul Urge directly to 12/3 (21/3 straight)!",
+      action: "Expressive 3 energy moves from scattered surface letters into his core Heart's Desire (12/3) and Soul↔Personality Bridge (3)."
+    },
+    {
+      digit: 4,
+      toolkit: "Order, Systems, Practicality",
+      birth: 1,
+      daily: 1,
+      birthLetters: ["D"],
+      dailyLetters: ["D"],
+      droppedLetters: [],
+      delta: 0,
+      status: "Purified Anchor",
+      badgeClass: "pill-accent",
+      changed: false,
+      isPassion: false,
+      isLesson: false,
+      detail: "Retains middle initial D(4) cleanly while stripping away DALE's 13/4 Karmic Debt upheaval drag.",
+      action: "Anchors his Life Path↔Expression Bridge 4 and 2027 Personal Year 4 structural mandate without detour friction."
+    },
+    {
+      digit: 5,
+      toolkit: "Freedom, Change, Versatility",
+      birth: 4,
+      daily: 3,
+      birthLetters: ["E", "E", "E", "E"],
+      dailyLetters: ["E", "E", "E"],
+      droppedLetters: ["E"],
+      delta: -1,
+      status: "Calmed (4× → 3×)",
+      badgeClass: "pill-emerald",
+      changed: true,
+      isPassion: true,
+      isLesson: false,
+      detail: "Drops one E from DALE, moderating digit 5 from an over-stimulated co-Hidden Passion (4×) to a balanced secondary support (3×).",
+      action: "Timely stabilizer ahead of 2028's high-velocity Personal Year 14/5, preserving quick-footed agility while curbing nervous scatter."
+    },
+    {
+      digit: 6,
+      toolkit: "Responsibility, Harmony, Service",
+      birth: 1,
+      daily: 1,
+      birthLetters: ["O"],
+      dailyLetters: ["O"],
+      droppedLetters: [],
+      delta: 0,
+      status: "Principled Core (O)",
+      badgeClass: "pill-purple",
+      changed: false,
+      isPassion: false,
+      isLesson: false,
+      detail: "Retains First Vowel O(6) unchanged—providing moral ballast, deep convictions, and ethical boundaries.",
+      action: "Amplified across his daily profile by Master 33/6 Personality, Balance 15/6, Subconscious Self 6, and active Fourth Pinnacle 6."
+    },
+    {
+      digit: 7,
+      toolkit: "Analysis, Solitude, Spiritual Depth",
+      birth: 0,
+      daily: 0,
+      birthLetters: [],
+      dailyLetters: [],
+      droppedLetters: [],
+      delta: 0,
+      status: "Karmic Lesson (Both)",
+      badgeClass: "pill-rose",
+      changed: false,
+      isPassion: false,
+      isLesson: true,
+      detail: "Absent from both names and Pythagorean core (though present in his natal Lo Shu Grid). Genuine lifelong growth edge.",
+      action: "Challenges Robert to resist skimming surfaces in constant motion, prioritize quiet deep research, and trust measured solitude—reinforced by Essence 16/7 across Mar 2027–Mar 2029."
+    },
+    {
+      digit: 8,
+      toolkit: "Executive Power, Material Mastery",
+      birth: 0,
+      daily: 0,
+      birthLetters: [],
+      dailyLetters: [],
+      droppedLetters: [],
+      delta: 0,
+      status: "Karmic Lesson (Cushioned)",
+      badgeClass: "pill-gold",
+      changed: false,
+      isPassion: false,
+      isLesson: true,
+      detail: "Absent in name letters, teaching disciplined respect for budgets and operational efficiency—substantially cushioned because 8 sits in core placements.",
+      action: "Backed powerfully by Birthday 17/8 ('Star of the Magi') and Male Kua 8 (Gen Mountain); pair innate business instincts with a clean monthly cash-flow ledger."
+    },
+    {
+      digit: 9,
+      toolkit: "Humanitarian Vision, Completion",
+      birth: 3,
+      daily: 3,
+      birthLetters: ["R", "R", "R"],
+      dailyLetters: ["R", "R", "R"],
+      droppedLetters: [],
+      delta: 0,
+      status: "Balanced Pillar (3×)",
+      badgeClass: "pill-accent",
+      changed: false,
+      isPassion: false,
+      isLesson: false,
+      detail: "Preserves all three R(9) anchors intact—including Cornerstone R (driven initiator) and surname closer R (relentless finisher).",
+      action: "Supports Expression 45/9 and Chaldean 45/9 ('The Sceptre') with steady broad-view humanitarian scope."
+    }
+  ];
+
+  const DELTAS = [
+    {
+      id: "d_mid",
+      dim: "Middle Segment Compound",
+      birth: "13/4 (Karmic Debt)",
+      daily: "4 (Pure Root)",
+      mech: "Drops A(1)+L(3)+E(5) = 9",
+      cat: "streamlined",
+      tag: "Streamlined",
+      effect: "Releases active 13/4 upheaval/detour friction while preserving 4 stability just before 2027 PY 13/4 arrives to forge his new vehicle cleanly."
+    },
+    {
+      id: "d_exp",
+      dim: "Expression / Destiny",
+      birth: "45/9 (Str 72/9)",
+      daily: "45/9 (Str 63/9)",
+      mech: "Component sum unchanged",
+      cat: "streamlined",
+      tag: "Preserved",
+      effect: "Keeps humanitarian strategist mission intact; shifts straight total from 72/9 to expressive 63/9."
+    },
+    {
+      id: "d_soul",
+      dim: "Soul Urge (Vowels)",
+      birth: "18/9 (Str 27/9)",
+      daily: "12/3 (Str 21/3)",
+      mech: "Drops vowels A(1)+E(5) = 6",
+      cat: "amplified",
+      tag: "Amplified",
+      effect: "Breaks heavy triple-9 idealism; activates joy, voice, and direct lockstep resonance with Harvest Period Cycle 21/3 (active since 2024)."
+    },
+    {
+      id: "d_pers",
+      dim: "Personality (Consonants)",
+      birth: "36/9 (Str 45/9)",
+      daily: "Master 33/6 (Str 42/6)",
+      mech: "Drops consonant L(3)",
+      cat: "amplified",
+      tag: "Master Upgrade",
+      effect: "Elevates public presence from slightly distant 36/9 elder statesman to Master 33/6 Compassionate Teacher & trusted steward (aligned with Balance 15/6 & Pinnacle 6)."
+    },
+    {
+      id: "d_br",
+      dim: "Soul ↔ Personality Bridge",
+      birth: "0 (|9 − 9|)",
+      daily: "3 (|6 − 3|)",
+      mech: "Opens 3-unit expressive span",
+      cat: "amplified",
+      tag: "Activated",
+      effect: "Turns communication, storytelling, wit, and visible teaching into the unifying lever bridging private motivation with public aura."
+    },
+    {
+      id: "d_hp",
+      dim: "Hidden Passion(s)",
+      birth: "2 (4×) & 5 (4×)",
+      daily: "2 (4×) (5, 9 at 3×)",
+      mech: "5 trims from 4 to 3",
+      cat: "streamlined",
+      tag: "Focused",
+      effect: "Moderates restless 5 scatter ahead of 2028 PY 14/5; centers diplomatic alliance-building (2) in 2027 Universal Year 11/2."
+    },
+    {
+      id: "d_kl",
+      dim: "Karmic Lessons",
+      birth: "7, 8",
+      daily: "1, 7, 8",
+      mech: "Sole 1 (A) removed",
+      cat: "softened",
+      tag: "Watch-Out",
+      effect: "Softens solo edge—requires conscious protection of solo pioneering priorities (backed by natal Lo Shu double-11 & Birthday 17/8)."
+    },
+    {
+      id: "d_sub",
+      dim: "Subconscious Self",
+      birth: "7 (9 − 2)",
+      daily: "6 (9 − 3)",
+      mech: "6 unique digits vs. 7",
+      cat: "amplified",
+      tag: "Warmed",
+      effect: "Shifts emergency crisis reflex from cool analytical withdrawal (7) to rallying calmly around stakeholders as protective guardian (6)."
+    },
+    {
+      id: "d_chal",
+      dim: "Chaldean Compound",
+      birth: "54/9 (22+13+19)",
+      daily: "45/9 (22+4+19)",
+      mech: "Drops Chaldean A(1)+L(3)+E(5)=9",
+      cat: "amplified",
+      tag: "Major Upgrade",
+      effect: "Enters Cheiro's classical 'The Sceptre' (45/9) of strategic authority, command, and intellectual reward—matching Pythagorean Expression 45/9 identically."
+    }
+  ];
+
+  const CHALDEAN_REF = [
+    ["1", "A I J Q Y"], ["2", "B K R"], ["3", "C G L S"],
+    ["4", "D M T"], ["5", "E H N X"], ["6", "U V W"],
+    ["7", "O Z"], ["8", "F P"], ["9", "Sacred"]
+  ];
+
+  const CHALDEAN_ITEMS = [
+    {
+      id: "c_daily",
+      featured: true,
+      name: "ROBERT D BECKER (Daily Active Signature)",
+      compound: "45/9",
+      badge: "CLASSICAL UPGRADE · 'THE SCEPTRE'",
+      math: "ROBERT (22) + D (4) + BECKER (19) = 45 → 9",
+      short: "Dual cross-system harmonic: simultaneously his Pythagorean Expression (45/9) AND Chaldean Compound (45/9).",
+      meaning: "Belongs to Cheiro's 27/36/45 'Sceptre' series: authority, command, and strong intellectual reward for executing one's own original ideas. Widely regarded in modern business Chaldean sources as powerful for strategy, contracts, and scale.",
+      advice: "Maintain identical spelling (Robert D. Becker or Robert D Becker) across email signatures, domain assets, business cards, and contracts to stabilize this vibration."
+    },
+    {
+      id: "c_birth",
+      featured: false,
+      name: "ROBERT DALE BECKER (Full Birth Name)",
+      compound: "54/9",
+      badge: "ABOVE 10–52 CANON",
+      math: "ROBERT (22) + DALE (13) + BECKER (19) = 54 → 9",
+      short: "Lies above Cheiro's classical 10–52 canon (weeks of the year).",
+      meaning: "Contemporary Chaldean practice reads 54 as persuasive energy (5 Mercury + 4 Rahu) requiring steady consistency and humility. Carries intermediate 13 friction from DALE.",
+      advice: "Condensing DALE to D drops exactly 9 (54 → 45), stepping cleanly back inside Cheiro's verified classical canon."
+    },
+    {
+      id: "c_robert",
+      featured: false,
+      name: "ROBERT (First Name)",
+      compound: "22/4",
+      badge: "MASTER SCALE · VERIFY",
+      math: "R(2)+O(7)+B(2)+E(5)+R(2)+T(4) = 22 → 4",
+      short: "High-leverage architectural scale demanding clear-eyed verification.",
+      meaning: "Cheiro's classical text cautions 22 against illusion or trusting poor counsel; modern Chaldean guides read 22 as Master Builder scale requiring grounded due diligence.",
+      advice: "Pair intuitive speed with written verification memos before signing onto advisors' promises."
+    },
+    {
+      id: "c_middle",
+      featured: false,
+      name: "DALE (13/4) → D (4)",
+      compound: "13 → 4",
+      badge: "UPHEAVAL CLEARED",
+      math: "DALE: D(4)+A(1)+L(3)+E(5)=13/4  |  D: 4",
+      short: "Clears 13 upheaval/plan-change friction while keeping grounded Uranus/Rahu 4 anchor.",
+      meaning: "Cheiro notes 13 is 'not unlucky, as often supposed,' representing formidable transformative power if handled wisely—yet condensing to D(4) stabilizes daily execution.",
+      advice: "Retains structural 4 dependability without recurring mid-stream detours."
+    },
+    {
+      id: "c_becker",
+      featured: false,
+      name: "BECKER (Surname)",
+      compound: "19/1",
+      badge: "'THE PRINCE OF HEAVEN'",
+      math: "B(2)+E(5)+C(3)+K(2)+E(5)+R(2) = 19 → 10 → 1",
+      short: "One of Cheiro's highest classical compounds for honor, esteem, and triumph.",
+      meaning: "Fusing Sun (1) and Mars (9), Cheiro titles 19 'The Prince of Heaven'—promising lasting esteem, leadership, and recovery from trials. (Contrast with Western Pythagorean 19/1 caution against self-isolation.)",
+      advice: "Lead visibly under the BECKER banner while sharing credit and delegating cleanly."
+    }
+  ];
+
+  const KARMIC_DEBTS = [
+    {
+      id: "kd_14",
+      compound: "14/5",
+      tier: "Primary Core",
+      title: "Mastery of Chosen Limits",
+      placements: "Life Path (14/5), Maturity (14/5), Rational Thought sum (6+8=14), 2028 Personal Year (14/5), Oct 2027 Month (14/5)",
+      meaning: "Tests whether boundless 5 curiosity becomes constructive freedom inside self-chosen structure or restless escape that abandons ventures before they compound.",
+      playbook: "Install deliberate boundaries before external circumstances impose them. Practice moderation across appetites and commitments; protect physical agility and fixed routines so 2028's PY 14/5 builds durable leverage."
+    },
+    {
+      id: "kd_13",
+      compound: "13/4",
+      tier: "Transitional / Build",
+      title: "Mastery of No-Shortcut Execution",
+      placements: "Birth Middle DALE (13/4), 2027 Personal Year (13/4), Sept 2027 Month (13/4)",
+      meaning: "Rewards steady, brick-by-brick craftsmanship and exposes shortcuts immediately whenever foundational work is rushed.",
+      playbook: "Focus on one core foundation at a time and honor unglamorous follow-through. Condensing DALE to D(4) lifts active 13/4 drag from his daily signature just as 2027 PY 13/4 arrives to forge his Chariot cleanly."
+    },
+    {
+      id: "kd_16",
+      compound: "16/7",
+      tier: "Active Timing & Lineage",
+      title: "Mastery of Voluntary Reinvention",
+      placements: "BECKER Consonants (16/7), Ages 62–63 Essence (16/7, Mar 2027–Mar 2029), Dec 2027 Month (16/7)",
+      meaning: "Strips away outdated titles, illusions, or ego attachments so authentic wisdom and higher-truth alignment can emerge.",
+      playbook: "Practice proactive humility—schedule the Age-62 birthday ego-audit (March 2027), invite candid feedback, and voluntarily retire expired obligations before external upheaval forces a reset."
+    },
+    {
+      id: "kd_19",
+      compound: "19/1",
+      tier: "Chaldean Contrast Only",
+      title: "East–West Leadership Synthesis",
+      placements: "Absent in Pythagorean core; appears in Chaldean BECKER (19/10/1)",
+      meaning: "Striking East–West divergence: Cheiro's Chaldean system celebrates 19 as 'The Prince of Heaven' (honor and triumph), whereas Western Pythagorean lore warns 19/1 against stubborn self-isolation.",
+      playbook: "Claim decisive leadership and public honor under BECKER while consciously delegating, listening deeply, and sharing credit with collaborators."
+    }
+  ];
+
+  const VERDICTS = {
+    amplified: {
+      cls: "",
+      headline: "Amplified: Voice, Mentor Authority & Commercial Command",
+      body: "Replaces a heavy triple-9 birth configuration (9 / 9 / 9) with an active <strong>9 Expression / 3 Soul Urge / Master 33/6 Personality</strong>—unlocking the classical <strong>3–6–9 harmonic triad</strong> of Communication (3), Stewardship (33/6), and Broad Impact (9). Simultaneously locks Chaldean resonance onto <strong>45/9 ('The Sceptre')</strong> for strategic clarity and high reward executing original ideas."
+    },
+    streamlined: {
+      cls: "gold",
+      headline: "Streamlined: Less Friction & Calmer Velocity",
+      body: "Removing DALE eliminates the <strong>13/4 upheaval compound</strong> from both his Pythagorean and Chaldean active signatures while trimming four E(5) occurrences down to three—a timely stabilizer ahead of <strong>2028's high-velocity Personal Year 14/5</strong>, centering diplomatic mastery (Hidden Passion 2)."
+    },
+    blindspot: {
+      cls: "rose",
+      headline: "Blind Spot & Fix: Protecting Solo Authorship (Lesson 1)",
+      body: "Dropping A(1) removes his sole Pythagorean 1 letter while concentrating collaborative 2 and service-oriented 6. Guard against over-accommodating others' agendas: draw on his immutable <strong>double-11 Lo Shu Grid</strong> and <strong>17/8 Birthday</strong> by protecting the <strong>first 90 minutes daily</strong> solely for his own flagship priority, and standardize spelling (<code>Robert D. Becker</code> / <code>ROBERT D BECKER</code>) everywhere."
+    }
+  };
+
+  // === STATE ===
+  let activeView = "intensity";  // intensity | deltas | chaldean | karmic
+  let intensityFilter = "all";   // all | changed | passion | lesson
+  let deltaFilter = "all";       // all | amplified | streamlined | softened
+  let selectedDigit = 2;
+  let selectedDeltaId = "d_soul";
+  let selectedChalId = "c_daily";
+  let selectedKdId = "kd_14";
+  let activeVerdict = "amplified";
+
+  const leftTitle = document.getElementById("leftTitle");
+  const leftFilters = document.getElementById("leftFilters");
+  const leftBody = document.getElementById("leftBody");
+  const inspTitle = document.getElementById("inspTitle");
+  const inspBadge = document.getElementById("inspBadge");
+  const inspBody = document.getElementById("inspBody");
+  const verdictBody = document.getElementById("verdictBody");
+
+  function renderLeft() {
+    if (activeView === "intensity") {
+      leftTitle.textContent = "Pythagorean 1–9 Letter Frequency Comparison";
+      leftFilters.innerHTML = [
+        ["all", "All (1–9)"],
+        ["changed", "Changed (1, 3, 5)"],
+        ["passion", "Hidden Passions"],
+        ["lesson", "Karmic Lessons"]
+      ].map(([k, lbl]) => `<button class="chip-btn ${intensityFilter === k ? 'active' : ''}" data-f="${k}">${lbl}</button>`).join("");
+
+      leftFilters.querySelectorAll(".chip-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          intensityFilter = b.dataset.f;
+          renderLeft();
+        });
+      });
+
+      const cs = getComputedStyle(document.documentElement);
+      const cText = cs.getPropertyValue("--text").trim();
+      const cMuted = cs.getPropertyValue("--text-muted").trim();
+      const cBorder = cs.getPropertyValue("--border").trim();
+      const cBirth = cs.getPropertyValue("--birth-bar").trim();
+      const cDaily = cs.getPropertyValue("--daily-bar").trim();
+      const cEmerald = cs.getPropertyValue("--emerald").trim();
+      const cRose = cs.getPropertyValue("--rose").trim();
+      const cGold = cs.getPropertyValue("--gold").trim();
+
+      const W = 600, H = 212;
+      const padL = 32, padR = 12, padT = 22, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = 4;
+      const groupW = plotW / 9;
+
+      let gridLines = "";
+      for (let v = 0; v <= maxVal; v++) {
+        const y = padT + plotH - (v / maxVal) * plotH;
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${cBorder}" stroke-width="1" stroke-dasharray="${v === 0 ? '' : '3 3'}"/>`;
+        gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="${cMuted}" font-size="10" font-family="monospace">${v}</text>`;
+      }
+
+      let bars = "";
+      INTENSITY.forEach((d, i) => {
+        const matchesFilter =
+          intensityFilter === "all" ||
+          (intensityFilter === "changed" && d.changed) ||
+          (intensityFilter === "passion" && d.isPassion) ||
+          (intensityFilter === "lesson" && d.isLesson);
+
+        const opacity = matchesFilter ? 1 : 0.22;
+        const gx = padL + i * groupW;
+        const cx = gx + groupW / 2;
+        const bw = 17;
+        const gap = 4;
+        const bhBirth = (d.birth / maxVal) * plotH;
+        const bhDaily = (d.daily / maxVal) * plotH;
+        const yBirth = padT + plotH - bhBirth;
+        const yDaily = padT + plotH - bhDaily;
+
+        const dailyFill = d.digit === 2 ? cEmerald : d.changed ? cGold : cDaily;
+        const isSel = selectedDigit === d.digit;
+
+        bars += `
+          <g class="bar-group" data-digit="${d.digit}" style="cursor:pointer;opacity:${opacity}">
+            ${isSel ? `<rect x="${gx + 4}" y="${padT - 8}" width="${groupW - 8}" height="${plotH + 34}" rx="6" fill="none" stroke="${cDaily}" stroke-width="1.6" stroke-dasharray="4 2"/>` : ""}
+            <rect x="${cx - bw - gap/2}" y="${yBirth}" width="${bw}" height="${Math.max(bhBirth, 2)}" rx="3" fill="${cBirth}"/>
+            <text x="${cx - bw/2 - gap/2}" y="${yBirth - 4}" text-anchor="middle" fill="${cMuted}" font-size="9.5" font-family="monospace">${d.birth}</text>
+
+            <rect x="${cx + gap/2}" y="${yDaily}" width="${bw}" height="${Math.max(bhDaily, 2)}" rx="3" fill="${d.daily === 0 ? cRose : dailyFill}" opacity="${d.daily === 0 ? 0.45 : 1}"/>
+            <text x="${cx + bw/2 + gap/2}" y="${yDaily - 4}" text-anchor="middle" fill="${d.daily === 0 ? cRose : dailyFill}" font-size="10" font-weight="800" font-family="monospace">${d.daily}</text>
+
+            <text x="${cx}" y="${H - 15}" text-anchor="middle" fill="${cText}" font-size="11.5" font-weight="800" font-family="monospace">${d.digit}</text>
+            <text x="${cx}" y="${H - 4}" text-anchor="middle" fill="${d.delta < 0 ? cRose : d.digit === 2 ? cEmerald : cMuted}" font-size="8.5" font-weight="700" font-family="sans-serif">${d.delta < 0 ? '−1' : d.digit === 2 ? 'TOP' : d.daily === 0 ? 'KL' : '—'}</text>
+          </g>
+        `;
+      });
+
+      const stripHtml = INTENSITY.map(d => {
+        const tag = d.digit === 2 ? "HP" : d.daily === 0 ? "KL" : d.delta < 0 ? "−1" : "OK";
+        const tagStyle = d.digit === 2
+          ? "background:var(--emerald-soft);color:var(--emerald);"
+          : d.daily === 0
+            ? "background:var(--rose-soft);color:var(--rose);"
+            : d.delta < 0
+              ? "background:var(--gold-soft);color:var(--gold);"
+              : "background:var(--surface);color:var(--text-subtle);";
+        return `
+          <button type="button" class="digit-btn ${selectedDigit === d.digit ? 'selected' : ''}" data-digit="${d.digit}">
+            <span class="d-num">${d.digit}</span>
+            <span class="d-cnt">${d.birth}→${d.daily}</span>
+            <span class="d-tag" style="${tagStyle}">${tag}</span>
+          </button>
+        `;
+      }).join("");
+
+      leftBody.innerHTML = `
+        <div class="chart-legend">
+          <div class="legend-items">
+            <span class="legend-dot"><span class="swatch" style="background:var(--birth-bar)"></span>Birth: ROBERT DALE BECKER (16)</span>
+            <span class="legend-dot"><span class="swatch" style="background:var(--daily-bar)"></span>Daily: ROBERT D BECKER (13)</span>
+            <span class="legend-dot"><span class="swatch" style="background:var(--emerald)"></span>Sole Top Passion (2)</span>
+            <span class="legend-dot"><span class="swatch" style="background:var(--gold)"></span>Shifted (1, 3, 5)</span>
+          </div>
+          <span>Click any bar or digit below</span>
+        </div>
+        <div class="svg-container">
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="1 to 9 Letter Frequency Bar Chart">
+            ${gridLines}
+            ${bars}
+          </svg>
+        </div>
+        <div class="digit-strip">${stripHtml}</div>
+      `;
+
+      leftBody.querySelectorAll("[data-digit]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedDigit = Number(el.dataset.digit);
+          renderLeft();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    if (activeView === "deltas") {
+      leftTitle.textContent = "Complete Delta Comparison Matrix (DALE → D)";
+      leftFilters.innerHTML = [
+        ["all", "All (9)"],
+        ["amplified", "Amplified (5)"],
+        ["streamlined", "Streamlined (3)"],
+        ["softened", "Watch-Out (1)"]
+      ].map(([k, lbl]) => `<button class="chip-btn ${deltaFilter === k ? 'active' : ''}" data-f="${k}">${lbl}</button>`).join("");
+
+      leftFilters.querySelectorAll(".chip-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          deltaFilter = b.dataset.f;
+          renderLeft();
+        });
+      });
+
+      const rows = DELTAS.filter(d => deltaFilter === "all" || d.cat === deltaFilter).map(d => {
+        const pillCls = d.cat === "amplified" ? "pill-emerald" : d.cat === "softened" ? "pill-rose" : "pill-accent";
+        return `
+          <tr class="${selectedDeltaId === d.id ? 'selected' : ''}" data-id="${d.id}">
+            <td><strong>${d.dim}</strong><div style="font-size:10.5px;color:var(--text-subtle);">${d.mech}</div></td>
+            <td><span class="mono-badge">${d.birth}</span></td>
+            <td><span class="mono-badge" style="border-color:var(--accent-border);color:var(--accent);">${d.daily}</span></td>
+            <td><span class="pill ${pillCls}">${d.tag}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      leftBody.innerHTML = `
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Dimension &amp; Mechanism</th>
+              <th>Birth Name</th>
+              <th>Daily Name</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      leftBody.querySelectorAll("tbody tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          selectedDeltaId = tr.dataset.id;
+          renderLeft();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    if (activeView === "chaldean") {
+      leftTitle.textContent = "Cheiro Chaldean 1–8 Vibration Cross-Check";
+      leftFilters.innerHTML = `<span class="pill pill-gold">9 Sacred · Phonetic Sound System</span>`;
+
+      const refHtml = CHALDEAN_REF.map(([n, l]) => `
+        <div><div class="chal-cell-num">${n}</div><div class="chal-cell-lt">${l}</div></div>
+      `).join("");
+
+      const cardsHtml = CHALDEAN_ITEMS.map(c => `
+        <div class="chal-card ${c.featured ? 'featured' : ''} ${selectedChalId === c.id ? 'selected' : ''}" data-id="${c.id}">
+          <div class="chal-top">
+            <span class="chal-name">${c.name}</span>
+            <span class="pill ${c.featured ? 'pill-gold' : 'pill-accent'}">${c.compound}</span>
+          </div>
+          <div class="chal-math">${c.math}</div>
+          <div class="chal-desc">${c.short}</div>
+        </div>
+      `).join("");
+
+      leftBody.innerHTML = `
+        <div class="chal-ref">${refHtml}</div>
+        <div class="chal-cards">${cardsHtml}</div>
+      `;
+
+      leftBody.querySelectorAll(".chal-card").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedChalId = el.dataset.id;
+          renderLeft();
+          renderInspector();
+        });
+      });
+      return;
+    }
+
+    if (activeView === "karmic") {
+      leftTitle.textContent = "Karmic Debt Mastery Audit (13, 14, 16, 19)";
+      leftFilters.innerHTML = `<span class="pill pill-purple">Reframed as High-Leverage Mastery Tests</span>`;
+
+      const cards = KARMIC_DEBTS.map(k => `
+        <div class="kd-card ${selectedKdId === k.id ? 'selected' : ''}" data-id="${k.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="kd-num">${k.compound}</span>
+            <span class="pill ${k.compound === '19/1' ? 'pill-gold' : 'pill-accent'}">${k.tier}</span>
+          </div>
+          <div class="kd-title">${k.title}</div>
+          <div class="kd-place">${k.placements}</div>
+        </div>
+      `).join("");
+
+      leftBody.innerHTML = `<div class="kd-grid">${cards}</div>`;
+
+      leftBody.querySelectorAll(".kd-card").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedKdId = el.dataset.id;
+          renderLeft();
+          renderInspector();
+        });
+      });
+    }
+  }
+
+  function renderInspector() {
+    if (activeView === "intensity") {
+      const d = INTENSITY.find(x => x.digit === selectedDigit) || INTENSITY[1];
+      inspTitle.textContent = `Digit ${d.digit} — ${d.toolkit.split(",")[0]}`;
+      inspBadge.textContent = d.status;
+      inspBadge.className = "pill " + d.badgeClass;
+
+      const activePills = d.dailyLetters.length
+        ? d.dailyLetters.map(l => `<span class="lpill">${l} (${d.digit})</span>`).join("")
+        : `<span style="font-size:11.5px;color:var(--rose);font-weight:700;">0 occurrences in ROBERT D BECKER</span>`;
+
+      const droppedPills = d.droppedLetters.map(l => `<span class="lpill dropped">${l} dropped</span>`).join("");
+
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Archetypal Toolkit</h4>
+          <p><strong>${d.toolkit}</strong> · Birth: <code>${d.birth}×</code> → Daily: <code>${d.daily}×</code> (Delta: <code>${d.delta}</code>)</p>
+          <div class="letter-pills">${activePills}${droppedPills}</div>
+        </div>
+        <div class="insp-block">
+          <h4>Shift Mechanics</h4>
+          <p>${d.detail}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Application</h4>
+          <p>${d.action}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeView === "deltas") {
+      const d = DELTAS.find(x => x.id === selectedDeltaId) || DELTAS[0];
+      inspTitle.textContent = d.dim;
+      inspBadge.textContent = d.tag;
+      inspBadge.className = "pill " + (d.cat === "amplified" ? "pill-emerald" : d.cat === "softened" ? "pill-rose" : "pill-accent");
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Exact Signature Transition</h4>
+          <p><span class="mono-badge">${d.birth}</span> &nbsp;→&nbsp; <span class="mono-badge" style="color:var(--accent);border-color:var(--accent-border);">${d.daily}</span></p>
+        </div>
+        <div class="insp-block">
+          <h4>Mathematical Mechanism</h4>
+          <p>${d.mech}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Energetic Effect</h4>
+          <p>${d.effect}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeView === "chaldean") {
+      const c = CHALDEAN_ITEMS.find(x => x.id === selectedChalId) || CHALDEAN_ITEMS[0];
+      inspTitle.textContent = c.name;
+      inspBadge.textContent = c.compound;
+      inspBadge.className = "pill pill-gold";
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Chaldean Arithmetic</h4>
+          <p style="font-family:var(--font-mono);font-size:11.5px;">${c.math}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Classical Cheiro &amp; Business Meaning</h4>
+          <p>${c.meaning}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Execution Guidance</h4>
+          <p>${c.advice}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeView === "karmic") {
+      const k = KARMIC_DEBTS.find(x => x.id === selectedKdId) || KARMIC_DEBTS[0];
+      inspTitle.textContent = `Compound ${k.compound} — ${k.title}`;
+      inspBadge.textContent = k.tier;
+      inspBadge.className = "pill pill-gold";
+      inspBody.innerHTML = `
+        <div class="insp-block">
+          <h4>Exact Blueprint Placements</h4>
+          <p>${k.placements}</p>
+        </div>
+        <div class="insp-block">
+          <h4>High-Leverage Mastery Test</h4>
+          <p>${k.meaning}</p>
+        </div>
+        <div class="insp-block">
+          <h4>Strategic Playbook</h4>
+          <p>${k.playbook}</p>
+        </div>
+      `;
+    }
+  }
+
+  function renderVerdict() {
+    const v = VERDICTS[activeVerdict];
+    verdictBody.innerHTML = `
+      <div class="callout ${v.cls}">
+        <div style="font-weight:800;margin-bottom:4px;font-size:12px;">${v.headline}</div>
+        <div>${v.body}</div>
+      </div>
+    `;
+  }
+
+  // Event bindings
+  document.querySelectorAll("#viewSwitcher .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#viewSwitcher .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeView = btn.dataset.view;
+      renderLeft();
+      renderInspector();
+    });
+  });
+
+  document.querySelectorAll("#verdictTabs .chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#verdictTabs .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeVerdict = btn.dataset.v;
+      renderVerdict();
+    });
+  });
+
+  renderLeft();
+  renderInspector();
+  renderVerdict();
+})();
+</script>
+</body>
+</html>
