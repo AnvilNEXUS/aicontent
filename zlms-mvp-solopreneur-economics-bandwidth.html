@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solopreneur Unit Economics &amp; Bandwidth Stress-Test — ZERO-LMS MVP</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, 0.12);
+      --accent-strong: #115e59;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --indigo: #4f46e5;
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --bar-track: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --surface-hover: #293548;
+      --border: #263244;
+      --border-strong: #374151;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-strong: #5eead4;
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --bar-track: #1e293b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 650px;
+      min-height: 580px;
+      width: 100%;
+      padding: 10px 14px 8px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-tag {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 1px;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 29px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* KPI Ribbon */
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-safe { background: var(--success-soft); color: var(--success); }
+    .status-warn { background: var(--amber-soft); color: var(--amber); }
+    .status-danger { background: var(--danger-soft); color: var(--danger); }
+    .status-info { background: var(--blue-soft); color: var(--blue); }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      gap: 10px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Tab 1: Yield & Syndication */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .panel-hint {
+      font-size: 10.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Syndication Slider Box */
+    .slider-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slider-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .sim-pill.baseline {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .reset-link {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .reset-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    /* Interactive Horizontal Bars */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: space-between;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bar-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .bar-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bar-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 11px;
+      background: var(--bar-track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-subline {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Strategy Detail Inspector */
+    .detail-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .detail-hero {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+
+    .detail-role {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .detail-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .detail-yield-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .detail-big {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+
+    .stat-tile-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+    }
+
+    .stat-tile-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .insight-callout {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 7px 7px 0;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .insight-callout strong {
+      color: var(--accent);
+    }
+
+    /* Tab 2: Wave Capacity Stress-Test */
+    .wave-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .scenario-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .scenario-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .scenario-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .scenario-card.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-card.danger-card.active {
+      border-color: var(--danger);
+    }
+
+    .sc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .sc-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sc-bar-wrap {
+      position: relative;
+      height: 16px;
+      background: var(--bar-track);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .sc-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      padding-left: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      transition: width 0.35s ease;
+    }
+
+    .cap-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text);
+      opacity: 0.75;
+      z-index: 2;
+    }
+
+    .sc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .gauge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 4px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .wave-bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+      overflow-y: auto;
+    }
+
+    .wave-bullet-list li {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .wave-bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Tab 3: Interactive Portfolio Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sandbox-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sb-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 92px 62px 72px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .sb-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-sub {
+      font-size: 10px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      height: 26px;
+      width: 88px;
+      padding: 0 3px;
+    }
+
+    .step-btn {
+      width: 22px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .sb-metric {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    .sb-rev {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--accent);
+    }
+
+    .sim-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .sim-bar-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .ref-benchmark {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-subtle);
+      flex-shrink: 0;
+    }
+
+    .footer-note {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 780px) {
+      .app-shell {
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+      }
+      .kpi-ribbon {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid, .wave-layout, .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+      .sb-row {
+        grid-template-columns: minmax(0, 1fr) 88px 54px 66px;
+      }
+      .footer-note {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="title-group">
+        <div class="title-row">
+          <h1 class="title">Solopreneur Unit Economics &amp; Bandwidth Stress-Test</h1>
+          <span class="pill-tag">Company of One · 160h/mo Envelope</span>
+        </div>
+        <div class="subtitle">Sequenced waves &amp; syndicated center packs protect the 80 hr/mo ops budget (reserving 80 hrs/mo for core engineering)</div>
+      </div>
+      <div class="controls-right">
+        <div class="tabs" role="tablist" aria-label="Analysis Views">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="yield">Yield &amp; Syndication</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="waves">Wave Stress-Test</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="sandbox">Portfolio Sandbox</button>
+        </div>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark Theme">
+          <span id="themeIcon">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Synchronized KPI Ribbon -->
+    <section class="kpi-ribbon" aria-label="Key Operating Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Monthly Founder Split</span>
+        <div class="kpi-val-row">
+          <span class="kpi-value">80h Ops / 80h Eng</span>
+        </div>
+        <span class="kpi-sub">40 hrs/wk target · ~$35/mo edge infra</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Top Modeled Yield</span>
+        <div class="kpi-val-row">
+          <span class="kpi-value" id="kpiTopYield">$53.75/hr</span>
+          <span class="status-badge status-safe" id="kpiTopBadge">S2 @ 10 Centers</span>
+        </div>
+        <span class="kpi-sub" id="kpiTopSub">10× jump from $5.38/hr at 1 center</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Wave 3 Target (23 Partners)</span>
+        <div class="kpi-val-row">
+          <span class="kpi-value">~$2,192/mo</span>
+          <span class="status-badge status-safe">63h / 80h</span>
+        </div>
+        <span class="kpi-sub">~$26,300/yr net · 78.8% ops capacity</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">All-6 Month-1 Anti-Pattern</span>
+        <div class="kpi-val-row">
+          <span class="kpi-value">224h Ops</span>
+          <span class="status-badge status-danger">280% Cap</span>
+        </div>
+        <span class="kpi-sub">76 hrs/wk total · stalls product QA</span>
+      </div>
+    </section>
+
+    <!-- Main Tabbed Workspace -->
+    <main class="workspace">
+      <!-- TAB 1: YIELD & SYNDICATION -->
+      <section class="tab-panel active" id="tab-yield" role="tabpanel">
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Modeled Founder Yield ($/hr) by GTM Strategy</span>
+              <span class="panel-hint">Click any bar to inspect unit economics</span>
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <span class="slider-label">
+                  S2 Teacher-Fellow Syndication Reach
+                  <span class="sim-pill baseline" id="s2ModePill">Report Baseline: 10 Centers</span>
+                </span>
+                <div class="slider-controls">
+                  <span class="slider-readout" id="s2CenterReadout">10 centers</span>
+                  <button class="reset-link" id="resetS2Btn" type="button">Reset 10</button>
+                </div>
+              </div>
+              <input id="s2Slider" type="range" min="1" max="15" step="1" value="10" aria-label="S2 Syndicated Centers" />
+              <div class="slider-scale">
+                <span>1 center ($5.38/hr · unviable)</span>
+                <span>10 centers ($53.75/hr · baseline)</span>
+                <span>15 centers ($80.63/hr)</span>
+              </div>
+            </div>
+
+            <div class="bar-list" id="yieldBarList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Strategy Unit-Economics Breakdown</span>
+              <span class="panel-hint" id="inspectorCode">S2</span>
+            </div>
+            <div class="detail-body" id="strategyDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WAVE CAPACITY STRESS-TEST -->
+      <section class="tab-panel" id="tab-waves" role="tabpanel">
+        <div class="wave-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Operations Bandwidth vs. 80 hr/mo Capacity Cap</span>
+              <span class="panel-hint">Vertical line = 80h (100% ops budget) · Click a scenario</span>
+            </div>
+            <div class="scenario-cards" id="scenarioCards"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="waveDetailTitle">Scenario Diagnostics</span>
+              <span class="status-badge status-safe" id="waveDetailBadge">Safe</span>
+            </div>
+            <div class="gauge-box">
+              <svg class="gauge-svg" viewBox="0 0 240 132" aria-label="Operations Bandwidth Utilization Gauge">
+                <path d="M 24 112 A 96 96 0 0 1 216 112" fill="none" stroke="var(--bar-track)" stroke-width="18" stroke-linecap="round" />
+                <path id="gaugeArc" d="M 24 112 A 96 96 0 0 1 216 112" fill="none" stroke="var(--accent)" stroke-width="18" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" style="transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease;" />
+                <text id="gaugePct" x="120" y="84" text-anchor="middle" fill="var(--text)" font-size="26" font-weight="800" font-family="ui-monospace, monospace">78.8%</text>
+                <text id="gaugeHrs" x="120" y="104" text-anchor="middle" fill="var(--text-subtle)" font-size="11.5" font-weight="600">63 / 80 ops hrs/mo</text>
+                <text id="gaugeWk" x="120" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600">35.8 hrs/wk total (incl. 80h eng)</text>
+              </svg>
+            </div>
+            <div class="detail-grid" id="waveMiniStats"></div>
+            <ul class="wave-bullet-list" id="waveNotes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INTERACTIVE PORTFOLIO SANDBOX -->
+      <section class="tab-panel" id="tab-sandbox" role="tabpanel">
+        <div class="sandbox-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Interactive Portfolio Builder <span class="sim-pill">Simulation Controls</span></span>
+              <span class="panel-hint">Uses exact baseline unit yields &amp; hours</span>
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn active" type="button" data-preset="wave1">Wave 1 Ongoing (2 VN + 1 Wkshp)</button>
+              <button class="preset-btn" type="button" data-preset="wave2">Wave 2 Anchor (+4 Centers)</button>
+              <button class="preset-btn" type="button" data-preset="wave3">Wave 3 Balanced Mix</button>
+              <button class="preset-btn" type="button" data-preset="overload">Unsequenced Overload</button>
+            </div>
+            <div class="sandbox-rows" id="sandboxRows"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Simulated Monthly Operating Output</span>
+              <span class="status-badge status-safe" id="sbStatusBadge">Within Cap</span>
+            </div>
+            <div class="sim-summary-grid">
+              <div class="stat-tile">
+                <div class="stat-tile-label">Est. Net Monthly Rev</div>
+                <div class="stat-tile-val" id="sbNetRev" style="font-size:17px; color:var(--accent);">$176/mo</div>
+                <div class="sb-sub" id="sbAfterInfra">$141/mo after ~$35 edge infra</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">Annualized Net Run-Rate</div>
+                <div class="stat-tile-val" id="sbAnnualRev" style="font-size:17px;">$2,112/yr</div>
+                <div class="sb-sub" id="sbBlendedYield">Blended: $17.60/ops hr</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">Ops Hours / 80h Cap</div>
+                <div class="stat-tile-val" id="sbOpsHours">10.0 hrs/mo</div>
+                <div class="sb-sub" id="sbCapPct">12.5% of commercial budget</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-label">Total Weekly Load</div>
+                <div class="stat-tile-val" id="sbWeeklyLoad">22.5 hrs/wk</div>
+                <div class="sb-sub">Includes fixed 80h/mo engineering</div>
+              </div>
+            </div>
+
+            <div class="sim-bar-section">
+              <div class="bar-meta" style="margin-bottom:5px;">
+                <span style="font-size:11px; font-weight:700; color:var(--text);">Ops Capacity Utilization</span>
+                <span style="font-family:var(--font-mono); font-size:11px; font-weight:700;" id="sbBarLabel">10.0h / 80h</span>
+              </div>
+              <div class="sc-bar-wrap" style="height:14px;">
+                <div class="sc-bar-fill" id="sbBarFill" style="width:12.5%; background:var(--success);"></div>
+                <div class="cap-marker" id="sbCapMarker" style="left:100%;" title="80 hr/mo Capacity Cap"></div>
+              </div>
+              <div class="sc-meta" id="sbFeedbackText">
+                <span>Ample room for Wave 1 usability validation &amp; Showcase capture.</span>
+              </div>
+            </div>
+
+            <div class="ref-benchmark">
+              <strong>Report Baseline Reference (Wave 3, Months 7–12):</strong> A focused portfolio of <strong>23 active partners</strong> reaches an illustrative <strong>~$2,192/mo (~$26,300/yr)</strong> net recurring revenue inside <strong>63 ongoing ops hrs/mo</strong> (78.8% of budget). S2 fellow seasons automatically syndicate across your active S3 centers above.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Verbatim Planning Caveat Footer -->
+    <footer class="footer">
+      <span class="footer-note"><strong>Planning Caveat:</strong> Illustrative solo-founder stress test (2026 anchors: VN mid-tier tuition ~$100/mo, HCMC print ~$1.50/copy, ~2.9–3.5% fees, ~$35/mo edge infra). Scenario projections, not audited financials.</span>
+      <span style="white-space:nowrap; font-weight:600;">ZERO-LMS MVP Lab · Section 3</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /* ================= THEME MANAGEMENT ================= */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeIcon.textContent = isDark ? "☀" : "☾";
+        themeLabel.textContent = isDark ? "Light" : "Dark";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme === "dark" || urlTheme === "light") {
+        applyTheme(urlTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      themeToggle.addEventListener("click", function () {
+        const current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      /* ================= VERBATIM BASELINE DATA ================= */
+      const STRATEGIES = [
+        {
+          id: "S2",
+          shortName: "Post-Circular 29 Fellow (Syndicated)",
+          fullName: "S2: Post-Circular 29 Fellow (Syndicated Across Centers)",
+          color: "#0f766e",
+          baselineYieldHr: 53.75,
+          singleCenterYieldHr: 5.38,
+          retailBenchmark: "Licensed English/Life-Skills Season at $120 / center",
+          splitCosts: "25% teacher royalty ($30/center; $300 total at 10 centers) + $4/center ops",
+          netYieldText: "$860 / season at 10 centers (vs. $86 at 1 center)",
+          loadText: "16.0 hrs one-time / season",
+          role: "Catalog Multiplier",
+          roleDetail: "Economically viable only once syndicated across B2B centers. Paying 25% syndicated royalties yields contributing teachers $300/season ($1,200/yr at 4 seasons) while lifting founder yield 10× from $5.38/hr to $53.75/hr.",
+          monthlyHoursPerUnit: 5.3333, // 16 hrs per quarterly season
+          isSyndicated: true
+        },
+        {
+          id: "S3",
+          shortName: "Zero-Liability Center Pack (VN & CA)",
+          fullName: "S3: Zero-Liability Center Pack (VN & CA)",
+          color: "#2563eb",
+          baselineYieldHr: 50.50,
+          retailBenchmark: "Monthly 100-seat pack at $119/mo (~1.19% of VN tuition)",
+          splitCosts: "100% gross less ~15% author royalty pool & fees ($18 COGS)",
+          netYieldText: "$101.00 / mo per center",
+          loadText: "2.0 hrs/mo ongoing",
+          role: "Primary B2B Cashflow Anchor",
+          roleDetail: "Saving ~1.2 churned students/month pays for the entire $119/mo subscription. Delivers Decree 356/2025 compliance shielding (zero cloud student PII, zero behavioral tracking, dual-consent gates) plus renewal-ready Parent Showcases.",
+          monthlyHoursPerUnit: 2.0,
+          monthlyNetPerUnit: 101.0
+        },
+        {
+          id: "S1b",
+          shortName: "Founding Imprint (Canada CLB 5–8)",
+          fullName: "S1b: Founding Imprint (Canada CLB 5–8)",
+          color: "#4f46e5",
+          baselineYieldHr: 50.24,
+          retailBenchmark: "4-issue Season Pass at $79 USD (~CAD $109)",
+          splitCosts: "70/30 Managed Imprint ($2.60 Stripe fees)",
+          netYieldText: "$21.10 / pass (25/cohort × 4 cohorts/yr = $175.83/mo)",
+          loadText: "3.5 hrs/mo ongoing",
+          role: "High-Margin North American Wedge",
+          roleDetail: "Recruits experienced Canadian ESL teachers displaced by April 1, 2026 IRCC LINC CLB 5–8 funding cuts to serve stranded working newcomers and Canada's 275,530-strong Vietnamese-origin community.",
+          monthlyHoursPerUnit: 3.5,
+          monthlyNetPerUnit: 175.8333
+        },
+        {
+          id: "S4",
+          shortName: "VN-to-CA Bridge Bundle",
+          fullName: "S4: VN-to-CA Bridge Bundle",
+          color: "#0284c7",
+          baselineYieldHr: 42.00,
+          retailBenchmark: "6-issue pre-departure / PGWP pack at $45 wholesale",
+          splitCosts: "50/50 split with VN+CA coach pair ($1.50 fees)",
+          netYieldText: "$21.00 / pass (20/intake × 3 intakes/yr = $105.00/mo)",
+          loadText: "2.5 hrs/mo ongoing",
+          role: "Cross-Border Moat Builder",
+          roleDetail: "Targets PAL-exempt K–12 & graduate pathways plus PGWP CLB 5–7 speaking readiness via study-abroad consultancies—proving multi-coach pairwise vault portability from Saigon to Toronto/Vancouver.",
+          monthlyHoursPerUnit: 2.5,
+          monthlyNetPerUnit: 105.0
+        },
+        {
+          id: "S1",
+          shortName: "Founding Imprint (Vietnam)",
+          fullName: "S1: Founding Imprint (Vietnam)",
+          color: "#d97706",
+          baselineYieldHr: 18.00,
+          retailBenchmark: "4-issue Season Pass at $24 USD (~600,000 VND)",
+          splitCosts: "70/30 Managed Imprint ($0.90 payment fees)",
+          netYieldText: "$6.30 / pass (30/cohort × 4 cohorts/yr = $63.00/mo)",
+          loadText: "3.5 hrs/mo ongoing",
+          role: "Wave 1 Proof & Showcase Generator",
+          roleDetail: "Low-friction Zalo dual-surface launch vehicle with 3–5 micro-creators. Generates real Month-1-vs-Month-4 encrypted Parent Showcases that convert Wave 2 B2B boutique center directors.",
+          monthlyHoursPerUnit: 3.5,
+          monthlyNetPerUnit: 63.0
+        },
+        {
+          id: "S5",
+          shortName: "Print-to-Voice Internal Cohort Kit",
+          fullName: "S5: Print-to-Voice Internal Cohort Kit",
+          color: "#7c3aed",
+          baselineYieldHr: 16.67,
+          retailBenchmark: "Internal workshop workbook + QR seat at $20 USD (~500,000 VND)",
+          splitCosts: "60/40 host-to-platform ($2.00 print + QR ops)",
+          netYieldText: "$6.00 / kit (25/event × 4 events/yr = $50.00/mo)",
+          loadText: "3.0 hrs/mo ongoing",
+          role: "Wave 1 Usability Lab",
+          roleDetail: "Restricted strictly to internal cohort workbooks (never retail print under Vietnam Publishing Law 19/2012 & Law 17/2026). Validates live Home Screen PWA installation and single-use QR anti-piracy.",
+          monthlyHoursPerUnit: 3.0,
+          monthlyNetPerUnit: 50.0
+        }
+      ];
+
+      const WAVE_SCENARIOS = [
+        {
+          id: "wave1-setup",
+          name: "Wave 1 Launch — Month 1 Setup (2 VN Imprints + 1 Workshop)",
+          opsHours: 70,
+          capPct: 87.5,
+          weeklyTotal: 37.5,
+          status: "warn",
+          statusText: "87.5% Cap (Peak Setup)",
+          barColor: "#d97706",
+          revText: "$176/mo once live",
+          partnersText: "3 Pilot Partners",
+          notes: [
+            "Consumes 70 hrs in Month 1 for initial playbook setup, onboarding, and bilingual mobile validation (87.5% of 80-hr ops cap).",
+            "Preserves the full 80 hrs/mo core engineering & security QA reserve (37.5 hrs/wk total founder load).",
+            "Settles rapidly down to ~12 ongoing ops hrs/mo once cohorts launch, freeing bandwidth to pitch Wave 2 centers."
+          ]
+        },
+        {
+          id: "wave1-steady",
+          name: "Wave 1 Steady State — Ongoing Operations",
+          opsHours: 12,
+          capPct: 15.0,
+          weeklyTotal: 23.0,
+          status: "safe",
+          statusText: "15.0% Cap (Validation)",
+          barColor: "#059669",
+          revText: "~$176/mo net",
+          partnersText: "3 Active Partners",
+          notes: [
+            "Drops to ~12 ongoing hrs/mo once Wave 1 cohorts are running smoothly.",
+            "Primary deliverable is proof, not cashflow: real Week-1 speaking activation, iOS Home Screen install metrics, and Month-1-vs-Month-4 Showcases.",
+            "Leaves 68 hrs/mo of commercial slack to close Wave 2 Boutique Center Packs (S3)."
+          ]
+        },
+        {
+          id: "wave3",
+          name: "Wave 3 Scaled Portfolio — Months 7–12 (23 Active Partners)",
+          opsHours: 63,
+          capPct: 78.8,
+          weeklyTotal: 35.8,
+          status: "safe",
+          statusText: "78.8% Cap (Self-Sustaining)",
+          barColor: "#0f766e",
+          revText: "~$2,192/mo (~$26.3k/yr)",
+          partnersText: "23 Active Partners",
+          notes: [
+            "Reaches an illustrative ~$2,192/month net recurring revenue (~$26,300/year) inside 63 ongoing ops hrs/mo.",
+            "After ~$35/mo lean Cloudflare edge hosting overhead, confirms commercial self-sufficiency ahead of Horizon 2 federation.",
+            "Syndicating Circular 19/2026 Guest Editorial Fellows across B2B centers drives the highest yield per founder hour ($53.75/hr)."
+          ]
+        },
+        {
+          id: "burnout",
+          name: "Anti-Pattern — Launching All 6 Strategies in Month 1",
+          opsHours: 224,
+          capPct: 280.0,
+          weeklyTotal: 76.0,
+          status: "danger",
+          statusText: "280% Cap (Burnout)",
+          barColor: "#dc2626",
+          revText: "Delayed / Stalled",
+          partnersText: "6 Unvalidated Tracks",
+          notes: [
+            "Playbook creation (contracts, pricing pages, compliance briefs, onboarding) across all 6 tracks demands 224 ops hrs in Month 1.",
+            "Consumes 280% of the 80-hr operations budget and forces total founder workload to 76 hrs/week (304 hrs/month).",
+            "Structurally fatal for a Company of One: starves core engineering, breaks security QA, and fractures market focus."
+          ]
+        }
+      ];
+
+      /* ================= TAB SWITCHING ================= */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          tabButtons.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          tabPanels.forEach(function (p) {
+            p.classList.toggle("active", p.id === "tab-" + target);
+          });
+        });
+      });
+
+      /* ================= TAB 1: YIELD & SYNDICATION ================= */
+      let s2Centers = 10;
+      let selectedStrategyId = "S2";
+
+      const s2Slider = document.getElementById("s2Slider");
+      const s2CenterReadout = document.getElementById("s2CenterReadout");
+      const s2ModePill = document.getElementById("s2ModePill");
+      const resetS2Btn = document.getElementById("resetS2Btn");
+      const yieldBarList = document.getElementById("yieldBarList");
+      const strategyDetail = document.getElementById("strategyDetail");
+      const inspectorCode = document.getElementById("inspectorCode");
+      const kpiTopYield = document.getElementById("kpiTopYield");
+      const kpiTopBadge = document.getElementById("kpiTopBadge");
+      const kpiTopSub = document.getElementById("kpiTopSub");
+
+      function getCurrentYield(st) {
+        if (st.id === "S2") {
+          return (86 * s2Centers) / 16;
+        }
+        return st.baselineYieldHr;
+      }
+
+      function renderYieldTab() {
+        const computed = STRATEGIES.map(function (st) {
+          return {
+            st: st,
+            yieldHr: getCurrentYield(st)
+          };
+        }).sort(function (a, b) {
+          return b.yieldHr - a.yieldHr;
+        });
+
+        const maxVal = Math.max(60, computed[0].yieldHr * 1.05);
+
+        // Update Top Yield KPI dynamically
+        const top = computed[0];
+        kpiTopYield.textContent = "$" + top.yieldHr.toFixed(2) + "/hr";
+        if (top.st.id === "S2") {
+          kpiTopBadge.textContent = "S2 @ " + s2Centers + (s2Centers === 1 ? " Center" : " Centers");
+          kpiTopSub.textContent = s2Centers === 10
+            ? "10× jump from $5.38/hr at 1 center"
+            : "Simulated: $" + (86 * s2Centers) + "/season across " + s2Centers + " centers";
+        } else {
+          kpiTopBadge.textContent = top.st.id + " Leads";
+          kpiTopSub.textContent = "S2 drops to $" + getCurrentYield(STRATEGIES[0]).toFixed(2) + "/hr at " + s2Centers + (s2Centers === 1 ? " center" : " centers");
+        }
+
+        // Update slider badge
+        s2CenterReadout.textContent = s2Centers + (s2Centers === 1 ? " center" : " centers");
+        if (s2Centers === 10) {
+          s2ModePill.textContent = "Report Baseline: 10 Centers";
+          s2ModePill.classList.add("baseline");
+        } else {
+          s2ModePill.textContent = "Simulated (" + s2Centers + "× Reach)";
+          s2ModePill.classList.remove("baseline");
+        }
+
+        // Render Bars
+        yieldBarList.innerHTML = "";
+        computed.forEach(function (item) {
+          const st = item.st;
+          const pct = Math.min(100, (item.yieldHr / maxVal) * 100);
+          const row = document.createElement("div");
+          row.className = "bar-item" + (st.id === selectedStrategyId ? " selected" : "");
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
+
+          const subRight = st.id === "S2"
+            ? "$" + (86 * s2Centers) + "/season · 16h one-time"
+            : st.loadText;
+
+          row.innerHTML =
+            '<div class="bar-meta">' +
+              '<span class="bar-name">' +
+                '<span class="code-chip" style="background:' + st.color + ';">' + st.id + '</span>' +
+                '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + st.shortName + '</span>' +
+              '</span>' +
+              '<span class="bar-val">$' + item.yieldHr.toFixed(2) + '/hr</span>' +
+            '</div>' +
+            '<div class="bar-track">' +
+              '<div class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + st.color + ';"></div>' +
+            '</div>' +
+            '<div class="bar-subline">' +
+              '<span>' + st.role + '</span>' +
+              '<span>' + subRight + '</span>' +
+            '</div>';
+
+          row.addEventListener("click", function () {
+            selectedStrategyId = st.id;
+            renderYieldTab();
+          });
+          row.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectedStrategyId = st.id;
+              renderYieldTab();
+            }
+          });
+          yieldBarList.appendChild(row);
+        });
+
+        renderStrategyDetail();
+      }
+
+      function renderStrategyDetail() {
+        const st = STRATEGIES.find(function (x) { return x.id === selectedStrategyId; }) || STRATEGIES[0];
+        const y = getCurrentYield(st);
+        inspectorCode.textContent = st.id;
+
+        const dynamicNetYield = st.id === "S2"
+          ? "$" + (86 * s2Centers) + " / season (" + s2Centers + (s2Centers === 1 ? " center" : " centers") + "; baseline 10 = $860)"
+          : st.netYieldText;
+
+        const dynamicSplit = st.id === "S2"
+          ? "25% teacher royalty ($" + (30 * s2Centers) + "/season; $" + (120 * s2Centers) + "/yr at 4 seasons) + $" + (4 * s2Centers) + " ops"
+          : st.splitCosts;
+
+        strategyDetail.innerHTML =
+          '<div class="detail-hero">' +
+            '<div class="detail-role">' + st.role + '</div>' +
+            '<div class="detail-title">' + st.fullName + '</div>' +
+            '<div class="detail-yield-row">' +
+              '<span class="detail-big">$' + y.toFixed(2) + '/hr</span>' +
+              '<span style="font-size:11px; color:var(--text-subtle);">Modeled founder yield' + (st.id === "S2" && s2Centers !== 10 ? " (simulated)" : " (baseline)") + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="detail-grid">' +
+            '<div class="stat-tile">' +
+              '<div class="stat-tile-label">Unit &amp; Retail Benchmark</div>' +
+              '<div class="stat-tile-val">' + st.retailBenchmark + '</div>' +
+            '</div>' +
+            '<div class="stat-tile">' +
+              '<div class="stat-tile-label">Ongoing / Packaging Load</div>' +
+              '<div class="stat-tile-val">' + st.loadText + '</div>' +
+            '</div>' +
+            '<div class="stat-tile">' +
+              '<div class="stat-tile-label">Platform Split &amp; Direct Costs</div>' +
+              '<div class="stat-tile-val">' + dynamicSplit + '</div>' +
+            '</div>' +
+            '<div class="stat-tile">' +
+              '<div class="stat-tile-label">Est. Net Platform Yield</div>' +
+              '<div class="stat-tile-val">' + dynamicNetYield + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="insight-callout">' +
+            '<strong>Strategic Takeaway:</strong> ' + st.roleDetail +
+          '</div>';
+      }
+
+      s2Slider.addEventListener("input", function () {
+        s2Centers = parseInt(s2Slider.value, 10);
+        renderYieldTab();
+      });
+
+      resetS2Btn.addEventListener("click", function () {
+        s2Centers = 10;
+        s2Slider.value = "10";
+        renderYieldTab();
+      });
+
+      /* ================= TAB 2: WAVE CAPACITY STRESS-TEST ================= */
+      let selectedScenarioId = "wave3";
+      const scenarioCards = document.getElementById("scenarioCards");
+      const waveDetailTitle = document.getElementById("waveDetailTitle");
+      const waveDetailBadge = document.getElementById("waveDetailBadge");
+      const gaugeArc = document.getElementById("gaugeArc");
+      const gaugePct = document.getElementById("gaugePct");
+      const gaugeHrs = document.getElementById("gaugeHrs");
+      const gaugeWk = document.getElementById("gaugeWk");
+      const waveMiniStats = document.getElementById("waveMiniStats");
+      const waveNotes = document.getElementById("waveNotes");
+
+      function renderWaveTab() {
+        const maxHrsScale = 240; // accommodates 224h burnout bar
+        const capLeftPct = (80 / maxHrsScale) * 100; // 33.33%
+
+        scenarioCards.innerHTML = "";
+        WAVE_SCENARIOS.forEach(function (sc) {
+          const widthPct = Math.min(100, (sc.opsHours / maxHrsScale) * 100);
+          const card = document.createElement("div");
+          card.className = "scenario-card" +
+            (sc.id === selectedScenarioId ? " active" : "") +
+            (sc.status === "danger" ? " danger-card" : "");
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+
+          const badgeCls = sc.status === "danger" ? "status-danger" : (sc.status === "warn" ? "status-warn" : "status-safe");
+
+          card.innerHTML =
+            '<div class="sc-top">' +
+              '<span class="sc-name">' + sc.name + '</span>' +
+              '<span class="status-badge ' + badgeCls + '">' + sc.statusText + '</span>' +
+            '</div>' +
+            '<div class="sc-bar-wrap">' +
+              '<div class="sc-bar-fill" style="width:' + widthPct.toFixed(1) + '%; background:' + sc.barColor + ';">' + sc.opsHours + 'h</div>' +
+              '<div class="cap-marker" style="left:' + capLeftPct.toFixed(2) + '%;" title="80 hr/mo Ops Budget Cap"></div>' +
+            '</div>' +
+            '<div class="sc-meta">' +
+              '<span>' + sc.partnersText + ' · ' + sc.weeklyTotal.toFixed(1) + ' hrs/wk total</span>' +
+              '<strong style="color:var(--text);">' + sc.revText + '</strong>' +
+            '</div>';
+
+          card.addEventListener("click", function () {
+            selectedScenarioId = sc.id;
+            renderWaveTab();
+          });
+          card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectedScenarioId = sc.id;
+              renderWaveTab();
+            }
+          });
+          scenarioCards.appendChild(card);
+        });
+
+        const active = WAVE_SCENARIOS.find(function (s) { return s.id === selectedScenarioId; }) || WAVE_SCENARIOS[2];
+        waveDetailTitle.textContent = active.id === "burnout" ? "Burnout Risk Analysis" : "Wave Capacity Diagnostics";
+        waveDetailBadge.textContent = active.statusText;
+        waveDetailBadge.className = "status-badge " + (active.status === "danger" ? "status-danger" : (active.status === "warn" ? "status-warn" : "status-safe"));
+
+        // Semi-circle gauge arc (length = PI * 96 ≈ 301.59)
+        const arcLen = 301.6;
+        const clampedRatio = Math.min(1, active.capPct / 100);
+        gaugeArc.style.strokeDashoffset = (arcLen * (1 - clampedRatio)).toFixed(1);
+        gaugeArc.style.stroke = active.barColor;
+        gaugePct.textContent = active.capPct.toFixed(1) + "%";
+        gaugeHrs.textContent = active.opsHours + " / 80 ops hrs/mo";
+        gaugeWk.textContent = active.weeklyTotal.toFixed(1) + " hrs/wk total (incl. 80h eng)";
+
+        waveMiniStats.innerHTML =
+          '<div class="stat-tile">' +
+            '<div class="stat-tile-label">Commercial Scope</div>' +
+            '<div class="stat-tile-val">' + active.partnersText + '</div>' +
+          '</div>' +
+          '<div class="stat-tile">' +
+            '<div class="stat-tile-label">Modeled Net Revenue</div>' +
+            '<div class="stat-tile-val" style="color:' + (active.status === "danger" ? "var(--danger)" : "var(--accent)") + ';">' + active.revText + '</div>' +
+          '</div>';
+
+        waveNotes.innerHTML = active.notes.map(function (n) {
+          return "<li>" + n + "</li>";
+        }).join("");
+      }
+
+      /* ================= TAB 3: INTERACTIVE PORTFOLIO SANDBOX ================= */
+      const SANDBOX_ITEMS = [
+        { id: "S3", label: "S3: Zero-Liability Center Packs", unitDesc: "$101/mo · 2.0h/mo", max: 25 },
+        { id: "S1b", label: "S1b: Canada CLB 5–8 Imprints", unitDesc: "$175.83/mo · 3.5h/mo", max: 10 },
+        { id: "S4", label: "S4: VN-to-CA Bridge Bundles", unitDesc: "$105/mo · 2.5h/mo", max: 10 },
+        { id: "S1", label: "S1: Vietnam Founding Imprints", unitDesc: "$63/mo · 3.5h/mo", max: 12 },
+        { id: "S5", label: "S5: Print-to-Voice Workshops", unitDesc: "$50/mo · 3.0h/mo", max: 10 },
+        { id: "S2", label: "S2: Quarterly Fellow Tracks", unitDesc: "Syndicated to S3 centers · 5.3h/mo", max: 6 }
+      ];
+
+      const PRESETS = {
+        wave1: { S3: 0, S1b: 0, S4: 0, S1: 2, S5: 1, S2: 0 },
+        wave2: { S3: 4, S1b: 1, S4: 0, S1: 2, S5: 1, S2: 1 },
+        wave3: { S3: 10, S1b: 3, S4: 2, S1: 3, S5: 2, S2: 1 },
+        overload: { S3: 10, S1b: 5, S4: 5, S1: 6, S5: 5, S2: 3 }
+      };
+
+      let sbCounts = Object.assign({}, PRESETS.wave1);
+      let activePreset = "wave1";
+
+      const sandboxRows = document.getElementById("sandboxRows");
+      const presetBtns = document.querySelectorAll(".preset-btn");
+      const sbStatusBadge = document.getElementById("sbStatusBadge");
+      const sbNetRev = document.getElementById("sbNetRev");
+      const sbAfterInfra = document.getElementById("sbAfterInfra");
+      const sbAnnualRev = document.getElementById("sbAnnualRev");
+      const sbBlendedYield = document.getElementById("sbBlendedYield");
+      const sbOpsHours = document.getElementById("sbOpsHours");
+      const sbCapPct = document.getElementById("sbCapPct");
+      const sbWeeklyLoad = document.getElementById("sbWeeklyLoad");
+      const sbBarLabel = document.getElementById("sbBarLabel");
+      const sbBarFill = document.getElementById("sbBarFill");
+      const sbCapMarker = document.getElementById("sbCapMarker");
+      const sbFeedbackText = document.getElementById("sbFeedbackText");
+
+      function calcItemMonthly(id, count) {
+        if (id === "S2") {
+          const centers = Math.max(1, sbCounts.S3);
+          const rev = count * ((86 * centers) / 3); // 1 season per quarter = /3 months
+          const hrs = count * (16 / 3);
+          return { rev: rev, hrs: hrs, note: sbCounts.S3 === 0 ? "1 center min" : centers + " centers" };
+        }
+        const st = STRATEGIES.find(function (x) { return x.id === id; });
+        return {
+          rev: count * st.monthlyNetPerUnit,
+          hrs: count * st.monthlyHoursPerUnit,
+          note: ""
+        };
+      }
+
+      function renderSandbox() {
+        sandboxRows.innerHTML = "";
+        let totalRev = 0;
+        let totalHrs = 0;
+
+        SANDBOX_ITEMS.forEach(function (item) {
+          const count = sbCounts[item.id];
+          const res = calcItemMonthly(item.id, count);
+          totalRev += res.rev;
+          totalHrs += res.hrs;
+
+          const row = document.createElement("div");
+          row.className = "sb-row";
+
+          const desc = item.id === "S2"
+            ? "Syndicated across " + Math.max(1, sbCounts.S3) + (Math.max(1, sbCounts.S3) === 1 ? " center" : " centers") + " · 5.3h/mo"
+            : item.unitDesc;
+
+          row.innerHTML =
+            '<div style="min-width:0;">' +
+              '<div class="sb-title">' + item.label + '</div>' +
+              '<div class="sb-sub">' + desc + '</div>' +
+            '</div>' +
+            '<div class="stepper">' +
+              '<button class="step-btn" type="button" data-id="' + item.id + '" data-delta="-1" aria-label="Decrease ' + item.label + '">−</button>' +
+              '<span class="step-num">' + count + '</span>' +
+              '<button class="step-btn" type="button" data-id="' + item.id + '" data-delta="1" aria-label="Increase ' + item.label + '">+</button>' +
+            '</div>' +
+            '<div class="sb-metric">' + res.hrs.toFixed(1) + 'h</div>' +
+            '<div class="sb-rev">$' + Math.round(res.rev).toLocaleString() + '</div>';
+
+          sandboxRows.appendChild(row);
+        });
+
+        // Attach stepper handlers
+        sandboxRows.querySelectorAll(".step-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-id");
+            const delta = parseInt(btn.getAttribute("data-delta"), 10);
+            const meta = SANDBOX_ITEMS.find(function (x) { return x.id === id; });
+            const next = Math.max(0, Math.min(meta.max, sbCounts[id] + delta));
+            sbCounts[id] = next;
+            activePreset = "";
+            presetBtns.forEach(function (b) { b.classList.remove("active"); });
+            renderSandbox();
+          });
+        });
+
+        const capPct = (totalHrs / 80) * 100;
+        const weeklyTotal = (80 + totalHrs) / 4;
+        const netAfterInfra = totalRev - 35;
+        const blended = totalHrs > 0 ? totalRev / totalHrs : 0;
+
+        sbNetRev.textContent = "$" + Math.round(totalRev).toLocaleString() + "/mo";
+        sbAfterInfra.textContent = (netAfterInfra >= 0 ? "$" + Math.round(netAfterInfra).toLocaleString() : "-$" + Math.abs(Math.round(netAfterInfra))) + "/mo after ~$35 edge infra";
+        sbAnnualRev.textContent = "$" + Math.round(totalRev * 12).toLocaleString() + "/yr";
+        sbBlendedYield.textContent = "Blended: $" + blended.toFixed(2) + "/ops hr";
+        sbOpsHours.textContent = totalHrs.toFixed(1) + " hrs/mo";
+        sbCapPct.textContent = capPct.toFixed(1) + "% of 80h ops budget";
+        sbWeeklyLoad.textContent = weeklyTotal.toFixed(1) + " hrs/wk";
+        sbBarLabel.textContent = totalHrs.toFixed(1) + "h / 80h (" + capPct.toFixed(0) + "%)";
+
+        // Scale bar dynamically if over 80h
+        const scaleMax = Math.max(80, totalHrs * 1.15);
+        sbBarFill.style.width = Math.min(100, (totalHrs / scaleMax) * 100).toFixed(1) + "%";
+        sbCapMarker.style.left = Math.min(99, (80 / scaleMax) * 100).toFixed(1) + "%";
+
+        if (totalHrs > 80) {
+          sbStatusBadge.textContent = "Over Capacity";
+          sbStatusBadge.className = "status-badge status-danger";
+          sbBarFill.style.background = "var(--danger)";
+          sbFeedbackText.innerHTML = '<span style="color:var(--danger); font-weight:600;">Exceeds 80h ops cap by ' + (totalHrs - 80).toFixed(1) + ' hrs/mo — threatens engineering &amp; QA reserve.</span>';
+        } else if (totalHrs >= 65) {
+          sbStatusBadge.textContent = "Near Cap";
+          sbStatusBadge.className = "status-badge status-warn";
+          sbBarFill.style.background = "var(--amber)";
+          sbFeedbackText.innerHTML = '<span>High utilization (' + (80 - totalHrs).toFixed(1) + 'h buffer left). Prioritize S3 Center Packs &amp; S2 syndication for leverage.</span>';
+        } else {
+          sbStatusBadge.textContent = "Within Cap";
+          sbStatusBadge.className = "status-badge status-safe";
+          sbBarFill.style.background = "var(--success)";
+          sbFeedbackText.innerHTML = '<span>Healthy solo-founder envelope (' + (80 - totalHrs).toFixed(1) + 'h ops slack). Core 80h/mo product build fully protected.</span>';
+        }
+      }
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activePreset = btn.getAttribute("data-preset");
+          sbCounts = Object.assign({}, PRESETS[activePreset]);
+          presetBtns.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderSandbox();
+        });
+      });
+
+      /* ================= INITIAL RENDER ================= */
+      renderYieldTab();
+      renderWaveTab();
+      renderSandbox();
+    })();
+  </script>
+</body>
+</html>
