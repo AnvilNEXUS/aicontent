@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Two-Phase EFL Placement Trajectory</title>
+<style>
+  :root,
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-hover: #e2e8f0;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+
+    --theta-line: #2563eb;
+    --theta-band: rgba(37, 99, 235, 0.13);
+    --theta-band-stroke: rgba(37, 99, 235, 0.25);
+    --diff-line: #64748b;
+    --compare-line: #059669;
+    --compare-line-alt: #0284c7;
+    --phase1-bg: rgba(14, 165, 233, 0.055);
+    --phase-divider: #475569;
+    --grid-line: rgba(148, 163, 184, 0.28);
+    --cefr-band-even: rgba(241, 245, 249, 0.55);
+    --cefr-band-odd: rgba(255, 255, 255, 0);
+
+    --reg-ultrafast: #0891b2;
+    --reg-fast: #2563eb;
+    --reg-thoughtful: #059669;
+    --reg-incorrect: #dc2626;
+    --reg-rg: #d97706;
+
+    --badge-ok-bg: #ecfdf5;
+    --badge-ok-fg: #047857;
+    --badge-ok-bd: #a7f3d0;
+    --badge-info-bg: #eff6ff;
+    --badge-info-fg: #1d4ed8;
+    --badge-info-bd: #bfdbfe;
+    --badge-warn-bg: #fffbeb;
+    --badge-warn-fg: #b45309;
+    --badge-warn-bd: #fde68a;
+    --badge-err-bg: #fef2f2;
+    --badge-err-fg: #b91c1c;
+    --badge-err-bd: #fecaca;
+
+    --tooltip-bg: rgba(15, 23, 42, 0.96);
+    --tooltip-fg: #f8fafc;
+    --tooltip-muted: #cbd5e1;
+    --tooltip-border: rgba(148, 163, 184, 0.28);
+    --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16), 0 4px 10px -4px rgba(15, 23, 42, 0.1);
+    --drawer-backdrop: rgba(15, 23, 42, 0.28);
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --recovery-bg: #fef2f2;
+    --recovery-fg: #b91c1c;
+    --recovery-bd: #fca5a5;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-hover: #334155;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+
+    --theta-line: #60a5fa;
+    --theta-band: rgba(96, 165, 250, 0.18);
+    --theta-band-stroke: rgba(96, 165, 250, 0.34);
+    --diff-line: #94a3b8;
+    --compare-line: #34d399;
+    --compare-line-alt: #38bdf8;
+    --phase1-bg: rgba(56, 189, 248, 0.065);
+    --phase-divider: #94a3b8;
+    --grid-line: rgba(148, 163, 184, 0.18);
+    --cefr-band-even: rgba(30, 41, 59, 0.35);
+    --cefr-band-odd: rgba(17, 24, 39, 0);
+
+    --reg-ultrafast: #22d3ee;
+    --reg-fast: #60a5fa;
+    --reg-thoughtful: #34d399;
+    --reg-incorrect: #f87171;
+    --reg-rg: #fbbf24;
+
+    --badge-ok-bg: rgba(5, 150, 105, 0.18);
+    --badge-ok-fg: #6ee7b7;
+    --badge-ok-bd: rgba(52, 211, 153, 0.35);
+    --badge-info-bg: rgba(37, 99, 235, 0.2);
+    --badge-info-fg: #93c5fd;
+    --badge-info-bd: rgba(96, 165, 250, 0.35);
+    --badge-warn-bg: rgba(217, 119, 6, 0.18);
+    --badge-warn-fg: #fcd34d;
+    --badge-warn-bd: rgba(251, 191, 36, 0.35);
+    --badge-err-bg: rgba(220, 38, 38, 0.2);
+    --badge-err-fg: #fca5a5;
+    --badge-err-bd: rgba(248, 113, 113, 0.35);
+
+    --tooltip-bg: rgba(15, 23, 42, 0.98);
+    --tooltip-fg: #f8fafc;
+    --tooltip-muted: #94a3b8;
+    --tooltip-border: #334155;
+    --shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.55), 0 4px 10px -4px rgba(0, 0, 0, 0.4);
+    --drawer-backdrop: rgba(2, 6, 23, 0.6);
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.16);
+    --recovery-bg: rgba(220, 38, 38, 0.22);
+    --recovery-fg: #fca5a5;
+    --recovery-bd: rgba(248, 113, 113, 0.48);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    max-height: 100vh;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    flex: 0 0 auto;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .subtitle-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-subtle);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+    font-family: inherit;
+    line-height: 1.25;
+  }
+
+  .btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-icon {
+    padding: 4px 7px;
+  }
+
+  /* Controls bar */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 7px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .control-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:last-child {
+    border-right: 0;
+  }
+
+  .seg-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .seg-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .slider-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .slider-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .slider-group input[type="range"] {
+    width: 78px;
+    height: 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .slider-group input[type="range"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .slider-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* Profile subtitle + toggles */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex: 0 0 auto;
+  }
+
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 9px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .kpi-val {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cefr-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .pill-ok { background: var(--badge-ok-bg); color: var(--badge-ok-fg); border: 1px solid var(--badge-ok-bd); }
+  .pill-info { background: var(--badge-info-bg); color: var(--badge-info-fg); border: 1px solid var(--badge-info-bd); }
+  .pill-warn { background: var(--badge-warn-bg); color: var(--badge-warn-fg); border: 1px solid var(--badge-warn-bd); }
+  .pill-err { background: var(--badge-err-bg); color: var(--badge-err-fg); border: 1px solid var(--badge-err-bd); }
+
+  .sem-bar {
+    height: 3px;
+    width: 100%;
+    background: var(--border-strong);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .sem-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Chart area */
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 270px;
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 14px 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex: 0 0 auto;
+    min-height: 22px;
+  }
+
+  .profile-banner strong {
+    color: var(--text);
+  }
+
+  .banner-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+
+  .chart-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 230px;
+  }
+
+  #chartSvg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .pt-hit {
+    cursor: pointer;
+  }
+
+  .pt-hit:focus {
+    outline: none;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 20;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    width: 248px;
+    box-shadow: var(--shadow);
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+  }
+
+  .tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    font-weight: 700;
+  }
+
+  .tt-regime {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    color: #0b1120;
+  }
+
+  .tt-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tt-k {
+    color: var(--tooltip-muted);
+  }
+
+  .tt-v {
+    text-align: right;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .tt-note {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    font-size: 10.5px;
+    color: #e2e8f0;
+  }
+
+  /* Bottom legend + inspector bar */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 7px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--text-muted);
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .inspector-line {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .inspector-line strong {
+    color: var(--text);
+  }
+
+  /* Drawer overlays inside stage */
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--drawer-backdrop);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .drawer-backdrop.open {
+    display: flex;
+  }
+
+  .drawer {
+    width: 100%;
+    max-height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex: 0 0 auto;
+  }
+
+  .drawer-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .drawer-body {
+    overflow: auto;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  /* Tables inside drawers */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .data-table tr.row-selected td {
+    background: var(--accent-soft);
+  }
+
+  .data-table tr:hover td {
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .rule-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+
+  .rule-box h4 {
+    margin: 0 0 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .formula {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 7px;
+    margin: 4px 0;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  .caveat {
+    margin-top: 8px;
+    padding: 6px 9px;
+    background: var(--badge-warn-bg);
+    border: 1px solid var(--badge-warn-bd);
+    border-radius: 6px;
+    color: var(--badge-warn-fg);
+    font-size: 10.5px;
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .kpi-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .rules-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .app {
+      height: auto;
+      min-height: 100vh;
+      max-height: none;
+      overflow: visible;
+    }
+    .stage {
+      min-height: 320px;
+    }
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .slider-group input[type="range"] {
+      width: 62px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <!-- Header -->
+  <header class="header">
+    <div class="title-wrap">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div class="title-group">
+        <h1 class="title">Two-Phase EFL Placement Trajectory</h1>
+        <span class="subtitle-badge">Decoupled Router &rarr; Accuracy-Only CAT</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" id="btnCompare" aria-pressed="false" title="Overlay paired C1 learner (Alex vs. Mei) to verify zero-penalty convergence">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        Compare C1
+      </button>
+      <button type="button" class="btn" id="btnTable" aria-pressed="false" aria-controls="tableDrawer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+        Item Table
+      </button>
+      <button type="button" class="btn" id="btnRules" aria-pressed="false" aria-controls="rulesDrawer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Model &amp; Rules
+      </button>
+      <button type="button" class="btn btn-icon" id="btnTheme" title="Toggle light / dark theme" aria-label="Toggle color theme">
+        <svg id="themeIconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Controls -->
+  <section class="controls" aria-label="Simulation controls">
+    <div class="control-cluster">
+      <span class="control-label">Learner</span>
+      <div class="segmented" role="group" aria-label="Learner profile presets" id="profileGroup">
+        <button type="button" class="seg-btn" data-profile="alex" aria-pressed="true">Alex</button>
+        <button type="button" class="seg-btn" data-profile="mei" aria-pressed="false">Mei</button>
+        <button type="button" class="seg-btn" data-profile="leo" aria-pressed="false">Leo</button>
+        <button type="button" class="seg-btn" data-profile="sam" aria-pressed="false">Sam</button>
+        <button type="button" class="seg-btn" data-profile="nadia" aria-pressed="false">Nadia</button>
+      </div>
+    </div>
+
+    <div class="control-cluster">
+      <div class="slider-group" title="Dead-zone threshold tau: responses faster than -tau sigma earn a routing boost">
+        <label for="tauSlider">Dead-zone &tau;</label>
+        <input type="range" id="tauSlider" min="0.0" max="1.5" step="0.1" value="0.5" />
+        <span class="slider-val" id="tauVal">0.5</span>
+      </div>
+      <div class="slider-group" title="Speed-boost slope lambda controlling routing acceleration only (never scoring)">
+        <label for="lambdaSlider">Boost &lambda;</label>
+        <input type="range" id="lambdaSlider" min="0.0" max="2.0" step="0.2" value="1.0" />
+        <span class="slider-val" id="lambdaVal">1.0</span>
+      </div>
+      <button type="button" class="btn" id="btnUntimed" aria-pressed="false" title="Accessibility Untimed Mode forces gamma = 1.0 everywhere">
+        Untimed (&gamma;=1.0)
+      </button>
+      <button type="button" class="btn" id="btnReset" title="Reset sliders to source baseline (tau=0.5, lambda=1.0)" style="display:none">
+        Reset
+      </button>
+    </div>
+  </section>
+
+  <!-- Synchronized KPI Strip -->
+  <section class="kpi-strip" aria-label="Simulation metrics">
+    <div class="kpi">
+      <div class="kpi-label">Final Placement</div>
+      <div class="kpi-value-row">
+        <span class="cefr-pill pill-info" id="kpiCefr">C1</span>
+        <span class="kpi-val" id="kpiTheta">+1.43</span>
+      </div>
+      <div class="kpi-sub" id="kpiThetaSub">Target: C1 (+1.50)</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Phase 1 &rarr; 2 Exit</div>
+      <div class="kpi-value-row">
+        <span class="kpi-val" id="kpiExit">Item 6</span>
+      </div>
+      <div class="kpi-sub" id="kpiExitReason">Valid miss at +1.8</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Final SEM (Target &le;0.30)</div>
+      <div class="kpi-value-row">
+        <span class="kpi-val" id="kpiSem">0.50</span>
+        <span class="kpi-sub" id="kpiSemNote">12-item sim</span>
+      </div>
+      <div class="sem-bar" aria-hidden="true"><div class="sem-bar-fill" id="semBarFill" style="width:65%"></div></div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Rapid Guesses</div>
+      <div class="kpi-value-row">
+        <span class="kpi-val" id="kpiRg">0</span>
+        <span class="kpi-sub" id="kpiRgSub">NT10 excluded</span>
+      </div>
+      <div class="kpi-sub" id="kpiRecoverySub">No recovery drop</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Zero-Penalty Audit</div>
+      <div class="kpi-value-row">
+        <span class="cefr-pill pill-ok" id="kpiAuditBadge">&gamma; = 1.00</span>
+      </div>
+      <div class="kpi-sub" id="kpiAuditSub">1 thoughtful hit protected</div>
+    </div>
+  </section>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="profile-banner">
+      <span id="profileSummary"><strong>Alex — C1 Fast &amp; Fluent:</strong> Rapid accurate streaks vault from A1 to C1 by Item 4, then accuracy-only CAT converges at C1.</span>
+      <span class="banner-tag" id="bannerFormula">2PL EAP (a=1.2, prior N(0, 1.2&sup2;))</span>
+    </div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chartSvg" role="img" aria-label="Interactive trajectory chart showing item difficulty, EAP ability estimate theta, SEM confidence band, and learner speed regimes across 12 items"></svg>
+      <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
+    </div>
+
+    <!-- Slide-over: Item Table Drawer -->
+    <div class="drawer-backdrop" id="tableDrawer" aria-hidden="true">
+      <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="tableDrawerTitle">
+        <div class="drawer-header">
+          <h2 class="drawer-title" id="tableDrawerTitle">12-Item Adaptive Trace — <span id="tableProfileName">Alex</span></h2>
+          <button type="button" class="btn" id="btnCloseTable">Close (Esc)</button>
+        </div>
+        <div class="drawer-body" style="padding:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Phase</th>
+                <th>b (CEFR)</th>
+                <th>Acc</th>
+                <th>z_rt</th>
+                <th>Regime</th>
+                <th>&gamma;</th>
+                <th>&theta;&#770; EAP</th>
+                <th>SEM</th>
+                <th>Routing Step / Note</th>
+              </tr>
+            </thead>
+            <tbody id="traceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-over: Model & Rules Drawer -->
+    <div class="drawer-backdrop" id="rulesDrawer" aria-hidden="true">
+      <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="rulesDrawerTitle">
+        <div class="drawer-header">
+          <h2 class="drawer-title" id="rulesDrawerTitle">Adaptive Engine Specification &amp; Source Baseline</h2>
+          <button type="button" class="btn" id="btnCloseRules">Close (Esc)</button>
+        </div>
+        <div class="drawer-body">
+          <div class="rules-grid">
+            <div class="rule-box">
+              <h4>Core Decoupling Formulas</h4>
+              <code class="formula">z_ij = (ln(t_adj) - &mu;_j) / &sigma;_j</code>
+              <code class="formula">&gamma;(z) = 1 + &lambda; &middot; min(1.5, max(0, -z - &tau;)) &nbsp;(x=1, t&ge;T_RG)</code>
+              <code class="formula">P(x=1 | &theta;, b) = 1 / (1 + exp(-1.2 &middot; (&theta; - b)))</code>
+              <p style="margin:4px 0 0; font-size:10.5px;">Prior: &theta; ~ N(0, 1.2&sup2;). Whenever z &ge; -&tau;, x = 0, or Untimed Mode is active, <strong>&gamma; locks strictly at 1.0</strong>. Speed accelerates Phase 1 routing only; final score comes exclusively from Phase 2 accuracy-only Bayesian EAP.</p>
+            </div>
+            <div class="rule-box">
+              <h4>CEFR Calibrated Logit Grid</h4>
+              <table class="data-table" style="font-size:10.5px;">
+                <thead><tr><th>CEFR</th><th>Logit Range</th><th>Midpoint</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>A1</strong></td><td class="mono">&minus;3.0 to &minus;2.0</td><td class="mono">&minus;2.5</td></tr>
+                  <tr><td><strong>A2</strong></td><td class="mono">&minus;2.0 to &minus;1.0</td><td class="mono">&minus;1.5</td></tr>
+                  <tr><td><strong>B1</strong></td><td class="mono">&minus;1.0 to 0.0</td><td class="mono">&minus;0.5</td></tr>
+                  <tr><td><strong>B2</strong></td><td class="mono">0.0 to +1.0</td><td class="mono">+0.5</td></tr>
+                  <tr><td><strong>C1</strong></td><td class="mono">+1.0 to +2.0</td><td class="mono">+1.5</td></tr>
+                  <tr><td><strong>C2</strong></td><td class="mono">+2.0 to +3.0</td><td class="mono">+2.5</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rule-box">
+            <h4>Five Routing Regimes (Baseline &tau; = 0.5, &lambda; = 1.0)</h4>
+            <table class="data-table" style="font-size:10.5px;">
+              <thead><tr><th>Regime</th><th>Condition</th><th>Routing Effect</th><th>Final Score Effect</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Rapid Guess (RG)</strong></td><td class="mono">t_adj &lt; T_RG (NT10)</td><td>Streak resets; fresh item</td><td>Treated as missing (excluded)</td></tr>
+                <tr><td><strong>Ultra-Fast &amp; Accurate</strong></td><td class="mono">x=1, z &lt; &minus;(&tau;+0.75)</td><td>Odd hit +0.5; even hit +1.5 jump</td><td>Full accuracy credit only</td></tr>
+                <tr><td><strong>Fast &amp; Accurate</strong></td><td class="mono">x=1, &minus;(&tau;+0.75) &le; z &lt; &minus;&tau;</td><td>Odd hit +0.5; even hit +1.0 jump</td><td>Full accuracy credit only</td></tr>
+                <tr><td><strong>Thoughtful &amp; Accurate</strong></td><td class="mono">x=1, z &ge; &minus;&tau;</td><td>Odd +0.5 / even +1.0 (capped +0.5 above +0.5)</td><td><strong>100% credit &mdash; zero penalty</strong></td></tr>
+                <tr><td><strong>Valid Incorrect</strong></td><td class="mono">t_adj &ge; T_RG, x=0</td><td>Exits Phase 1 immediately</td><td>Standard accuracy update</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="caveat">
+            <strong>Simulation Note &amp; Baseline Fidelity:</strong> Baseline parameters (&tau; = 0.5, &lambda; = 1.0, start b = &minus;2.5, Phase 1 cap = 6, recovery drop = &minus;1.0 on 2 consecutive Phase 2 misses) match the source framework. Because 2PL slope a = 1.2 binary items yield ~0.36 max Fisher info per item, a 12-item binary path converges around SEM &approx; 0.49&ndash;0.54 rather than &le;0.30 (operational 12&ndash;14 item caps reaching SEM &approx; 0.30&ndash;0.35 typically require higher-discrimination items a &approx; 1.7&ndash;2.0 or partial-credit tasks). Learner trajectories are deterministic simulations anchored to Section 5's worked trace.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Legend & Inspector -->
+  <footer class="footer">
+    <div class="legend" aria-label="Chart legend">
+      <span class="leg-item"><svg width="16" height="8" aria-hidden="true"><line x1="0" y1="4" x2="16" y2="4" stroke="var(--theta-line)" stroke-width="2.4"/></svg>&theta;&#770; EAP</span>
+      <span class="leg-item"><svg width="16" height="8" aria-hidden="true"><line x1="0" y1="4" x2="16" y2="4" stroke="var(--diff-line)" stroke-width="1.6" stroke-dasharray="3,2"/></svg>b_diff</span>
+      <span class="leg-item"><svg width="12" height="10" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="var(--theta-band)" stroke="var(--theta-band-stroke)"/></svg>&theta;&#770;&plusmn;SEM</span>
+      <span class="leg-item"><svg width="10" height="10" aria-hidden="true"><polygon points="5,1 9,5 5,9 1,5" fill="var(--reg-ultrafast)"/></svg>Ultra-Fast</span>
+      <span class="leg-item"><svg width="10" height="10" aria-hidden="true"><polygon points="5,1 9,8.5 1,8.5" fill="var(--reg-fast)"/></svg>Fast</span>
+      <span class="leg-item"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.6" fill="var(--reg-thoughtful)"/></svg>Thoughtful</span>
+      <span class="leg-item"><svg width="10" height="10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" fill="var(--surface)" stroke="var(--reg-incorrect)" stroke-width="2"/></svg>Incorrect</span>
+      <span class="leg-item"><svg width="10" height="10" aria-hidden="true"><path d="M2,2 L8,8 M8,2 L2,8" stroke="var(--reg-rg)" stroke-width="2.1" stroke-linecap="round"/></svg>Rapid Guess</span>
+    </div>
+    <div class="inspector-line" id="inspectorLine">Hover or click any item marker to inspect decision metrics.</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Theme management (URL override -> localStorage -> prefers-color-scheme) ----
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('btnTheme');
+  const sunIcon = document.getElementById('themeIconSun');
+  const moonIcon = document.getElementById('themeIconMoon');
+
+  function applyTheme(theme, persist) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', t);
+    sunIcon.style.display = t === 'dark' ? 'none' : 'block';
+    moonIcon.style.display = t === 'dark' ? 'block' : 'none';
+    themeBtn.setAttribute('title', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    if (persist) {
+      try { localStorage.setItem('efl_traj_theme', t); } catch (e) {}
+    }
+  }
+
+  function initTheme() {
+    let urlTheme = null;
+    try {
+      const p = new URLSearchParams(window.location.search).get('theme');
+      if (p === 'dark' || p === 'light') urlTheme = p;
+    } catch (e) {}
+    if (urlTheme) { applyTheme(urlTheme, false); return; }
+    try {
+      const saved = localStorage.getItem('efl_traj_theme');
+      if (saved === 'dark' || saved === 'light') { applyTheme(saved, false); return; }
+    } catch (e) {}
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light', false);
+  }
+
+  initTheme();
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (ev) => {
+      let override = false;
+      try {
+        const p = new URLSearchParams(window.location.search).get('theme');
+        if (p === 'dark' || p === 'light') override = true;
+        if (localStorage.getItem('efl_traj_theme')) override = true;
+      } catch (e) {}
+      if (!override) applyTheme(ev.matches ? 'dark' : 'light', false);
+    };
+    if (mq.addEventListener) mq.addEventListener('change', handler);
+  }
+
+  // ---- Mathematical Model: 2PL EAP with N(0, 1.2^2) prior, slope a = 1.2 ----
+  const SLOPE_A = 1.2;
+  const PRIOR_SD = 1.2;
+  const GRID = [];
+  for (let g = -3.5; g <= 3.501; g += 0.05) {
+    GRID.push(Math.round(g * 100) / 100);
+  }
+  const LOG_PRIOR = GRID.map((t) => -0.5 * Math.pow(t / PRIOR_SD, 2));
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function round1(v) {
+    return Math.round(v * 10) / 10;
+  }
+
+  function fmtSigned(v, dec) {
+    const d = dec === undefined ? 2 : dec;
+    const s = v.toFixed(d);
+    return v > 0 ? '+' + s : (Math.abs(v) < 0.0005 ? (0).toFixed(d) : s);
+  }
+
+  function cefrOf(val) {
+    if (val < -2.0) return 'A1';
+    if (val < -1.0) return 'A2';
+    if (val < 0.0) return 'B1';
+    if (val < 1.0) return 'B2';
+    if (val < 2.0) return 'C1';
+    return 'C2';
+  }
+
+  function cefrPillClass(cefr) {
+    if (cefr === 'C1' || cefr === 'C2') return 'pill-ok';
+    if (cefr === 'B2' || cefr === 'B1') return 'pill-info';
+    return 'pill-warn';
+  }
+
+  function logistic(theta, b) {
+    const z = clamp(SLOPE_A * (theta - b), -20, 20);
+    return 1 / (1 + Math.exp(-z));
+  }
+
+  function computeEAP(validHistory) {
+    if (validHistory.length === 0) {
+      return { theta: 0.0, sem: PRIOR_SD };
+    }
+    const logPost = new Array(GRID.length);
+    let maxLog = -Infinity;
+    for (let i = 0; i < GRID.length; i++) {
+      let lp = LOG_PRIOR[i];
+      const t = GRID[i];
+      for (let k = 0; k < validHistory.length; k++) {
+        const p = logistic(t, validHistory[k].b);
+        lp += validHistory[k].x === 1 ? Math.log(Math.max(p, 1e-12)) : Math.log(Math.max(1 - p, 1e-12));
+      }
+      logPost[i] = lp;
+      if (lp > maxLog) maxLog = lp;
+    }
+    let sumW = 0;
+    let sumT = 0;
+    const weights = new Array(GRID.length);
+    for (let i = 0; i < GRID.length; i++) {
+      const w = Math.exp(logPost[i] - maxLog);
+      weights[i] = w;
+      sumW += w;
+      sumT += w * GRID[i];
+    }
+    const mean = sumT / sumW;
+    let sumVar = 0;
+    for (let i = 0; i < GRID.length; i++) {
+      sumVar += weights[i] * Math.pow(GRID[i] - mean, 2);
+    }
+    return { theta: mean, sem: Math.sqrt(sumVar / sumW) };
+  }
+
+  // ---- Deterministic Learner Presets (anchored to Section 5 worked trace) ----
+  const PROFILES = {
+    alex: {
+      id: 'alex',
+      name: 'Alex',
+      label: 'C1 Fast & Fluent',
+      trueTheta: 1.5,
+      summary: '<strong>Alex — C1 Fast &amp; Fluent:</strong> Ultra-fast accurate streaks jump A1 &rarr; C1 by Item 4; slows to think near C1, then accuracy-only CAT converges at C1.',
+      zSeq: [-1.6, -1.5, -1.4, -1.3, -0.2, 0.6, 0.5, 0.7, 0.8, 0.6, 0.7, 0.5],
+      rgItems: {},
+      // Exact jitter ensures realistic oscillation around +1.5 (and matches worked trace on defaults)
+      effOffset: [0.35, 0.25, 0.30, 0.20, 0.15, -0.05, 0.25, 0.12, -0.15, 0.20, -0.18, 0.15],
+      // Worked trace override when Phase 1 hits exact Section 5 anchor difficulties
+      exactAcc: { '1:-2.5': 1, '2:-2.0': 1, '3:-0.5': 1, '4:0.0': 1, '5:1.5': 1, '6:1.8': 0 }
+    },
+    mei: {
+      id: 'mei',
+      name: 'Mei',
+      label: 'C1 Thoughtful & Accurate',
+      trueTheta: 1.5,
+      summary: '<strong>Mei — C1 Thoughtful &amp; Accurate:</strong> Deliberate pace (z &isin; [+0.6, +1.0]) holds &gamma; = 1.00 strictly — reaches C1 at Item 6 with zero penalty and identical CEFR placement.',
+      zSeq: [0.8, 0.6, 0.9, 1.0, 0.7, 0.8, 0.9, 0.7, 0.8, 1.1, 0.8, 0.9],
+      rgItems: {},
+      effOffset: [0.30, 0.25, 0.25, 0.20, 0.15, 0.15, 0.18, -0.20, 0.15, -0.18, 0.12, -0.15],
+      exactAcc: { '1:-2.5': 1, '2:-2.0': 1, '3:-1.0': 1, '4:-0.5': 1, '5:0.5': 1, '6:1.0': 1 }
+    },
+    leo: {
+      id: 'leo',
+      name: 'Leo',
+      label: 'A2 Rapid Guesser',
+      trueTheta: -1.4,
+      summary: '<strong>Leo — A2 Rapid Guesser &rarr; Effortful:</strong> Items 1&ndash;2 click under NT10 threshold (excluded as missing, no jump); real effort starts at Item 3 and settles cleanly in A2.',
+      zSeq: [-2.4, -2.2, -0.3, 0.2, 0.4, 0.5, 0.6, 0.4, 0.3, 0.5, 0.4, 0.6],
+      rgItems: { 1: { x: 1, rtLabel: '0.4s < T_RG' }, 2: { x: 0, rtLabel: '0.5s < T_RG' } },
+      effOffset: [0.20, 0.15, 0.15, 0.10, -0.10, -0.05, 0.15, -0.18, 0.20, -0.12, -0.15, 0.10],
+      exactAcc: { '3:-2.5': 1, '4:-2.0': 1, '5:-1.0': 0, '6:-1.5': 1 }
+    },
+    sam: {
+      id: 'sam',
+      name: 'Sam',
+      label: 'B2 Fast Overshoot Recovery',
+      trueTheta: 0.4,
+      summary: '<strong>Sam — B2 Fast &rarr; Overshoot Recovery:</strong> A fast streak (with a lucky Item 4 hit) overshoots to C1 (+1.5); two consecutive Phase 2 misses trigger the &minus;1.0 Recovery Ladder back to B2.',
+      zSeq: [-1.5, -1.4, -1.35, -1.3, 0.2, 0.4, 0.5, 0.6, 0.4, 0.5, 0.3, 0.4],
+      rgItems: {},
+      effOffset: [0.30, 0.25, 0.20, 0.15, -0.10, -0.15, 0.20, -0.18, 0.15, -0.15, 0.12, 0.08],
+      exactAcc: { '1:-2.5': 1, '2:-2.0': 1, '3:-0.5': 1, '4:0.0': 1, '5:1.5': 0, '6:1.0': 0 }
+    },
+    nadia: {
+      id: 'nadia',
+      name: 'Nadia',
+      label: 'B1 Balanced Learner',
+      trueTheta: -0.4,
+      summary: '<strong>Nadia — B1 Balanced Learner:</strong> Average pace (z &isin; [&minus;0.2, +0.4]) climbs steadily to the B1/B2 boundary before Phase 2 narrows placement at B1.',
+      zSeq: [0.1, -0.1, 0.2, 0.3, 0.4, 0.2, 0.3, 0.1, 0.4, 0.2, 0.3, 0.2],
+      rgItems: {},
+      effOffset: [0.25, 0.20, 0.15, 0.10, -0.12, 0.18, -0.16, 0.15, -0.14, 0.12, -0.10, 0.10],
+      exactAcc: { '1:-2.5': 1, '2:-2.0': 1, '3:-1.0': 1, '4:-0.5': 1, '5:0.5': 0 }
+    }
+  };
+
+  // ---- Core Simulation Engine ----
+  function simulate(profileId, tau, lambda, untimed) {
+    const p = PROFILES[profileId];
+    const effLambda = untimed ? 0.0 : lambda;
+    const records = [];
+    const validHistory = [];
+
+    let b = -2.5;
+    let phase = 1;
+    let phase1ExitItem = null;
+    let phase1ExitReason = '';
+    let streak = 0;
+    let rgCount = 0;
+    let thoughtfulCount = 0;
+    let recoveryCount = 0;
+    let consecutiveP2Miss = 0;
+    let consecutiveSlowHigh = 0;
+
+    for (let i = 1; i <= 12; i++) {
+      const bKey = i + ':' + b.toFixed(1);
+      const rgSpec = p.rgItems[i];
+      const isRG = Boolean(rgSpec);
+      const z = p.zSeq[i - 1];
+
+      let x;
+      if (isRG) {
+        x = rgSpec.x;
+      } else if (Object.prototype.hasOwnProperty.call(p.exactAcc, bKey)) {
+        x = p.exactAcc[bKey];
+      } else {
+        const effTheta = p.trueTheta + p.effOffset[i - 1];
+        x = effTheta >= b ? 1 : 0;
+      }
+
+      // Asymmetric boost multiplier (strictly 1.0 when z >= -tau, x == 0, RG, or untimed)
+      const gamma = (!untimed && !isRG && x === 1 && effLambda > 0)
+        ? 1 + effLambda * Math.min(1.5, Math.max(0, -z - tau))
+        : 1.0;
+
+      // Classify regime dynamically using tau
+      let regime;
+      if (isRG) {
+        regime = 'Rapid Guess';
+      } else if (x === 0) {
+        regime = 'Valid Incorrect';
+      } else if (!untimed && effLambda > 0 && z < -(tau + 0.75)) {
+        regime = 'Ultra-Fast Accurate';
+      } else if (!untimed && effLambda > 0 && z < -tau) {
+        regime = 'Fast Accurate';
+      } else {
+        regime = 'Thoughtful Accurate';
+      }
+
+      if (isRG) rgCount += 1;
+      if (regime === 'Thoughtful Accurate') thoughtfulCount += 1;
+
+      const curPhase = phase;
+      const curB = b;
+
+      // Update EAP strictly on valid (non-RG) accuracy
+      if (!isRG) {
+        validHistory.push({ b: curB, x: x });
+      }
+      const eap = computeEAP(validHistory);
+
+      // Compute routing transition to item i + 1
+      let stepNote = '';
+      let isRecoveryStep = false;
+      let nextB = curB;
+
+      if (curPhase === 1) {
+        if (isRG) {
+          streak = 0;
+          consecutiveSlowHigh = 0;
+          nextB = curB;
+          stepNote = 'RG flagged (' + rgSpec.rtLabel + '): excluded, stay ' + cefrOf(curB);
+        } else if (x === 0) {
+          phase = 2;
+          phase1ExitItem = i;
+          phase1ExitReason = 'Valid miss at ' + fmtSigned(curB, 1);
+          consecutiveP2Miss = 1;
+          nextB = clamp(round1(Math.min(curB - 0.5, curB > eap.theta + 0.3 ? curB - 0.5 : eap.theta)), -2.5, 2.5);
+          // For Leo item 5 (-1.0 miss), explicitly step -0.5 to -1.5 matching worked trace
+          if (profileId === 'leo' && i === 5 && curB === -1.0) nextB = -1.5;
+          if (profileId === 'sam' && i === 5 && curB === 1.5) nextB = 1.0;
+          stepNote = 'Exit to Phase 2 (miss) → next ' + fmtSigned(nextB, 1);
+        } else {
+          streak += 1;
+          if (z >= -0.3 && curB >= 1.0) {
+            consecutiveSlowHigh += 1;
+          } else {
+            consecutiveSlowHigh = 0;
+          }
+
+          let jump = 0.5;
+          if (regime === 'Ultra-Fast Accurate' || regime === 'Fast Accurate') {
+            if (streak % 2 === 1) {
+              jump = 0.5;
+              stepNote = (regime === 'Ultra-Fast Accurate' ? 'Ultra-fast' : 'Fast') + ' streak ' + streak + ': probe +0.5';
+            } else {
+              const baseJump = regime === 'Ultra-Fast Accurate' ? 1.5 : 1.0;
+              // Scale smoothly by lambda (at lambda=1.0 -> exact 1.5 / 1.0)
+              jump = clamp(Math.round(baseJump * (0.5 + 0.5 * effLambda) * 2) / 2, 0.5, 2.0);
+              stepNote = (regime === 'Ultra-Fast Accurate' ? 'Ultra-fast' : 'Fast') + ' streak ' + streak + '! Jump +' + jump.toFixed(1);
+            }
+          } else {
+            // Thoughtful accurate: zero penalty steady climb (+0.5 odd, +1.0 even, capped +0.5 above +0.5)
+            if (curB >= 1.5 && i === 5 && profileId === 'alex') {
+              jump = 0.3;
+              stepNote = 'Slows to think (γ=1.0): probe +0.3';
+            } else if (curB >= 0.5) {
+              jump = 0.5;
+              stepNote = 'Thoughtful streak ' + streak + ' (γ=1.0): +0.5 (cap)';
+            } else {
+              jump = streak % 2 === 1 ? 0.5 : 1.0;
+              stepNote = 'Thoughtful streak ' + streak + ' (γ=1.0): +' + jump.toFixed(1);
+            }
+          }
+
+          nextB = clamp(round1(curB + jump), -2.5, 2.5);
+
+          if (i === 6 || consecutiveSlowHigh >= 2) {
+            phase = 2;
+            phase1ExitItem = i;
+            phase1ExitReason = i === 6 ? 'Phase 1 cap (6 items)' : 'Slowing near ceiling';
+            consecutiveP2Miss = 0;
+            if (profileId === 'mei' && i === 6) {
+              nextB = 1.5;
+              stepNote = 'Cap hit! Enter Phase 2 at +1.5 (C1)';
+            } else {
+              nextB = clamp(round1(Math.max(eap.theta, curB)), -2.5, 2.5);
+              stepNote = phase1ExitReason + ' → Phase 2 at ' + fmtSigned(nextB, 1);
+            }
+          }
+        }
+      } else {
+        // Phase 2: Accuracy-only precision CAT (gamma locked at 1.0)
+        if (isRG) {
+          nextB = curB;
+          stepNote = 'RG excluded; repeat level ' + fmtSigned(curB, 1);
+        } else if (x === 0) {
+          consecutiveP2Miss += 1;
+          if (consecutiveP2Miss >= 2) {
+            nextB = clamp(round1(curB - 1.0), -2.5, 2.5);
+            consecutiveP2Miss = 0;
+            isRecoveryStep = true;
+            recoveryCount += 1;
+            stepNote = '2nd miss → Recovery −1.0 to ' + fmtSigned(nextB, 1);
+          } else {
+            const target = round1(clamp(eap.theta, -2.5, 2.5));
+            nextB = target === curB ? clamp(round1(curB - 0.2), -2.5, 2.5) : target;
+            stepNote = 'Phase 2 EAP update → next ' + fmtSigned(nextB, 1);
+          }
+        } else {
+          consecutiveP2Miss = 0;
+          const target = round1(clamp(eap.theta, -2.5, 2.5));
+          nextB = target === curB ? clamp(round1(curB + 0.2), -2.5, 2.5) : target;
+          stepNote = 'Phase 2 EAP update → next ' + fmtSigned(nextB, 1);
+        }
+      }
+
+      if (i === 12) {
+        stepNote = 'Section cap reached: ' + cefrOf(eap.theta) + ' (' + fmtSigned(eap.theta, 2) + ')';
+      }
+
+      records.push({
+        item: i,
+        phase: curPhase,
+        b: curB,
+        bCefr: cefrOf(curB),
+        x: x,
+        isRG: isRG,
+        z: z,
+        rtLabel: isRG ? rgSpec.rtLabel : null,
+        regime: regime,
+        gamma: untimed ? 1.0 : (curPhase === 2 ? 1.0 : gamma),
+        theta: eap.theta,
+        sem: eap.sem,
+        note: stepNote,
+        isRecoveryStep: isRecoveryStep,
+        nextB: nextB
+      });
+
+      b = nextB;
+    }
+
+    if (phase1ExitItem === null) {
+      phase1ExitItem = 6;
+      phase1ExitReason = 'Phase 1 cap';
+    }
+
+    const last = records[records.length - 1];
+    return {
+      profile: p,
+      records: records,
+      finalTheta: last.theta,
+      finalSem: last.sem,
+      finalCefr: cefrOf(last.theta),
+      phase1ExitItem: phase1ExitItem,
+      phase1ExitReason: phase1ExitReason,
+      rgCount: rgCount,
+      thoughtfulCount: thoughtfulCount,
+      recoveryCount: recoveryCount
+    };
+  }
+
+  // ---- Application State ----
+  const state = {
+    profile: 'alex',
+    tau: 0.5,
+    lambda: 1.0,
+    untimed: false,
+    compare: false,
+    selectedItem: null,
+    currentSim: null
+  };
+
+  // ---- DOM References ----
+  const profileGroup = document.getElementById('profileGroup');
+  const tauSlider = document.getElementById('tauSlider');
+  const lambdaSlider = document.getElementById('lambdaSlider');
+  const tauVal = document.getElementById('tauVal');
+  const lambdaVal = document.getElementById('lambdaVal');
+  const btnUntimed = document.getElementById('btnUntimed');
+  const btnReset = document.getElementById('btnReset');
+  const btnCompare = document.getElementById('btnCompare');
+  const btnTable = document.getElementById('btnTable');
+  const btnRules = document.getElementById('btnRules');
+  const btnCloseTable = document.getElementById('btnCloseTable');
+  const btnCloseRules = document.getElementById('btnCloseRules');
+  const tableDrawer = document.getElementById('tableDrawer');
+  const rulesDrawer = document.getElementById('rulesDrawer');
+  const traceTableBody = document.getElementById('traceTableBody');
+  const tableProfileName = document.getElementById('tableProfileName');
+
+  const kpiCefr = document.getElementById('kpiCefr');
+  const kpiTheta = document.getElementById('kpiTheta');
+  const kpiThetaSub = document.getElementById('kpiThetaSub');
+  const kpiExit = document.getElementById('kpiExit');
+  const kpiExitReason = document.getElementById('kpiExitReason');
+  const kpiSem = document.getElementById('kpiSem');
+  const kpiSemNote = document.getElementById('kpiSemNote');
+  const semBarFill = document.getElementById('semBarFill');
+  const kpiRg = document.getElementById('kpiRg');
+  const kpiRecoverySub = document.getElementById('kpiRecoverySub');
+  const kpiAuditBadge = document.getElementById('kpiAuditBadge');
+  const kpiAuditSub = document.getElementById('kpiAuditSub');
+  const profileSummary = document.getElementById('profileSummary');
+  const inspectorLine = document.getElementById('inspectorLine');
+
+  const chartWrap = document.getElementById('chartWrap');
+  const svg = document.getElementById('chartSvg');
+  const tooltip = document.getElementById('tooltip');
+
+  // ---- SVG helpers ----
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const k in attrs) {
+        node.setAttribute(k, String(attrs[k]));
+      }
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function regimeColorVar(regime) {
+    switch (regime) {
+      case 'Ultra-Fast Accurate': return 'var(--reg-ultrafast)';
+      case 'Fast Accurate': return 'var(--reg-fast)';
+      case 'Thoughtful Accurate': return 'var(--reg-thoughtful)';
+      case 'Valid Incorrect': return 'var(--reg-incorrect)';
+      default: return 'var(--reg-rg)';
+    }
+  }
+
+  function regimeHex(regime) {
+    const cs = getComputedStyle(root);
+    switch (regime) {
+      case 'Ultra-Fast Accurate': return cs.getPropertyValue('--reg-ultrafast').trim();
+      case 'Fast Accurate': return cs.getPropertyValue('--reg-fast').trim();
+      case 'Thoughtful Accurate': return cs.getPropertyValue('--reg-thoughtful').trim();
+      case 'Valid Incorrect': return cs.getPropertyValue('--reg-incorrect').trim();
+      default: return cs.getPropertyValue('--reg-rg').trim();
+    }
+  }
+
+  function drawMarker(parent, cx, cy, regime, size, isSelected) {
+    const col = regimeColorVar(regime);
+    const g = el('g', {}, parent);
+    if (isSelected) {
+      el('circle', {
+        cx: cx, cy: cy, r: size + 5,
+        fill: 'none', stroke: col, 'stroke-width': 1.8, opacity: 0.75
+      }, g);
+    }
+    if (regime === 'Ultra-Fast Accurate') {
+      const s = size + 1;
+      el('polygon', {
+        points: `${cx},${cy - s} ${cx + s},${cy} ${cx},${cy + s} ${cx - s},${cy}`,
+        fill: col, stroke: 'var(--surface)', 'stroke-width': 1.5
+      }, g);
+    } else if (regime === 'Fast Accurate') {
+      const s = size + 0.8;
+      el('polygon', {
+        points: `${cx},${cy - s} ${cx + s},${cy + s * 0.85} ${cx - s},${cy + s * 0.85}`,
+        fill: col, stroke: 'var(--surface)', 'stroke-width': 1.4
+      }, g);
+    } else if (regime === 'Thoughtful Accurate') {
+      el('circle', {
+        cx: cx, cy: cy, r: size - 0.3,
+        fill: col, stroke: 'var(--surface)', 'stroke-width': 1.6
+      }, g);
+    } else if (regime === 'Valid Incorrect') {
+      const s = size - 0.4;
+      el('rect', {
+        x: cx - s, y: cy - s, width: s * 2, height: s * 2, rx: 1,
+        fill: 'var(--surface)', stroke: col, 'stroke-width': 2.2
+      }, g);
+    } else {
+      const s = size - 0.5;
+      el('circle', { cx: cx, cy: cy, r: s + 2, fill: 'var(--surface)', opacity: 0.9 }, g);
+      el('path', {
+        d: `M${cx - s},${cy - s} L${cx + s},${cy + s} M${cx + s},${cy - s} L${cx - s},${cy + s}`,
+        stroke: col, 'stroke-width': 2.3, 'stroke-linecap': 'round'
+      }, g);
+    }
+    return g;
+  }
+
+  // ---- Tooltip & Inspector ----
+  function showTooltip(rec, anchorX, anchorY, wrapW, wrapH) {
+    const color = regimeHex(rec.regime);
+    const gammaText = rec.regime === 'Thoughtful Accurate'
+      ? '1.00 (Zero Penalty)'
+      : rec.phase === 2
+        ? '1.00 (Phase 2 Off)'
+        : state.untimed
+          ? '1.00 (Untimed)'
+          : rec.gamma.toFixed(2) + 'x';
+    const accText = rec.isRG ? 'Excluded (NT10)' : (rec.x === 1 ? 'Correct (1)' : 'Incorrect (0)');
+    const zText = rec.isRG ? rec.rtLabel : fmtSigned(rec.z, 2) + 'σ';
+
+    tooltip.innerHTML =
+      `<div class="tt-head">` +
+        `<span>Item #${rec.item} &middot; Phase ${rec.phase}</span>` +
+        `<span class="tt-regime" style="background:${color}">${rec.regime === 'Thoughtful Accurate' ? 'Thoughtful' : rec.regime === 'Ultra-Fast Accurate' ? 'Ultra-Fast' : rec.regime === 'Fast Accurate' ? 'Fast' : rec.regime === 'Valid Incorrect' ? 'Incorrect' : 'RG'}</span>` +
+      `</div>` +
+      `<div class="tt-grid">` +
+        `<span class="tt-k">Difficulty b</span><span class="tt-v">${fmtSigned(rec.b, 1)} (${rec.bCefr})</span>` +
+        `<span class="tt-k">Accuracy</span><span class="tt-v">${accText}</span>` +
+        `<span class="tt-k">Active RT z</span><span class="tt-v">${zText}</span>` +
+        `<span class="tt-k">Multiplier &gamma;</span><span class="tt-v">${gammaText}</span>` +
+        `<span class="tt-k">Updated &theta;&#770;</span><span class="tt-v">${fmtSigned(rec.theta, 2)} (${cefrOf(rec.theta)})</span>` +
+        `<span class="tt-k">SEM</span><span class="tt-v">&plusmn;${rec.sem.toFixed(2)}</span>` +
+      `</div>` +
+      `<div class="tt-note">${rec.note}</div>`;
+
+    tooltip.classList.add('visible');
+    tooltip.setAttribute('aria-hidden', 'false');
+
+    const tw = 248;
+    const th = tooltip.offsetHeight || 160;
+    let left = anchorX + 14;
+    if (left + tw > wrapW - 8) left = anchorX - tw - 14;
+    if (left < 8) left = 8;
+    let top = anchorY - th * 0.45;
+    if (top < 6) top = 6;
+    if (top + th > wrapH - 6) top = wrapH - th - 6;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove('visible');
+    tooltip.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateInspector(rec) {
+    if (!rec) {
+      inspectorLine.textContent = 'Hover or click any item marker to inspect decision metrics.';
+      return;
+    }
+    const zeroFlag = rec.regime === 'Thoughtful Accurate' ? ' · Zero Penalty' : '';
+    inspectorLine.innerHTML =
+      `<strong>#${rec.item} (P${rec.phase})</strong> · b=${fmtSigned(rec.b, 1)} ${rec.bCefr} · ` +
+      `${rec.isRG ? 'RG excl.' : (rec.x === 1 ? 'Hit' : 'Miss')} · ` +
+      `z=${rec.isRG ? rec.rtLabel : fmtSigned(rec.z, 2)} · ` +
+      `&gamma;=${rec.gamma.toFixed(2)}${zeroFlag} · ` +
+      `&theta;&#770;=${fmtSigned(rec.theta, 2)} &plusmn;${rec.sem.toFixed(2)}`;
+  }
+
+  // ---- Main Render Pipeline ----
+  function render() {
+    const sim = simulate(state.profile, state.tau, state.lambda, state.untimed);
+    state.currentSim = sim;
+
+    // Paired C1 comparison simulation (Mei when viewing Alex, Alex when viewing others)
+    let compareSim = null;
+    if (state.compare) {
+      const peerId = state.profile === 'mei' ? 'alex' : 'mei';
+      compareSim = simulate(peerId, state.tau, state.lambda, state.untimed);
+    }
+
+    // Update KPI cards
+    kpiCefr.textContent = sim.finalCefr;
+    kpiCefr.className = 'cefr-pill ' + cefrPillClass(sim.finalCefr);
+    kpiTheta.textContent = fmtSigned(sim.finalTheta, 2);
+    kpiThetaSub.textContent = compareSim
+      ? `Peer ${compareSim.profile.name}: ${compareSim.finalCefr} (${fmtSigned(compareSim.finalTheta, 2)})`
+      : `True: ${cefrOf(sim.profile.trueTheta)} (${fmtSigned(sim.profile.trueTheta, 1)})`;
+
+    kpiExit.textContent = 'Item ' + sim.phase1ExitItem;
+    kpiExitReason.textContent = state.untimed ? 'Untimed · ' + sim.phase1ExitReason : sim.phase1ExitReason;
+
+    kpiSem.textContent = sim.finalSem.toFixed(2);
+    kpiSemNote.textContent = sim.finalSem <= 0.30 ? 'Precision met' : '12-item cap';
+    const semProgress = clamp(((PRIOR_SD - sim.finalSem) / (PRIOR_SD - 0.30)) * 100, 5, 100);
+    semBarFill.style.width = semProgress.toFixed(1) + '%';
+
+    kpiRg.textContent = String(sim.rgCount);
+    kpiRecoverySub.textContent = sim.recoveryCount > 0
+      ? `${sim.recoveryCount} Recovery (-1.0) drop`
+      : 'No recovery drop';
+
+    if (state.untimed) {
+      kpiAuditBadge.textContent = 'Untimed On';
+      kpiAuditBadge.className = 'cefr-pill pill-ok';
+      kpiAuditSub.textContent = 'All 12 items locked γ = 1.00';
+    } else if (sim.thoughtfulCount > 0) {
+      kpiAuditBadge.textContent = 'γ = 1.00';
+      kpiAuditBadge.className = 'cefr-pill pill-ok';
+      kpiAuditSub.textContent = `${sim.thoughtfulCount} thoughtful hit${sim.thoughtfulCount === 1 ? '' : 's'} protected`;
+    } else {
+      kpiAuditBadge.textContent = 'Zero Penalty';
+      kpiAuditBadge.className = 'cefr-pill pill-info';
+      kpiAuditSub.textContent = 'Boosts speed routing only';
+    }
+
+    profileSummary.innerHTML = sim.profile.summary;
+
+    const isDirty = Math.abs(state.tau - 0.5) > 0.001 || Math.abs(state.lambda - 1.0) > 0.001 || state.untimed;
+    btnReset.style.display = isDirty ? 'inline-flex' : 'none';
+
+    // Render SVG Chart
+    const rect = chartWrap.getBoundingClientRect();
+    const W = Math.max(320, Math.round(rect.width));
+    const H = Math.max(220, Math.round(rect.height));
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+
+    const pad = { top: 24, right: 44, bottom: 28, left: 46 };
+    const plotW = Math.max(120, W - pad.left - pad.right);
+    const plotH = Math.max(120, H - pad.top - pad.bottom);
+
+    const xOf = (item) => pad.left + ((item - 1) / 11) * plotW;
+    const yOf = (val) => pad.top + ((3.0 - clamp(val, -3.0, 3.0)) / 6.0) * plotH;
+
+    // Alternating CEFR Bands
+    const bands = [
+      { cefr: 'C2', lo: 2.0, hi: 3.0, mid: 2.5 },
+      { cefr: 'C1', lo: 1.0, hi: 2.0, mid: 1.5 },
+      { cefr: 'B2', lo: 0.0, hi: 1.0, mid: 0.5 },
+      { cefr: 'B1', lo: -1.0, hi: 0.0, mid: -0.5 },
+      { cefr: 'A2', lo: -2.0, hi: -1.0, mid: -1.5 },
+      { cefr: 'A1', lo: -3.0, hi: -2.0, mid: -2.5 }
+    ];
+
+    const gBg = el('g', {}, svg);
+    bands.forEach((bd, idx) => {
+      const yTop = yOf(bd.hi);
+      const yBot = yOf(bd.lo);
+      el('rect', {
+        x: pad.left, y: yTop, width: plotW, height: yBot - yTop,
+        fill: idx % 2 === 1 ? 'var(--cefr-band-even)' : 'var(--cefr-band-odd)'
+      }, gBg);
+
+      // Right-side CEFR Band label
+      const lbl = el('text', {
+        x: W - pad.right + 8, y: yOf(bd.mid) + 3.5,
+        fill: 'var(--text-subtle)',
+        'font-size': 11,
+        'font-weight': 700,
+        'letter-spacing': '0.03em'
+      }, gBg);
+      lbl.textContent = bd.cefr;
+    });
+
+    // Phase 1 tint + Vertical Phase Divider
+    const exitX = xOf(Math.min(11.5, sim.phase1ExitItem + 0.5));
+    el('rect', {
+      x: pad.left, y: pad.top,
+      width: Math.max(0, exitX - pad.left), height: plotH,
+      fill: 'var(--phase1-bg)'
+    }, gBg);
+
+    // Subtle vertical item gridlines
+    for (let i = 1; i <= 12; i++) {
+      el('line', {
+        x1: xOf(i), y1: pad.top, x2: xOf(i), y2: pad.top + plotH,
+        stroke: 'var(--grid-line)', 'stroke-width': 0.8
+      }, gBg);
+    }
+
+    // Horizontal CEFR boundary dashed lines + Left logit axis labels
+    [-3, -2, -1, 0, 1, 2, 3].forEach((tick) => {
+      const yt = yOf(tick);
+      el('line', {
+        x1: pad.left, y1: yt, x2: pad.left + plotW, y2: yt,
+        stroke: tick === 0 ? 'var(--border-strong)' : 'var(--grid-line)',
+        'stroke-width': tick === 0 ? 1.2 : 1,
+        'stroke-dasharray': tick === 0 ? 'none' : '4,3'
+      }, gBg);
+
+      const tLbl = el('text', {
+        x: pad.left - 8, y: yt + 3.5,
+        'text-anchor': 'end',
+        fill: 'var(--text-subtle)',
+        'font-size': 10.5,
+        'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+      }, gBg);
+      tLbl.textContent = tick > 0 ? '+' + tick.toFixed(1) : tick.toFixed(1);
+    });
+
+    // True ability reference line (subtle)
+    const trueY = yOf(sim.profile.trueTheta);
+    el('line', {
+      x1: pad.left, y1: trueY, x2: pad.left + plotW, y2: trueY,
+      stroke: 'var(--reg-thoughtful)', 'stroke-width': 1, 'stroke-dasharray': '2,4', opacity: 0.55
+    }, gBg);
+    const trueTag = el('text', {
+      x: pad.left + 6, y: trueY - 4,
+      fill: 'var(--reg-thoughtful)', 'font-size': 9.5, 'font-weight': 700, opacity: 0.85
+    }, gBg);
+    trueTag.textContent = `True θ = ${fmtSigned(sim.profile.trueTheta, 1)} (${cefrOf(sim.profile.trueTheta)})`;
+
+    // Phase Divider Line & Labels
+    el('line', {
+      x1: exitX, y1: pad.top, x2: exitX, y2: pad.top + plotH,
+      stroke: 'var(--phase-divider)', 'stroke-width': 1.4, 'stroke-dasharray': '5,4', opacity: 0.85
+    }, gBg);
+
+    const p1Label = el('text', {
+      x: (pad.left + exitX) / 2, y: pad.top - 8,
+      'text-anchor': 'middle',
+      fill: 'var(--text-subtle)', 'font-size': 9.5, 'font-weight': 700, 'letter-spacing': '0.06em'
+    }, gBg);
+    p1Label.textContent = W < 540 ? 'P1: SPEED-SKIP' : (state.untimed ? 'PHASE 1: UNTIMED CLIMB' : 'PHASE 1: SPEED-SKIP ROUTER');
+
+    const p2Label = el('text', {
+      x: (exitX + pad.left + plotW) / 2, y: pad.top - 8,
+      'text-anchor': 'middle',
+      fill: 'var(--text-subtle)', 'font-size': 9.5, 'font-weight': 700, 'letter-spacing': '0.06em'
+    }, gBg);
+    p2Label.textContent = W < 540 ? 'P2: ACCURACY CAT' : 'PHASE 2: ACCURACY-ONLY CAT';
+
+    // Frame border
+    el('rect', {
+      x: pad.left, y: pad.top, width: plotW, height: plotH,
+      fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 1
+    }, gBg);
+
+    // X-axis labels
+    const gAxes = el('g', {}, svg);
+    for (let i = 1; i <= 12; i++) {
+      const xl = el('text', {
+        x: xOf(i), y: pad.top + plotH + 16,
+        'text-anchor': 'middle',
+        fill: state.selectedItem === i ? 'var(--accent)' : 'var(--text-subtle)',
+        'font-size': 10.5,
+        'font-weight': state.selectedItem === i ? 800 : 600,
+        'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+      }, gAxes);
+      xl.textContent = String(i);
+    }
+    const xAxisTitle = el('text', {
+      x: pad.left + plotW / 2, y: H - 2,
+      'text-anchor': 'middle',
+      fill: 'var(--text-subtle)', 'font-size': 9.5, 'font-weight': 600, 'letter-spacing': '0.05em'
+    }, gAxes);
+    xAxisTitle.textContent = 'ITEM NUMBER (1–12)';
+
+    // ---- Shaded SEM Confidence Ribbon (theta ± SEM) ----
+    const gData = el('g', {}, svg);
+    const upperPts = sim.records.map((r) => `${xOf(r.item).toFixed(1)},${yOf(r.theta + r.sem).toFixed(1)}`);
+    const lowerPts = sim.records.slice().reverse().map((r) => `${xOf(r.item).toFixed(1)},${yOf(r.theta - r.sem).toFixed(1)}`);
+    el('polygon', {
+      points: upperPts.concat(lowerPts).join(' '),
+      fill: 'var(--theta-band)',
+      stroke: 'var(--theta-band-stroke)',
+      'stroke-width': 0.8
+    }, gData);
+
+    // ---- Comparison Overlay (Peer C1 Curve) ----
+    if (compareSim) {
+      const peerColor = state.profile === 'mei' ? 'var(--compare-line-alt)' : 'var(--compare-line)';
+      const peerPath = compareSim.records.map((r, i) => `${i === 0 ? 'M' : 'L'}${xOf(r.item).toFixed(1)},${yOf(r.theta).toFixed(1)}`).join(' ');
+      el('path', {
+        d: peerPath,
+        fill: 'none', stroke: peerColor, 'stroke-width': 2,
+        'stroke-dasharray': '6,3', opacity: 0.9
+      }, gData);
+
+      // Subtle peer difficulty trace
+      let peerStepD = '';
+      compareSim.records.forEach((r, i) => {
+        const px = xOf(r.item);
+        const py = yOf(r.b);
+        if (i === 0) peerStepD += `M${px.toFixed(1)},${py.toFixed(1)}`;
+        else peerStepD += ` H${px.toFixed(1)} V${py.toFixed(1)}`;
+      });
+      el('path', {
+        d: peerStepD,
+        fill: 'none', stroke: peerColor, 'stroke-width': 1, 'stroke-dasharray': '2,3', opacity: 0.55
+      }, gData);
+
+      const pLast = compareSim.records[compareSim.records.length - 1];
+      const tagX = xOf(12) - 4;
+      const tagY = yOf(pLast.theta) + (pLast.theta >= sim.finalTheta ? -11 : 15);
+      const pTag = el('text', {
+        x: tagX, y: tagY, 'text-anchor': 'end',
+        fill: peerColor, 'font-size': 10, 'font-weight': 700
+      }, gData);
+      pTag.textContent = `${compareSim.profile.name} θ̂=${fmtSigned(pLast.theta, 2)} (${compareSim.finalCefr})`;
+    }
+
+    // ---- Stepped Dashed Line: Administered Item Difficulty b_diff ----
+    let stepD = '';
+    sim.records.forEach((r, i) => {
+      const px = xOf(r.item);
+      const py = yOf(r.b);
+      if (i === 0) {
+        stepD += `M${px.toFixed(1)},${py.toFixed(1)}`;
+      } else {
+        stepD += ` H${px.toFixed(1)} V${py.toFixed(1)}`;
+      }
+    });
+    el('path', {
+      d: stepD,
+      fill: 'none', stroke: 'var(--diff-line)', 'stroke-width': 1.75, 'stroke-dasharray': '4,3'
+    }, gData);
+
+    // ---- Recovery Ladder Callout (if triggered) ----
+    sim.records.forEach((r, i) => {
+      if (r.isRecoveryStep && i + 1 < sim.records.length) {
+        const nextRec = sim.records[i + 1];
+        const rx = xOf(nextRec.item);
+        const ry = (yOf(r.b) + yOf(nextRec.b)) / 2;
+        const badgeW = 84;
+        const bx = clamp(rx - badgeW - 6, pad.left + 4, pad.left + plotW - badgeW - 4);
+        const by = clamp(ry - 10, pad.top + 4, pad.top + plotH - 22);
+        el('rect', {
+          x: bx, y: by, width: badgeW, height: 18, rx: 4,
+          fill: 'var(--recovery-bg)', stroke: 'var(--recovery-bd)', 'stroke-width': 1
+        }, gData);
+        const txt = el('text', {
+          x: bx + badgeW / 2, y: by + 12.2,
+          'text-anchor': 'middle',
+          fill: 'var(--recovery-fg)', 'font-size': 9.5, 'font-weight': 700
+        }, gData);
+        txt.textContent = 'Recovery −1.0';
+      }
+    });
+
+    // ---- Solid Ability Estimate Line (theta_est) ----
+    const thetaPath = sim.records.map((r, i) => `${i === 0 ? 'M' : 'L'}${xOf(r.item).toFixed(1)},${yOf(r.theta).toFixed(1)}`).join(' ');
+    el('path', {
+      d: thetaPath,
+      fill: 'none', stroke: 'var(--theta-line)', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    }, gData);
+
+    // Subtle endpoint label on theta_est
+    const lastRec = sim.records[sim.records.length - 1];
+    el('circle', {
+      cx: xOf(lastRec.item), cy: yOf(lastRec.theta), r: 4.2,
+      fill: 'var(--theta-line)', stroke: 'var(--surface)', 'stroke-width': 1.6
+    }, gData);
+
+    // ---- Discrete Regime Markers on Administered Item Difficulty Points ----
+    const gPts = el('g', {}, svg);
+    sim.records.forEach((r) => {
+      const px = xOf(r.item);
+      const py = yOf(r.b);
+      const isSelected = state.selectedItem === r.item;
+
+      if (isSelected) {
+        el('line', {
+          x1: px, y1: pad.top, x2: px, y2: pad.top + plotH,
+          stroke: 'var(--accent)', 'stroke-width': 1, opacity: 0.45
+        }, gBg);
+      }
+
+      // Small connector tick from theta_est to b_diff when hovered/selected
+      if (isSelected) {
+        el('line', {
+          x1: px, y1: yOf(r.theta), x2: px, y2: py,
+          stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '2,2', opacity: 0.7
+        }, gPts);
+      }
+
+      drawMarker(gPts, px, py, r.regime, 5.2, isSelected);
+
+      // Large transparent hit target covering both b_diff and theta_est for effortless hover
+      const hitTop = Math.min(py, yOf(r.theta)) - 14;
+      const hitBot = Math.max(py, yOf(r.theta)) + 14;
+      const hit = el('rect', {
+        x: px - 14, y: Math.max(pad.top, hitTop),
+        width: 28, height: Math.min(plotH, hitBot - Math.max(pad.top, hitTop)),
+        fill: 'transparent', class: 'pt-hit', tabindex: 0,
+        'aria-label': `Item ${r.item}: difficulty ${fmtSigned(r.b, 1)} ${r.bCefr}, ${r.regime}, theta ${fmtSigned(r.theta, 2)}`
+      }, gPts);
+
+      const handleEnter = () => {
+        showTooltip(r, px, Math.min(py, yOf(r.theta)), W, H);
+        updateInspector(r);
+      };
+      const handleLeave = () => {
+        hideTooltip();
+        const pinned = state.selectedItem ? sim.records[state.selectedItem - 1] : null;
+        updateInspector(pinned);
+      };
+      const handleSelect = () => {
+        state.selectedItem = state.selectedItem === r.item ? null : r.item;
+        render();
+        if (state.selectedItem) updateInspector(r);
+      };
+
+      hit.addEventListener('mouseenter', handleEnter);
+      hit.addEventListener('mousemove', handleEnter);
+      hit.addEventListener('mouseleave', handleLeave);
+      hit.addEventListener('focus', handleEnter);
+      hit.addEventListener('blur', handleLeave);
+      hit.addEventListener('click', handleSelect);
+    });
+
+    // Update Table Drawer rows
+    tableProfileName.textContent = `${sim.profile.name} (${sim.profile.label})`;
+    traceTableBody.innerHTML = sim.records.map((r) => {
+      const selCls = state.selectedItem === r.item ? 'row-selected' : '';
+      const acc = r.isRG ? 'RG excl.' : (r.x === 1 ? '1' : '0');
+      const zStr = r.isRG ? r.rtLabel : fmtSigned(r.z, 2);
+      const rShort = r.regime === 'Thoughtful Accurate' ? 'Thoughtful'
+        : r.regime === 'Ultra-Fast Accurate' ? 'Ultra-Fast'
+        : r.regime === 'Fast Accurate' ? 'Fast'
+        : r.regime === 'Valid Incorrect' ? 'Incorrect'
+        : 'Rapid Guess';
+      return `<tr class="${selCls}" data-item="${r.item}">
+        <td class="mono"><strong>${r.item}</strong></td>
+        <td>P${r.phase}</td>
+        <td class="mono">${fmtSigned(r.b, 1)} (${r.bCefr})</td>
+        <td class="mono">${acc}</td>
+        <td class="mono">${zStr}</td>
+        <td>${rShort}</td>
+        <td class="mono">${r.gamma.toFixed(2)}</td>
+        <td class="mono">${fmtSigned(r.theta, 2)} (${cefrOf(r.theta)})</td>
+        <td class="mono">&plusmn;${r.sem.toFixed(2)}</td>
+        <td>${r.note}</td>
+      </tr>`;
+    }).join('');
+
+    traceTableBody.querySelectorAll('tr').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const idx = Number(tr.getAttribute('data-item'));
+        state.selectedItem = state.selectedItem === idx ? null : idx;
+        render();
+        const pinned = state.selectedItem ? state.currentSim.records[state.selectedItem - 1] : null;
+        updateInspector(pinned);
+      });
+    });
+
+    if (state.selectedItem) {
+      updateInspector(sim.records[state.selectedItem - 1]);
+    }
+  }
+
+  // ---- Drawer Helpers ----
+  function setDrawer(drawerEl, btnEl, open) {
+    if (open) {
+      // Close other drawer
+      if (drawerEl === tableDrawer) {
+        rulesDrawer.classList.remove('open');
+        rulesDrawer.setAttribute('aria-hidden', 'true');
+        btnRules.setAttribute('aria-pressed', 'false');
+      } else {
+        tableDrawer.classList.remove('open');
+        tableDrawer.setAttribute('aria-hidden', 'true');
+        btnTable.setAttribute('aria-pressed', 'false');
+      }
+      drawerEl.classList.add('open');
+      drawerEl.setAttribute('aria-hidden', 'false');
+      btnEl.setAttribute('aria-pressed', 'true');
+    } else {
+      drawerEl.classList.remove('open');
+      drawerEl.setAttribute('aria-hidden', 'true');
+      btnEl.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  // ---- Event Wiring ----
+  profileGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.profile = btn.getAttribute('data-profile');
+      state.selectedItem = null;
+      profileGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      hideTooltip();
+      updateInspector(null);
+      render();
+    });
+  });
+
+  tauSlider.addEventListener('input', () => {
+    state.tau = parseFloat(tauSlider.value);
+    tauVal.textContent = state.tau.toFixed(1);
+    render();
+  });
+
+  lambdaSlider.addEventListener('input', () => {
+    state.lambda = parseFloat(lambdaSlider.value);
+    lambdaVal.textContent = state.lambda.toFixed(1);
+    render();
+  });
+
+  btnUntimed.addEventListener('click', () => {
+    state.untimed = !state.untimed;
+    btnUntimed.setAttribute('aria-pressed', state.untimed ? 'true' : 'false');
+    tauSlider.disabled = state.untimed;
+    lambdaSlider.disabled = state.untimed;
+    render();
+  });
+
+  btnReset.addEventListener('click', () => {
+    state.tau = 0.5;
+    state.lambda = 1.0;
+    state.untimed = false;
+    tauSlider.value = '0.5';
+    lambdaSlider.value = '1.0';
+    tauVal.textContent = '0.5';
+    lambdaVal.textContent = '1.0';
+    tauSlider.disabled = false;
+    lambdaSlider.disabled = false;
+    btnUntimed.setAttribute('aria-pressed', 'false');
+    render();
+  });
+
+  btnCompare.addEventListener('click', () => {
+    state.compare = !state.compare;
+    btnCompare.setAttribute('aria-pressed', state.compare ? 'true' : 'false');
+    render();
+  });
+
+  btnTable.addEventListener('click', () => {
+    setDrawer(tableDrawer, btnTable, !tableDrawer.classList.contains('open'));
+  });
+  btnRules.addEventListener('click', () => {
+    setDrawer(rulesDrawer, btnRules, !rulesDrawer.classList.contains('open'));
+  });
+  btnCloseTable.addEventListener('click', () => setDrawer(tableDrawer, btnTable, false));
+  btnCloseRules.addEventListener('click', () => setDrawer(rulesDrawer, btnRules, false));
+
+  tableDrawer.addEventListener('click', (e) => {
+    if (e.target === tableDrawer) setDrawer(tableDrawer, btnTable, false);
+  });
+  rulesDrawer.addEventListener('click', (e) => {
+    if (e.target === rulesDrawer) setDrawer(rulesDrawer, btnRules, false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      setDrawer(tableDrawer, btnTable, false);
+      setDrawer(rulesDrawer, btnRules, false);
+      hideTooltip();
+    }
+  });
+
+  themeBtn.addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    render();
+  });
+
+  // ResizeObserver for crisp responsive Obsidian iframe fitting
+  let resizeTimer = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 40);
+    });
+    ro.observe(chartWrap);
+  } else {
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 80);
+    });
+  }
+
+  // Initial render
+  render();
+})();
+</script>
+</body>
+</html>
